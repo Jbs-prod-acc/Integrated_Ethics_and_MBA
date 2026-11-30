@@ -1,0 +1,28 @@
+{
+  "status": "blocked",
+  "run_at": "2026-11-30T19:41:53.185488+00:00",
+  "base_url": "http://127.0.0.1:5003",
+  "checks": [],
+  "screenshots": [],
+  "reason": "The execution environment cannot connect to the local EdgeDriver service. In-app browser preview also timed out connecting to the sandbox-local app.",
+  "backend_validation": {
+    "status": "passed",
+    "tests": 43,
+    "command": ".venv/Scripts/python.exe -W ignore -m unittest discover -s tests -v",
+    "run_at": "2026-11-30T19:51:36.011418+00:00"
+  },
+  "previous_report": "selenium_report_previous.json",
+  "next_step": "Run scripts/run_local_demo.py, then scripts/run_workflow_selenium_e2e.py --base-url http://127.0.0.1:5003 from normal local terminals.",
+  "document_validation": {
+    "status": "passed",
+    "tests": 8,
+    "suite": "app/ethics_production_app/tests"
+  },
+  "total_automated_tests_passed": 51,
+  "static_validation": {
+    "python_compile": "passed, archived backups excluded",
+    "survey_javascript_syntax": "passed",
+    "dependency_check": "passed",
+    "diff_check": "passed"
+  }
+}

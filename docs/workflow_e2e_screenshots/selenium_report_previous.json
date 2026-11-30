@@ -1,0 +1,22 @@
+{
+  "base_url": "http://127.0.0.1:5003",
+  "checks": [
+    "MBA student dashboard and Ethics switch are available",
+    "MBA student crossed into Ethics through signed SSO",
+    "Survey rendered, validated, submitted, and displayed as completed",
+    "Ethics administrator can target and review surveys",
+    "HDC final pack exposes the Ethics Certificate and assessment evidence",
+    "Restricted maintenance role can monitor security traffic"
+  ],
+  "screenshots": [
+    "docs\\workflow_e2e_screenshots\\01_mba_student_dashboard.png",
+    "docs\\workflow_e2e_screenshots\\02_student_ethics_workspace.png",
+    "docs\\workflow_e2e_screenshots\\03_student_surveys.png",
+    "docs\\workflow_e2e_screenshots\\04_survey_form.png",
+    "docs\\workflow_e2e_screenshots\\05_survey_completed.png",
+    "docs\\workflow_e2e_screenshots\\06_ethics_survey_builder.png",
+    "docs\\workflow_e2e_screenshots\\07_hdc_final_pack_with_ethics_certificate.png",
+    "docs\\workflow_e2e_screenshots\\08_maintenance_security_monitor.png"
+  ],
+  "status": "passed"
+}

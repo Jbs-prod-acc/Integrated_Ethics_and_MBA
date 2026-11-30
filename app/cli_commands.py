@@ -1089,3 +1089,15 @@ def register_cli(app):
         print("  Demo student password:", demo_password)
         print("  Set MBA_DEMO_SEED_PASSWORD before running this command if you need a stable local demo password.")
         print("  Projects: 5 across CREATED, ADMIN_SUBMITTED, ADMIN_APPROVED, HDC_VERIFIED, RESULTS_SUBMITTED_TO_HDC")
+
+    @app.cli.command("seed-workflow-demo")
+    @click.option("--password", envvar="WORKFLOW_DEMO_PASSWORD", default=None, help="Shared local-only workflow password.")
+    def seed_workflow_demo_command(password):
+        """Inject deterministic MBA + Ethics stakeholders and workflow stages."""
+        from .workflow_demo import DEFAULT_WORKFLOW_PASSWORD, seed_workflow_demo
+
+        result = seed_workflow_demo(password or DEFAULT_WORKFLOW_PASSWORD)
+        click.echo("Cross-workflow demo data is ready (idempotent seed).")
+        click.echo(f"Final HDC project ID: {result['final_project_id']}")
+        click.echo(f"Ethics survey ID: {result['survey_id']}")
+        click.echo("Accounts are documented in README.md; do not use this fixture in production.")

@@ -2,6 +2,16 @@
 
 Integrated Flask application for the MBA Capstone workflow and the Ethics workflow.
 
+## Try the complete local demo
+
+```powershell
+.\.venv\Scripts\python.exe scripts/run_local_demo.py
+```
+
+Open `http://127.0.0.1:5003/login`. Student stage accounts, staff logins, the shared test password, and the survey walkthrough are documented in [the demo testing guide](docs/DEMO_TESTING_GUIDE.md).
+
+This launcher prepares an isolated local demo automatically, preserves your testing progress on later launches, and disables outgoing email. Use `--reset-demo` to restore the seeded stages. It does not change your deployment `.env`.
+
 ## Features
 
 - MBA routes under `/mba`
@@ -140,6 +150,45 @@ flask --app run.py seed-demo
 ```
 
 Set `MBA_DEMO_SEED_PASSWORD` locally before running the command if you need a stable demo password. Do not commit demo passwords.
+
+### Cross-workflow acceptance fixture
+
+Use the deterministic fixture when testing the complete MBA-to-Ethics path. It is idempotent: rerunning it updates the same users, stages, survey, certificate, and final HDC pack instead of creating duplicates.
+
+```powershell
+$env:DATABASE_URL = "sqlite:///C:/absolute/path/to/workflow-demo.db"
+$env:ETHICS_DATABASE_URL = $env:DATABASE_URL
+flask --app run.py init-db
+flask --app run.py sync-db
+flask --app run.py db stamp heads
+flask --app run.py seed-workflow-demo
+```
+
+For an existing migrated demo/test database, run `flask --app run.py db upgrade heads` before seeding. Non-SQLite targets are refused unless `ALLOW_WORKFLOW_DEMO_SEED=true` is explicitly set.
+
+Override the shared local-only password with `WORKFLOW_DEMO_PASSWORD`. The default is `Workflow-Test-Only-2026!`. These accounts use the reserved `.test` domain and must never be copied into production:
+
+| Email | MBA access | Ethics access | Purpose |
+|---|---|---|---|
+| `workflow.student@demo.test` | Student | Student | Starting point; can switch into Ethics and answer surveys |
+| `workflow.supervisor@demo.test` | Supervisor | Supervisor | Reviews and signs both workflow submissions |
+| `workflow.examiner1@demo.test` | Examiner | None | Primary assessor 1 |
+| `workflow.examiner2@demo.test` | Examiner | None | Primary assessor 2 |
+| `workflow.scholarboth@demo.test` | Supervisor and examiner | None | Combined scholar capability |
+| `workflow.hdc@demo.test` | HDC | REC | Final MBA and Ethics committee review |
+| `workflow.admin@demo.test` | Admin | Admin | Operational workflow administration |
+| `workflow.mainadmin@demo.test` | Main Admin | Super Admin | User access, survey, and system administration |
+| `workflow.maintenance@demo.test` | Maintenance Monitor | None | Read-only security traffic and error monitoring |
+| `workflow.reviewer@demo.test` | None | Reviewer | Ethics review checklist and recommendation |
+
+Run the automated checks against an isolated database:
+
+```powershell
+python -m unittest discover -s tests -v
+python scripts/run_workflow_selenium_e2e.py --base-url http://127.0.0.1:5001
+```
+
+Selenium evidence is written to `docs/workflow_e2e_screenshots/`. See `docs/FULL_SYSTEM_WORKFLOW_MANUAL.md` for the role-by-role operating manual and acceptance findings.
 
 ## Pre-Push Checklist
 
