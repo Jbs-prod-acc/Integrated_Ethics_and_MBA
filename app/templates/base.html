@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/ethics-shell.css', v=asset_version('css/ethics-shell.css')) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css', v=asset_version('css/app.css')) }}">
+    {% block extra_head %}{% endblock %}
   </head>
   {% set public_page = public_page|default(false) %}
   <body class="ethics-app-shell{% if public_page %} ethics-app-shell--public{% endif %}">
@@ -48,6 +49,7 @@
               <a href="{{ url_for('mba.student_dashboard') }}" class="ethics-sidebar__item {% if request.endpoint == 'mba.student_dashboard' %}is-active{% endif %}">
                 <i class="nav-icon fas fa-graduation-cap" aria-hidden="true"></i><span>Student Dashboard</span>
               </a>
+              <a href="{{ url_for('mba.student_surveys') }}" class="ethics-sidebar__item"><i class="nav-icon fas fa-list-check" aria-hidden="true"></i><span>My Surveys</span></a>
               <a href="{{ url_for('mba.booking_page') }}" class="ethics-sidebar__item {% if request.endpoint and request.endpoint.startswith('mba.booking') %}is-active{% endif %}">
                 <i class="nav-icon fas fa-calendar-check" aria-hidden="true"></i><span>Panel Bookings</span>
               </a>
@@ -104,6 +106,7 @@
                 <i class="nav-icon fas fa-clipboard-list" aria-hidden="true"></i><span>Admin Dashboard</span>
               </a>
               <p class="ethics-sidebar__section-label">Admin Menu</p>
+              <a href="{{ url_for('mba.survey_builder') }}" class="ethics-sidebar__item {% if request.endpoint in ['mba.survey_builder', 'mba.survey_responses'] %}is-active{% endif %}"><i class="nav-icon fas fa-square-poll-horizontal" aria-hidden="true"></i><span>Survey Builder</span></a>
               <a href="{{ url_for('mba.admin_dashboard', panel='disciplines', view='all') }}" class="ethics-sidebar__item {% if request.endpoint == 'mba.admin_dashboard' and request.args.get('panel') == 'disciplines' %}is-active{% endif %}">
                 <i class="nav-icon fas fa-layer-group" aria-hidden="true"></i><span>Disciplines</span>
               </a>
@@ -339,5 +342,6 @@
         }
       })();
     </script>
+    {% block extra_scripts %}{% endblock %}
   </body>
 </html>

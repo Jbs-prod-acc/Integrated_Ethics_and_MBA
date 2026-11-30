@@ -1,0 +1,13 @@
+{% extends '_survey_layout.html' %}
+{% block title %}Survey Responses{% endblock %}
+{% block page_heading %}Survey Responses{% endblock %}
+{% block page_subheading %}Review student feedback and export the results.{% endblock %}
+{% block content %}
+<div class="survey-page-stack">
+  <div class="survey-section-heading" style="border-top:0;padding-top:0"><a class="survey-text-link" href="{{ survey_url_for('survey_builder') }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> Survey Builder</a><a class="secondary-button survey-button" href="{{ survey_url_for('survey_responses_csv', survey_id=survey.survey_id) }}"><i class="fas fa-file-csv" aria-hidden="true"></i> Export CSV</a></div>
+  <section class="ethics-panel"><div class="panel-heading"><h2>{{ survey.title }}</h2><span>{{ responses|length }} / {{ recipient_count }} responses</span></div>{% if survey.introduction %}<p class="survey-introduction">{{ survey.introduction }}</p>{% endif %}<p class="survey-help"><i class="fas fa-circle-info" aria-hidden="true"></i> Responses include student names and email addresses. This survey is not anonymous.</p></section>
+  {% for response in responses %}
+  <article class="ethics-panel"><div class="panel-heading"><div><h2><i class="fas fa-user survey-heading-icon" aria-hidden="true"></i>{{ response.student_name }}</h2><p class="survey-help">{{ response.student_email }}</p></div><span>{{ response.submitted_at.strftime('%d %b %Y, %H:%M') if response.submitted_at else 'Submitted' }}</span></div><div class="survey-page-stack">{% for question in questions %}<div><h3 class="h6 fw-bold">{% if question.section %}{{ question.section }}{% if question.subsection %} / {{ question.subsection }}{% endif %} · {% endif %}{{ loop.index }}. {{ question.text }}</h3><p class="survey-response-answer">{{ response.answers[loop.index0] or 'No answer provided' }}</p>{% if question.type == 'file' and response.raw_answers.get(loop.index0|string) %}<a class="survey-text-link" href="{{ survey_url_for('survey_file', survey_id=survey.survey_id, response_id=response.response_id, question_index=loop.index0) }}"><i class="fas fa-download" aria-hidden="true"></i> Download attachment</a>{% endif %}</div>{% endfor %}</div></article>
+  {% else %}<section class="ethics-panel survey-empty"><i class="fas fa-inbox" aria-hidden="true"></i><h3>No responses yet</h3><p>Student responses will appear here after they submit the survey.</p></section>{% endfor %}
+</div>
+{% endblock %}

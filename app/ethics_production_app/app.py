@@ -5344,9 +5344,49 @@ def ensure_survey_tables():
         table.create(bind=bind, checkfirst=True)
 
 
+SURVEY_AUDIENCES = {'all_students', 'selected_students', 'certificate_received', 'delayed_applications'}
+from flask import has_request_context
+from app.survey_questions import (ANSWER_TYPES, question_metadata, validate_question, answer_value, validate_answer, display_answer)
+SURVEY_QUESTION_TYPES = set(ANSWER_TYPES)
+
+
+def survey_actor_id():
+    if request.blueprint == 'mba':
+        from flask_login import current_user
+        return current_user.legacy_user_id
+    return session['id']
+
+
+def survey_url_for(endpoint, **values):
+    if request.blueprint == 'mba' and endpoint in {'survey_builder', 'survey_responses', 'survey_responses_csv', 'student_surveys', 'complete_survey', 'survey_file'}:
+        endpoint = 'mba.' + endpoint
+    return url_for(endpoint, **values)
+
+
+app.jinja_env.globals.update(survey_url_for=survey_url_for, answer_types=ANSWER_TYPES)
+
+
+def _survey_students_query():
+    """Keep legacy students eligible while respecting integrated access flags."""
+    query = db_session.query(User).filter(User.role == UserRole.STUDENT)
+    columns = {column['name'] for column in sqlalchemy.inspect(db_session.get_bind()).get_columns('users')}
+    if 'ethics_access' in columns:
+        query = query.filter(text('users.mba_access = true' if has_request_context() and request.blueprint == 'mba' else 'users.ethics_access = true'))
+    if 'is_active' in columns:
+        query = query.filter(text('users.is_active = true'))
+    return query
+
+
+def _survey_utc_datetime(value):
+    # SQLite returns naive UTC values; PostgreSQL retains timezone information.
+    if value is not None and value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value
+
+
 def survey_target_students(audience_type, delay_days=30, selected_user_ids=None):
     """Resolve survey recipients from the current ethics workflow."""
-    students = db_session.query(User).filter(User.role == UserRole.STUDENT).all()
+    students = _survey_students_query().all()
     if audience_type == 'all_students':
         return students
     if audience_type == 'selected_students':
@@ -5366,12 +5406,12 @@ def survey_target_students(audience_type, delay_days=30, selected_user_ids=None)
         ]
 
     if audience_type == 'delayed_applications':
-        cutoff = datetime.utcnow() - timedelta(days=max(int(delay_days or 30), 1))
+        cutoff = datetime.now(timezone.utc) - timedelta(days=max(int(delay_days or 30), 1))
         return [
             student for student in students
             if any(
                 (getattr(form, 'submitted_at', None) or getattr(form, 'created_at', None))
-                and (getattr(form, 'submitted_at', None) or getattr(form, 'created_at', None)) <= cutoff
+                and _survey_utc_datetime(getattr(form, 'submitted_at', None) or getattr(form, 'created_at', None)) <= cutoff
                 and not _has_issued_certificate(form)
                 for form in forms_by_user.get(student.user_id, [])
             )
@@ -5383,56 +5423,165 @@ def survey_target_students(audience_type, delay_days=30, selected_user_ids=None)
 @role_required('ADMIN', 'SUPER_ADMIN')
 def survey_builder():
     ensure_survey_tables()
+    builder_values = {'title': '', 'introduction': '', 'audience_type': 'all_students',
+                      'delay_days': 30, 'student_ids': [], 'questions': []}
     if request.method == 'POST':
         title = (request.form.get('title') or '').strip()
         introduction = (request.form.get('introduction') or '').strip()
         audience_type = request.form.get('audience_type') or 'all_students'
         try:
             delay_days = int(request.form.get('delay_days') or 30)
-        except ValueError:
-            delay_days = 30
+        except (ValueError, OverflowError):
+            delay_days = 0
         question_texts = request.form.getlist('question_text[]')
         question_types = request.form.getlist('question_type[]')
-        required_indexes = {int(index) for index in request.form.getlist('required_question') if index.isdigit()}
+        required_indexes = set(request.form.getlist('required_question'))
         questions = [
             {'text': text.strip(), 'type': question_types[index] if index < len(question_types) else 'text',
-             'required': index in required_indexes}
+             'required': str(index) in required_indexes, **question_metadata(request.form, index)}
             for index, text in enumerate(question_texts) if text.strip()
         ]
-        recipients = survey_target_students(
-            audience_type, delay_days, request.form.getlist('student_ids')
-        )
+        builder_values = {'title': title, 'introduction': introduction, 'audience_type': audience_type,
+                          'delay_days': delay_days, 'student_ids': request.form.getlist('student_ids'),
+                          'questions': questions}
+        recipients = []
+        error = None
         if not title or not questions:
-            flash('Add a survey title and at least one question.', 'danger')
-        elif not recipients:
-            flash('No students match this audience. Adjust the target before sending.', 'warning')
+            error = 'Add a survey title and at least one question.'
+        elif len(title) > 255 or len(introduction) > 10000:
+            error = 'Use a title of at most 255 characters and an introduction of at most 10,000 characters.'
+        elif len(questions) > 100 or any(len(question['text']) > 1000 for question in questions):
+            error = 'Use at most 100 questions, with at most 1,000 characters per question.'
+        elif any(question['type'] not in SURVEY_QUESTION_TYPES for question in questions):
+            error = 'Choose a supported question type: text, long answer, or rating.'
+        elif any(validate_question(question) for question in questions):
+            error = next(validate_question(question) for question in questions if validate_question(question))
+        elif audience_type not in SURVEY_AUDIENCES:
+            error = 'Choose a valid student audience.'
+        elif audience_type == 'delayed_applications' and not 1 <= delay_days <= 36500:
+            error = 'Enter an application delay between 1 and 36,500 days.'
+        if error:
+            flash(error, 'danger')
         else:
+            recipients = survey_target_students(audience_type, delay_days, builder_values['student_ids'])
+        if not error and not recipients:
+            flash('No students match this audience. Adjust the target before sending.', 'warning')
+        elif not error:
             survey = Survey(
                 title=title, introduction=introduction, questions_json=json.dumps(questions),
                 audience_type=audience_type, delay_days=delay_days,
-                created_by_user_id=session['id'], is_active=True,
+                created_by_user_id=survey_actor_id(), is_active=True,
             )
             db_session.add(survey)
             db_session.flush()
             db_session.add_all([SurveyRecipient(survey_id=survey.survey_id, student_user_id=student.user_id)
                                 for student in recipients])
             db_session.commit()
+            survey_url = survey_url_for('student_surveys', _external=True)
+            for student in recipients:
+                send_email(
+                    app,
+                    mail,
+                    (
+                        f"A new JBS survey is available: {survey.title}\n\n"
+                        f"Please sign in and respond here: {survey_url}\n\n"
+                        "This is a workflow notification; do not reply with survey answers."
+                    ),
+                    [student.email],
+                )
             flash(f'Survey sent to {len(recipients)} student(s).', 'success')
-            return redirect(url_for('survey_builder'))
+            if not app.config.get('MAIL_SERVER'):
+                flash('The survey is available in student accounts. Email notifications are disabled until SMTP is configured.', 'info')
+            return redirect(survey_url_for('survey_builder'))
 
     surveys = db_session.query(Survey).order_by(Survey.sent_at.desc()).all()
     recipient_counts = dict(db_session.query(SurveyRecipient.survey_id, func.count(SurveyRecipient.id)).group_by(SurveyRecipient.survey_id).all())
     response_counts = dict(db_session.query(SurveyResponse.survey_id, func.count(SurveyResponse.response_id)).group_by(SurveyResponse.survey_id).all())
-    students = db_session.query(User).filter(User.role == UserRole.STUDENT).order_by(User.full_name).all()
+    students = _survey_students_query().order_by(User.full_name).all()
     return render_template('survey_builder.html', surveys=surveys, students=students,
-                           recipient_counts=recipient_counts, response_counts=response_counts)
+                           recipient_counts=recipient_counts, response_counts=response_counts,
+                           builder_values=builder_values)
+
+
+def _survey_response_context(survey_id):
+    survey = db_session.query(Survey).filter_by(survey_id=survey_id).first()
+    if survey is None:
+        abort(404)
+    questions = json.loads(survey.questions_json)
+    response_rows = (db_session.query(SurveyResponse, User)
+                     .join(User, User.user_id == SurveyResponse.student_user_id)
+                     .filter(SurveyResponse.survey_id == survey_id)
+                     .order_by(SurveyResponse.submitted_at.desc()).all())
+    responses = []
+    for response, student in response_rows:
+        answers = json.loads(response.answers_json)
+        responses.append({'response_id': response.response_id, 'raw_answers': answers, 'student_name': student.full_name, 'student_email': student.email,
+                          'submitted_at': response.submitted_at,
+                          'answers': [display_answer(answers.get(str(index), '')) for index in range(len(questions))]})
+    return {'survey': survey, 'questions': questions, 'responses': responses,
+            'recipient_count': db_session.query(SurveyRecipient).filter_by(survey_id=survey_id).count()}
+
+
+@app.route('/admin/surveys/<string:survey_id>/responses', methods=['GET'])
+@role_required('ADMIN', 'SUPER_ADMIN')
+def survey_responses(survey_id):
+    ensure_survey_tables()
+    return render_template('survey_responses.html', **_survey_response_context(survey_id))
+
+
+@app.route('/admin/surveys/<string:survey_id>/responses.csv', methods=['GET'])
+@role_required('ADMIN', 'SUPER_ADMIN')
+def survey_responses_csv(survey_id):
+    import csv
+
+    ensure_survey_tables()
+    context = _survey_response_context(survey_id)
+    output = io.StringIO(newline='')
+    writer = csv.writer(output)
+
+    def csv_value(value):
+        value = str(value or '')
+        # User-entered values must stay text when opened in a spreadsheet.
+        return "'" + value if value.lstrip().startswith(('=', '+', '-', '@', '\t', '\r', '\n')) else value
+
+    writer.writerow(['Student name', 'Student email', 'Submitted at'] +
+                    [csv_value(' / '.join(part for part in (question.get('section'), question.get('subsection'), question['text']) if part)) for question in context['questions']])
+    for row in context['responses']:
+        writer.writerow([csv_value(row['student_name']), csv_value(row['student_email']),
+                         row['submitted_at'].isoformat() if row['submitted_at'] else ''] +
+                        [csv_value(answer) for answer in row['answers']])
+    response = make_response('\ufeff' + output.getvalue())
+    response.headers['Content-Type'] = 'text/csv; charset=utf-8'
+    response.headers['Content-Disposition'] = 'attachment; filename="survey-responses.csv"'
+    response.headers['Cache-Control'] = 'no-store'
+    return response
+
+
+@app.route('/admin/surveys/<string:survey_id>/responses/<string:response_id>/files/<int:question_index>')
+@role_required('ADMIN', 'SUPER_ADMIN')
+def survey_file(survey_id, response_id, question_index):
+    ensure_survey_tables()
+    row = db_session.query(SurveyResponse).filter_by(survey_id=survey_id, response_id=response_id).first()
+    survey = db_session.query(Survey).filter_by(survey_id=survey_id).first()
+    if not row or not survey:
+        abort(404)
+    questions = json.loads(survey.questions_json)
+    if question_index >= len(questions) or questions[question_index]['type'] != 'file':
+        abort(404)
+    answer = json.loads(row.answers_json).get(str(question_index))
+    if not isinstance(answer, dict) or not answer.get('data'):
+        abort(404)
+    response = send_file(io.BytesIO(base64.b64decode(answer['data'])), as_attachment=True,
+                         download_name=answer['filename'], mimetype='application/octet-stream')
+    response.headers['Cache-Control'] = 'no-store'
+    return response
 
 
 @app.route('/surveys', methods=['GET'])
 @role_required('STUDENT')
 def student_surveys():
     ensure_survey_tables()
-    student_id = session['id']
+    student_id = survey_actor_id()
     surveys = (db_session.query(Survey)
                .join(SurveyRecipient, SurveyRecipient.survey_id == Survey.survey_id)
                .filter(SurveyRecipient.student_user_id == student_id, Survey.is_active.is_(True))
@@ -5446,7 +5595,7 @@ def student_surveys():
 @role_required('STUDENT')
 def complete_survey(survey_id):
     ensure_survey_tables()
-    student_id = session['id']
+    student_id = survey_actor_id()
     survey = (db_session.query(Survey).join(SurveyRecipient)
               .filter(Survey.survey_id == survey_id, SurveyRecipient.student_user_id == student_id,
                       Survey.is_active.is_(True)).first())
@@ -5454,21 +5603,39 @@ def complete_survey(survey_id):
         abort(404)
     if db_session.query(SurveyResponse).filter_by(survey_id=survey_id, student_user_id=student_id).first():
         flash('You have already completed this survey.', 'info')
-        return redirect(url_for('student_surveys'))
+        return redirect(survey_url_for('student_surveys'))
     questions = json.loads(survey.questions_json)
     if request.method == 'POST':
         answers = {}
+        upload_bytes = 0
         for index, question in enumerate(questions):
-            answer = (request.form.get(f'question_{index}') or '').strip()
-            if question.get('required') and not answer:
-                flash('Please answer all required questions.', 'danger')
+            try:
+                answer = answer_value(request.form, index, question, request.files)
+            except ValueError as error:
+                flash(str(error), 'danger')
+                return render_template('complete_survey.html', survey=survey, questions=questions)
+            if question['type'] == 'file' and answer:
+                upload_bytes += answer['size']
+                if upload_bytes > 10 * 1024 * 1024:
+                    flash('Keep total survey attachments within 10 MB.', 'danger')
+                    return render_template('complete_survey.html', survey=survey, questions=questions)
+            error = validate_answer(question, answer)
+            if error:
+                flash(error, 'danger')
                 return render_template('complete_survey.html', survey=survey, questions=questions)
             answers[str(index)] = answer
         db_session.add(SurveyResponse(survey_id=survey_id, student_user_id=student_id,
                                       answers_json=json.dumps(answers)))
-        db_session.commit()
+        try:
+            db_session.commit()
+        except IntegrityError:
+            # The database uniqueness constraint is the final authority when
+            # two tabs submit the same response at almost the same time.
+            db_session.rollback()
+            flash('You have already completed this survey.', 'info')
+            return redirect(survey_url_for('student_surveys'))
         flash('Thank you. Your survey response has been recorded.', 'success')
-        return redirect(url_for('student_surveys'))
+        return redirect(survey_url_for('student_surveys'))
     return render_template('complete_survey.html', survey=survey, questions=questions)
 
 

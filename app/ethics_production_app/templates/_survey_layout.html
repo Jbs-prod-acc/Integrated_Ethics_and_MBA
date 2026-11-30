@@ -1,0 +1,5 @@
+{% extends 'base.html' if survey_workspace|default('ethics') == 'mba' else '_ethics_survey_layout.html' %}
+{% block extra_head %}<link rel="stylesheet" href="/ethics/static/css/surveys.css?v=3">{% endblock %}
+{% block extra_scripts %}<script src="/ethics/static/js/surveys.js?v=3" defer></script>{% endblock %}
+{% block body %}<div class="survey-workspace survey-shell">{{ self.content() }}</div>{% endblock %}
+{% block content %}{% endblock %}

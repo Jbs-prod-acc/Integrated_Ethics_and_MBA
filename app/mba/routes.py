@@ -12,6 +12,7 @@ from ..models import MbaForm, MbaProject, MbaProjectComment, MbaProjectSuperviso
 from .route_support import *  # noqa: F403
 
 # Register modularized route groups
+from . import routes_surveys as _routes_surveys  # noqa: F401
 from . import routes_admin as _routes_admin  # noqa: F401
 from . import routes_booking as _routes_booking  # noqa: F401
 from . import routes_dashboard as _routes_dashboard  # noqa: F401
