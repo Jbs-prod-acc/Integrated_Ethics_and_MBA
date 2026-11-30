@@ -7922,7 +7922,7 @@ def role_landing_url():
     if current_user.role == MbaRole.MAINTENANCE.value:
         return url_for("mba.maintenance_dashboard")
     if current_user.role in {MbaRole.ADMIN.value, MbaRole.MAIN_ADMIN.value}:
-        return url_for("mba.admin_dashboard", panel="projects")
+        return url_for("mba.admin_dashboard", panel="overview")
     return url_for("mba.dashboard")
 
 

@@ -186,7 +186,8 @@
 }
 
 .ethics-topbar__user strong,
-.ethics-topbar__user span {
+.ethics-topbar__user-copy > span,
+.ethics-topbar__user > span:not(.ethics-topbar__avatar):not(.ethics-topbar__user-copy) {
   display: block;
 }
 
@@ -194,7 +195,8 @@
   color: #111827;
 }
 
-.ethics-topbar__user span {
+.ethics-topbar__user-copy > span,
+.ethics-topbar__user > span:not(.ethics-topbar__avatar):not(.ethics-topbar__user-copy) {
   color: #6b7280;
   font-size: 0.88rem;
 }

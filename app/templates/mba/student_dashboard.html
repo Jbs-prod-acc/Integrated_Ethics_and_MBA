@@ -8,6 +8,10 @@
 {% from "mba/_project_disclosure.html" import project_disclosure %}
 <div class="mba-page-stack mba-student-dashboard">
 {% set correction_alert_count = pending_correction_projects|length if pending_correction_projects is defined else 0 %}
+{% set latest_project = projects|first %}
+{% set latest_status = latest_project.project_status if latest_project else 'created' %}
+{% set stage_names = {'created': 'Draft', 'admin_declined': 'Revise JBS 5', 'admin_submitted': 'Supervision', 'supervisor_accepted': 'Supervision', 'jbs5_submitted_to_hdc': 'JBS 5 review', 'jbs5_hdc_declined': 'Revise JBS 5', 'jbs5_hdc_approved': 'JBS 10', 'admin_approved': 'Nominations', 'hdc_declined': 'Nominations', 'hdc_verified': 'Assessment', 'results_submitted_to_hdc': 'HDC results', 'results_declined': 'Results review', 'results_approved': 'Results approved', 'graduated': 'Completed'} %}
+{% set stage_indexes = {'created': 0, 'admin_declined': 0, 'admin_submitted': 1, 'supervisor_accepted': 1, 'jbs5_submitted_to_hdc': 1, 'jbs5_hdc_declined': 0, 'jbs5_hdc_approved': 2, 'admin_approved': 2, 'hdc_declined': 2, 'hdc_verified': 3, 'results_submitted_to_hdc': 4, 'results_declined': 4, 'results_approved': 4, 'graduated': 4} %}
 <section class="dashboard-stats-grid">
   <article class="dashboard-stat-card dashboard-stat-card--orange">
     <div>
@@ -15,7 +19,7 @@
       <strong>{{ projects|length }}</strong>
       <small>Capstone workspace</small>
     </div>
-    <b aria-hidden="true">P</b>
+    <b aria-hidden="true"><i class="fas fa-folder-open"></i></b>
   </article>
   <article class="dashboard-stat-card dashboard-stat-card--amber">
     <div>
@@ -23,7 +27,7 @@
       <strong>{{ correction_alert_count }}</strong>
       <small>Awaiting response</small>
     </div>
-    <b aria-hidden="true">C</b>
+    <b aria-hidden="true"><i class="fas fa-file-pen"></i></b>
   </article>
   <article class="dashboard-stat-card dashboard-stat-card--green">
     <div>
@@ -31,15 +35,15 @@
       <strong>{{ projects|selectattr('project_status', 'ne', 'created')|list|length }}</strong>
       <small>Past draft stage</small>
     </div>
-    <b aria-hidden="true">S</b>
+    <b aria-hidden="true"><i class="fas fa-paper-plane"></i></b>
   </article>
   <article class="dashboard-stat-card dashboard-stat-card--blue">
     <div>
-      <span>Next Step</span>
-      <strong>JBS 5</strong>
-      <small>Complete and submit</small>
+      <span>Latest Project Stage</span>
+      <strong>{{ stage_names.get(latest_status, 'In progress') if latest_project else 'Start here' }}</strong>
+      <small>{{ 'Open your project for next steps' if latest_project else 'Create your first project' }}</small>
     </div>
-    <b aria-hidden="true">5</b>
+    <b aria-hidden="true"><i class="fas fa-route"></i></b>
   </article>
 </section>
 
@@ -83,12 +87,10 @@
 </section>
 {% endif %}
 
-<section class="workflow-strip">
-  <div class="workflow-step is-current"><span>1</span><strong>JBS 5</strong></div>
-  <div class="workflow-step"><span>2</span><strong>Supervisor</strong></div>
-  <div class="workflow-step"><span>3</span><strong>Assessors</strong></div>
-  <div class="workflow-step"><span>4</span><strong>HDC</strong></div>
-  <div class="workflow-step"><span>5</span><strong>Ethics</strong></div>
+<section class="workflow-strip" aria-label="Latest project's MBA stage; Ethics clearance is completed in the Ethics workspace">
+  {% for stage in ['JBS 5', 'Supervision', 'JBS 10', 'Assessment', 'Results'] %}
+  <div class="workflow-step{% if loop.index0 == stage_indexes.get(latest_status, 0) %} is-current{% endif %}"{% if loop.index0 == stage_indexes.get(latest_status, 0) %} aria-current="step"{% endif %}><span>{{ loop.index }}</span><strong>{{ stage }}</strong></div>
+  {% endfor %}
 </section>
 
 <div class="mba-student-layout">

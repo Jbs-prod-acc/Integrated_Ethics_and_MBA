@@ -1,0 +1,158 @@
+/* Decorative layers only: opaque content, unchanged layout and controls. */
+:root {
+  --jbs-canvas:
+    radial-gradient(circle at 91% 12%, transparent 0 115px, rgba(239, 130, 13, .045) 116px 118px, transparent 119px),
+    radial-gradient(circle at 7% 76%, transparent 0 178px, rgba(100, 116, 139, .035) 179px 181px, transparent 182px),
+    radial-gradient(ellipse at 100% 0%, rgba(251, 191, 36, .12), transparent 46%),
+    radial-gradient(ellipse at 0% 88%, rgba(125, 159, 197, .07), transparent 42%),
+    linear-gradient(145deg, #fffaf4 0%, #f6f7fb 54%, #fff7ed 100%);
+  --jbs-panel-shadow: 0 8px 24px -14px rgba(45, 40, 34, .20), 0 2px 6px rgba(45, 40, 34, .035);
+  --jbs-panel-fill: linear-gradient(145deg, #fff 35%, #fffcf7 100%);
+}
+
+body.ethics-app-shell,
+body.login-page,
+body:has(> .admin-wrapper),
+body:has(> .main-content) {
+  background: var(--jbs-canvas);
+}
+
+body .ethics-layout { background: transparent; }
+body .ethics-main,
+body .admin-wrapper > .main-content {
+  background: var(--jbs-canvas);
+  background-repeat: no-repeat;
+}
+
+body .ethics-panel,
+body .auth-card,
+body .record-card,
+body .admin-project-card,
+body .project-disclosure,
+body .admin-form-section,
+body .admin-workspace-nav,
+body .survey-summary > div,
+.admin-wrapper :is(.card, .panel) {
+  background-image: var(--jbs-panel-fill);
+  box-shadow: var(--jbs-panel-shadow);
+  border-color: rgba(156, 137, 113, .18);
+}
+
+body .kpi-grid--professional .kpi-card,
+body .dashboard-stat-card,
+body .quick-action-card {
+  background-image:
+    radial-gradient(circle at calc(100% + 10px) -12px, transparent 0 66px, rgba(239, 130, 13, .045) 67px 69px, transparent 70px),
+    radial-gradient(ellipse at 100% 0%, rgba(255, 202, 127, .12), transparent 70%),
+    linear-gradient(145deg, #fff 30%, #fffaf3 100%);
+  box-shadow: var(--jbs-panel-shadow);
+  border-color: rgba(156, 137, 113, .18);
+}
+
+body .ethics-topbar {
+  background-image:
+    radial-gradient(circle at 86% -85px, transparent 0 142px, rgba(255, 255, 255, .08) 143px 145px, transparent 146px),
+    radial-gradient(ellipse at 5% 0%, rgba(255, 225, 165, .18), transparent 58%),
+    linear-gradient(115deg, #f28a14, #e87506 58%, #da6905);
+  box-shadow: 0 10px 28px -10px rgba(206, 100, 12, .32), inset 0 1px rgba(255, 255, 255, .16);
+}
+
+/* Keep the orange sidebar underneath a barely visible geometric textile motif. */
+.ethics-sidebar,
+.admin-wrapper > .sidebar { isolation: isolate; contain: paint; }
+.ethics-sidebar::before,
+.admin-wrapper > .sidebar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: .045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='128' viewBox='0 0 96 128'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.4' stroke-linejoin='round'%3E%3Cpath d='M24 6 42 32 24 58 6 32ZM24 18 34 32 24 46 14 32ZM72 70 90 96 72 122 54 96ZM72 82 82 96 72 110 62 96ZM48 0 48 128M0 64H96M0 4 12 16 0 28M96 36 84 48 96 60M0 68 12 80 0 92M96 100 84 112 96 124'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 96px 128px;
+  background-repeat: repeat;
+}
+
+/* Preserve the login photograph with a warmer gradient and restrained rings. */
+body .auth-panel.login-bg {
+  background-image:
+    radial-gradient(circle at 83% 19%, transparent 0 154px, rgba(255, 255, 255, .07) 155px 157px, transparent 158px),
+    linear-gradient(120deg, rgba(61, 37, 18, .48), rgba(15, 23, 42, .52)),
+    url("/static/img/ethics_background.jpg");
+  background-size: auto, cover, cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Fixed icon boxes centre the glyph itself, independent of surrounding text. */
+body .ethics-topbar__avatar,
+body .ethics-topbar__icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  line-height: 1;
+  box-sizing: border-box;
+}
+body .ethics-topbar__avatar {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  overflow: visible;
+  font-size: 1rem;
+}
+body .ethics-topbar__avatar > i,
+body .ethics-topbar__icon-button > i {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25em;
+  height: 1em;
+  margin: 0;
+  padding: 0;
+  font-size: 1rem;
+  line-height: 1;
+  flex: 0 0 auto;
+  text-align: center;
+}
+body .ethics-topbar__avatar > i::before,
+body .ethics-topbar__icon-button > i::before { display: block; line-height: 1; }
+body .ethics-topbar__avatar > svg,
+body .ethics-topbar__icon-button > svg {
+  display: block; width: 20px; height: 16px; margin: 0; flex: 0 0 auto;
+}
+body .ethics-sidebar__item .nav-icon,
+body .admin-workspace-nav .nav-icon,
+body .survey-inbox-icon,
+body .survey-summary > div > i {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  line-height: 1;
+  text-align: center;
+}
+body .kpi-card b,
+body .dashboard-stat-card b { display: grid; place-items: center; padding: 0; line-height: 1; }
+body .kpi-card b > i,
+body .dashboard-stat-card b > i { display: block; margin: 0; line-height: 1; }
+
+@media print {
+  body.ethics-app-shell,
+  body.login-page,
+  body:has(> .admin-wrapper),
+  body:has(> .main-content),
+  body .ethics-main,
+  body .ethics-panel,
+  body .record-card,
+  body .kpi-card,
+  body .dashboard-stat-card,
+  body .auth-panel.login-bg,
+  .admin-wrapper :is(.main-content, .card, .panel) {
+    background-image: none;
+    box-shadow: none;
+  }
+  .ethics-sidebar::before,
+  .admin-wrapper > .sidebar::before { display: none; }
+}

@@ -71,12 +71,46 @@
   <div class="mba-student-summary-card__footer">
     <span class="mba-student-summary-card__next-label">Next step</span>
     <strong>
-      {% if project.project_status == 'jbs5_hdc_declined' %}
+      {% if project.project_status == 'graduated' %}
+        Your Capstone Project is complete. Keep your submitted documents and final outcome for your records.
+      {% elif project.project_status == 'results_approved' %}
+        HDC approved the final assessment results. MBA Admin is processing the final outcome.
+      {% elif project.project_status == 'results_submitted_to_hdc' %}
+        HDC is reviewing the assessment results.
+      {% elif project.project_status == 'results_declined' %}
+        HDC returned the assessment results. MBA Admin will coordinate the required follow-up.
+      {% elif project.project_status == 'hdc_verified' %}
+        {% if corrections_active and corrections_released %}
+          {% if corrections_state == 'awaiting_student' %}
+            Open the Response to Assessors' Comments area, upload your corrected Capstone Manuscript, fill the response form, and upload the resubmitted Turnitin report here.
+          {% elif corrections_state == 'rejected_by_supervisor' %}
+            Your supervisor returned the corrections. Open the Response to Assessors' Comments area to revise and resubmit the corrected pack.
+          {% elif corrections_state == 'awaiting_supervisor' %}
+            Wait for your supervisor to approve the response pack.
+          {% else %}
+            The response pack is complete. MBA Admin can now send results to HDC.
+          {% endif %}
+        {% elif corrections_active %}
+          Your supervisor is reviewing assessor feedback before releasing any required response.
+        {% elif not admin_capstone_upload_complete %}
+          Wait for MBA Admin to upload the Capstone Manuscript from Moodle.
+        {% elif not project.dissertation_released_to_assessors %}
+          Wait for MBA Admin to release the Capstone Manuscript to assessors.
+        {% else %}
+          Your assessors are reviewing the Capstone Project.
+        {% endif %}
+      {% elif project.project_status == 'admin_approved' %}
+        Wait for HDC to approve the assessor nominations.
+      {% elif project.project_status == 'hdc_declined' %}
+        MBA Admin is updating the assessor nominations.
+      {% elif project.project_status == 'jbs5_submitted_to_hdc' %}
+        Wait for HDC to review and approve JBS5.
+      {% elif project.project_status == 'jbs5_hdc_declined' %}
         Review the HDC JBS5 feedback below, update the JBS5 form, and resubmit it to MBA Admin.
       {% elif project.project_status in ['created', 'admin_declined'] %}
         Complete and submit JBS 5 to send the Capstone Project to MBA Admin.
-      {% elif not project.assignment_confirmed %}
-        Wait for MBA Admin to invite supervisors and assessors.
+      {% elif not project.primary_supervisor_id and not project.supervisor_invitations %}
+        Wait for MBA Admin to invite a supervisor or release your project for supervisor selection.
       {% elif not project.supervisor_accepted_at %}
         Wait for a supervisor to accept the invitation.
       {% elif not student_supervisor_docs %}
@@ -119,32 +153,6 @@
         Wait for MBA Admin to upload the Capstone Manuscript from Moodle.
       {% elif not project.dissertation_released_to_assessors %}
         Wait for MBA Admin to release the Capstone Manuscript to assessors.
-      {% elif project.project_status == 'admin_approved' %}
-        Wait for HDC to approve the assessor nominations.
-      {% elif project.project_status == 'hdc_declined' %}
-        MBA Admin is updating the assessor nominations.
-      {% elif project.project_status == 'hdc_verified' %}
-        {% if corrections_active and corrections_released %}
-          {% if corrections_state == 'awaiting_student' %}
-            Open the Response to Assessors' Comments area, upload your corrected Capstone Manuscript, fill the response form, and upload the resubmitted Turnitin report here.
-          {% elif corrections_state == 'rejected_by_supervisor' %}
-            Your supervisor returned the corrections. Open the Response to Assessors' Comments area to revise and resubmit the corrected pack.
-          {% elif corrections_state == 'awaiting_supervisor' %}
-            Wait for your supervisor to approve the response pack.
-          {% else %}
-            The response pack is complete. MBA Admin can now send results to HDC.
-          {% endif %}
-        {% elif corrections_active %}
-          Your supervisor is reviewing assessor feedback before releasing any required response.
-        {% else %}
-          Your assessors are reviewing the Capstone Project.
-        {% endif %}
-      {% elif project.project_status == 'results_submitted_to_hdc' %}
-        HDC is reviewing the assessment results.
-      {% elif project.project_status == 'results_declined' %}
-        HDC rejected the assessment results. Wait for MBA follow-up.
-      {% elif project.project_status == 'results_approved' %}
-        Final assessment outcome is being processed by MBA Admin.
       {% else %}
         Track admin, HDC, and ethics progress.
       {% endif %}

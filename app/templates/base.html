@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/ethics-shell.css', v=asset_version('css/ethics-shell.css')) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css', v=asset_version('css/app.css')) }}">
     {% block extra_head %}{% endblock %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-polish.css', v=asset_version('css/ui-polish.css')) }}">
   </head>
   {% set public_page = public_page|default(false) %}
   <body class="ethics-app-shell{% if public_page %} ethics-app-shell--public{% endif %}">
@@ -102,7 +103,7 @@
               </a>
             {% elif current_user.role in ['admin', 'main_admin'] %}
               {% set reminders_nav = mba_reminders_nav() %}
-              <a href="{{ url_for('mba.admin_dashboard', panel='projects') }}" class="ethics-sidebar__item">
+              <a href="{{ url_for('mba.admin_dashboard', panel='overview') }}" class="ethics-sidebar__item {% if request.endpoint == 'mba.admin_dashboard' and request.args.get('panel', 'overview') == 'overview' %}is-active{% endif %}">
                 <i class="nav-icon fas fa-clipboard-list" aria-hidden="true"></i><span>Admin Dashboard</span>
               </a>
               <p class="ethics-sidebar__section-label">Admin Menu</p>
@@ -110,7 +111,7 @@
               <a href="{{ url_for('mba.admin_dashboard', panel='disciplines', view='all') }}" class="ethics-sidebar__item {% if request.endpoint == 'mba.admin_dashboard' and request.args.get('panel') == 'disciplines' %}is-active{% endif %}">
                 <i class="nav-icon fas fa-layer-group" aria-hidden="true"></i><span>Disciplines</span>
               </a>
-              <a href="{{ url_for('mba.admin_dashboard', panel='projects', view='all') }}" class="ethics-sidebar__item {% if request.endpoint == 'mba.admin_dashboard' and request.args.get('panel', 'projects') == 'projects' %}is-active{% endif %}">
+              <a href="{{ url_for('mba.admin_dashboard', panel='projects', view='all') }}" class="ethics-sidebar__item {% if request.endpoint == 'mba.admin_dashboard' and request.args.get('panel', 'overview') == 'projects' %}is-active{% endif %}">
                 <i class="nav-icon fas fa-folder-open" aria-hidden="true"></i><span>Capstone Projects</span>
               </a>
               <a href="{{ url_for('mba.admin_dashboard', panel='assessors', view='all') }}" class="ethics-sidebar__item {% if request.endpoint == 'mba.admin_dashboard' and request.args.get('panel') == 'assessors' %}is-active{% endif %}">
@@ -212,8 +213,10 @@
         {% set topbar_reminders_nav = mba_reminders_nav() if current_user.is_authenticated and current_user.system_name == 'mba' and current_user.role in ['admin', 'main_admin'] else none %}
         <header class="ethics-topbar">
           <form class="ethics-topbar__search" method="get" action="{{ request.path }}" role="search">
+            {% set overview_search = request.endpoint == 'mba.admin_dashboard' and request.args.get('panel', 'overview') == 'overview' %}
+            {% if overview_search %}<input type="hidden" name="panel" value="projects">{% endif %}
             {% for key, values in request.args.lists() %}
-              {% if key != 'q' %}
+              {% if key != 'q' and not (overview_search and key == 'panel') %}
                 {% for value in values %}
                   <input type="hidden" name="{{ key }}" value="{{ value }}">
                 {% endfor %}
@@ -260,6 +263,10 @@
           <h1>{% block page_heading %}Dashboard{% endblock %}</h1>
           <p>{% block page_subheading %}Integrated MBA and Ethics systems{% endblock %}</p>
         </section>
+
+        {% if not public_page and current_user.is_authenticated and current_user.system_name == 'mba' and current_user.role in ['admin', 'main_admin'] and request.endpoint != 'mba.profile' %}
+          {% include "mba/_admin_navigation.html" %}
+        {% endif %}
 
         {% with messages = get_flashed_messages(with_categories=true) %}
           {% if messages %}

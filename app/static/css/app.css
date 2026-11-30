@@ -6409,7 +6409,8 @@ body,
   white-space: nowrap;
 }
 
-.ethics-topbar__user span {
+.ethics-topbar__user-copy > span,
+.ethics-topbar__user > span:not(.ethics-topbar__avatar):not(.ethics-topbar__user-copy) {
   display: block;
   overflow: hidden;
   color: rgba(255, 255, 255, 0.82);
@@ -7888,4 +7889,36 @@ input[type="radio"] {
   .profile-signature-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Each access editor belongs to one user row; keep its action compact. */
+.user-access-table td { vertical-align: middle; }
+.user-access-table .user-access-role {
+  width: 100%; min-width: 9rem; max-width: 14rem;
+  min-height: 36px; padding: 7px 30px 7px 10px; font-size: .82rem;
+}
+.user-access-table .user-access-form { display: block; margin: 0; }
+.user-access-table td:last-child { width: 1%; white-space: nowrap; }
+.user-access-table .user-access-update {
+  position: static; display: inline-flex; width: auto; min-width: 0;
+  min-height: 36px; padding: 7px 12px; margin: 0;
+  font-size: .8rem; line-height: 1.2; transform: none; box-shadow: none;
+}
+.user-access-table .user-access-update:hover:not([disabled]),
+.user-access-table .user-access-update:active:not([disabled]) {
+  transform: none; box-shadow: none;
+}
+
+/* Admin navigation stays above content; sections wrap without a scrollbar. */
+.admin-workspace-nav {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+  padding: 8px; margin: 0 0 22px;
+  border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.admin-workspace-nav .portal-tab { min-height: 36px; padding: 7px 10px; font-size: .82rem; }
+.admin-workspace-nav .portal-tab.is-active { background: var(--primary-soft); color: var(--primary-strong); }
+@media (max-width: 640px) {
+  .admin-workspace-nav { gap: 3px; padding: 6px; }
+  .admin-workspace-nav .portal-tab { min-width: 0; max-width: 100%; white-space: normal; }
 }

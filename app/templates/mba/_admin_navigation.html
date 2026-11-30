@@ -1,0 +1,28 @@
+{% set nav_panel = request.args.get('panel', 'overview') if request.endpoint == 'mba.admin_dashboard' else '' %}
+{% set admin_reminders = mba_reminders_nav() %}
+{% set admin_corrections = mba_corrections_nav() %}
+{% set admin_assessments = mba_additional_assessment_nav() %}
+<nav class="admin-workspace-nav" aria-label="Admin workspace sections">
+  {% for panel, label, icon in [
+    ('overview', 'Overview', 'fa-chart-line'),
+    ('students', 'Students', 'fa-user-graduate'),
+    ('users', 'Users', 'fa-users-gear'),
+    ('supervisors', 'Supervisors', 'fa-user-gear'),
+    ('assessors', 'Assessors', 'fa-user-check'),
+    ('projects', 'Projects', 'fa-folder-open'),
+    ('disciplines', 'Disciplines', 'fa-layer-group')
+  ] %}
+  <a href="{{ url_for('mba.admin_dashboard', panel=panel) }}" class="portal-tab{% if nav_panel == panel %} is-active{% endif %}"{% if nav_panel == panel %} aria-current="page"{% endif %}><i class="nav-icon fas {{ icon }}" aria-hidden="true"></i><strong>{{ label }}</strong></a>
+  {% endfor %}
+  <a href="{{ url_for('mba.survey_builder') }}" class="portal-tab{% if request.endpoint in ['mba.survey_builder', 'mba.survey_responses'] %} is-active{% endif %}"><i class="nav-icon fas fa-square-poll-horizontal" aria-hidden="true"></i><strong>Surveys</strong></a>
+  {% if current_user.ethics_access and current_user.ethics_role %}
+  <a href="{{ url_for('auth.switch_to_ethics', destination='admin_upload_docs') }}" class="portal-tab"><i class="nav-icon fas fa-file-arrow-up" aria-hidden="true"></i><strong>Ethics Documents</strong></a>
+  {% endif %}
+  {% for item, label, icon, endpoint in [
+    (admin_reminders, 'Reminders', 'fa-bell', 'mba.admin_reminders'),
+    (admin_corrections, 'Corrections', 'fa-file-pen', 'mba.admin_corrections'),
+    (admin_assessments, 'Additional Assessment', 'fa-scale-balanced', 'mba.admin_additional_assessment')
+  ] %}
+  {% if item.visible and item.url %}<a href="{{ item.url }}" class="portal-tab{% if request.endpoint == endpoint %} is-active{% endif %}"><i class="nav-icon fas {{ icon }}" aria-hidden="true"></i><strong>{{ label }}{% if item.count %} <em>{{ item.count }}</em>{% endif %}</strong></a>{% endif %}
+  {% endfor %}
+</nav>

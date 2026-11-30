@@ -1,68 +1,22 @@
 {% extends "base.html" %}
-{% block title %}MBA Admin Dashboard{% endblock %}
+{% set panel_titles = {'overview': 'MBA Admin Dashboard', 'projects': 'Capstone Projects', 'supervisors': 'Supervisors', 'assessors': 'Assessors', 'students': 'Students', 'users': 'User Management', 'disciplines': 'Disciplines'} %}
+{% set active_panel = request.args.get('panel', 'overview') %}
+{% if active_panel not in panel_titles %}{% set active_panel = 'overview' %}{% endif %}
+{% block title %}{{ panel_titles[active_panel] }}{% endblock %}
 {% block app_name %}MBA App{% endblock %}
-{% block page_heading %}MBA Admin Dashboard{% endblock %}
-{% block page_subheading %}Review matches, manage invites, and move workflows forward{% endblock %}
+{% block page_heading %}{{ panel_titles[active_panel] }}{% endblock %}
+{% block page_subheading %}{{ 'An overview of students, staff, and capstone workflow progress' if active_panel == 'overview' else 'Manage ' ~ panel_titles[active_panel]|lower ~ ' in the MBA workspace' }}{% endblock %}
 
 {% block body %}
 {% from "mba/_project_disclosure.html" import project_disclosure %}
 <div class="mba-page-stack">
-  {% include "mba/_kpis.html" %}
   {% set vc = view_counts|default({'all': projects|length, 'awaiting': 0, 'declined': 0, 'accepted': 0}, true) %}
   {% set sv = selected_view|default('all', true) %}
   {% set isp = invitation_state_by_project|default({}, true) %}
   {% set dbp = documents_by_project|default({}, true) %}
-  {% set active_panel = request.args.get('panel', 'projects') %}
-  {% if active_panel not in ['disciplines', 'projects', 'assessors', 'supervisors', 'students', 'users'] %}
-  {% set active_panel = 'projects' %}
+  {% if active_panel == 'overview' %}
+    {% include "mba/_kpis.html" %}
   {% endif %}
-  {% set admin_reminders_nav = mba_reminders_nav() %}
-  <nav class="portal-tabs" aria-label="Admin workspace sections">
-    <a href="#admin-overview" class="portal-tab portal-tab--overview">
-      <i class="nav-icon fas fa-chart-line" aria-hidden="true"></i>
-      <strong>Overview</strong>
-    </a>
-    <a href="{{ url_for('mba.admin_dashboard', panel='students', view='all') }}"
-      class="portal-tab {% if active_panel == 'students' %}is-active{% endif %}">
-      <i class="nav-icon fas fa-user-graduate" aria-hidden="true"></i>
-      <strong>Students</strong>
-    </a>
-    <a href="{{ url_for('mba.admin_dashboard', panel='users', view='all') }}"
-      class="portal-tab {% if active_panel == 'users' %}is-active{% endif %}">
-      <i class="nav-icon fas fa-users-cog" aria-hidden="true"></i>
-      <strong>Users</strong>
-    </a>
-    <a href="{{ url_for('auth.switch_to_ethics', destination='admin_upload_docs') }}" class="portal-tab">
-      <i class="nav-icon fas fa-file-arrow-up" aria-hidden="true"></i>
-      <strong>Ethics Documents</strong>
-    </a>
-    <a href="{{ url_for('mba.admin_dashboard', panel='supervisors', view='all') }}"
-      class="portal-tab {% if active_panel == 'supervisors' %}is-active{% endif %}">
-      <i class="nav-icon fas fa-user-gear" aria-hidden="true"></i>
-      <strong>Supervisors</strong>
-    </a>
-    <a href="{{ url_for('mba.admin_dashboard', panel='assessors', view='all') }}"
-      class="portal-tab {% if active_panel == 'assessors' %}is-active{% endif %}">
-      <i class="nav-icon fas fa-user-check" aria-hidden="true"></i>
-      <strong>Assessors</strong>
-    </a>
-    <a href="{{ url_for('mba.admin_dashboard', panel='projects', view='all') }}"
-      class="portal-tab {% if active_panel == 'projects' %}is-active{% endif %}">
-      <i class="nav-icon fas fa-folder-open" aria-hidden="true"></i>
-      <strong>Projects</strong>
-    </a>
-    <a href="{{ url_for('mba.admin_dashboard', panel='disciplines', view='all') }}"
-      class="portal-tab {% if active_panel == 'disciplines' %}is-active{% endif %}">
-      <i class="nav-icon fas fa-layer-group" aria-hidden="true"></i>
-      <strong>Disciplines</strong>
-    </a>
-    {% if admin_reminders_nav.visible and admin_reminders_nav.url %}
-    <a href="{{ admin_reminders_nav.url }}" class="portal-tab">
-      <i class="nav-icon fas fa-bell" aria-hidden="true"></i>
-      <strong>Reminders{% if admin_reminders_nav.count %} <em>{{ admin_reminders_nav.count }}</em>{% endif %}</strong>
-    </a>
-    {% endif %}
-  </nav>
   {% macro person_name(user, fallback='Unassigned') -%}
   {%- if user -%}
   {%- set full_name = ((user.first_name or '') ~ (' ' ~ user.last_name if user.last_name else '')) | trim -%}
@@ -1727,7 +1681,7 @@
     </form>
     <p class="muted" style="margin-bottom:1rem;">Each person keeps one shared profile. The Current Access column shows whether the user has MBA only, Ethics only, Both systems, or no access.</p>
     <div class="table-wrap">
-      <table class="admin-table">
+      <table class="admin-table user-access-table">
         <thead>
           <tr>
             <th>Name</th>
@@ -1749,37 +1703,27 @@
                 {{ shared_access_mode_label(user) }}
               </span>
             </td>
-            <td>{{ mba_role_label(user) }}</td>
-            <td>{{ ethics_role_label(user) }}</td>
             <td>
-              <form action="{{ url_for('mba.admin_user_access_action') }}" method="post" class="inline-action" style="display:grid; gap:0.55rem;">
+              <label class="visually-hidden" for="mba-role-{{ user.id }}">MBA role for {{ user.email }}</label>
+              <select id="mba-role-{{ user.id }}" name="mba_role" form="user-access-{{ user.id }}" class="admin-filter-input user-access-role">
+                <option value="">No MBA access</option>
+                {% for value, label in mba_role_choices %}<option value="{{ value }}" {% if mba_role_form_value(user) == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+              </select>
+            </td>
+            <td>
+              <label class="visually-hidden" for="ethics-role-{{ user.id }}">Ethics role for {{ user.email }}</label>
+              <select id="ethics-role-{{ user.id }}" name="ethics_role" form="user-access-{{ user.id }}" class="admin-filter-input user-access-role">
+                <option value="">No Ethics access</option>
+                {% for value, label in ethics_role_choices %}<option value="{{ value }}" {% if user.ethics_role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+              </select>
+            </td>
+            <td>
+              <form action="{{ url_for('mba.admin_user_access_action') }}" method="post" id="user-access-{{ user.id }}" class="user-access-form">
                 <input type="hidden" name="user_id" value="{{ user.id }}">
                 <input type="hidden" name="user_q" value="{{ user_search or '' }}">
                 <input type="hidden" name="user_access" value="{{ user_access_filter or 'all' }}">
                 <input type="hidden" name="user_role" value="{{ user_role_filter or 'all' }}">
-                <div style="display:grid; grid-template-columns:repeat(2, minmax(180px, 1fr)); gap:0.5rem;">
-                  <label class="admin-filter-field" style="margin:0;">
-                    <span>MBA role</span>
-                    <select name="mba_role" class="admin-filter-input">
-                      <option value="">Choose MBA role</option>
-                      {% for value, label in mba_role_choices %}
-                      <option value="{{ value }}" {% if mba_role_form_value(user) == value %}selected{% endif %}>{{ label }}</option>
-                      {% endfor %}
-                    </select>
-                  </label>
-                  <label class="admin-filter-field" style="margin:0;">
-                    <span>Ethics role</span>
-                    <select name="ethics_role" class="admin-filter-input">
-                      <option value="">Choose Ethics role</option>
-                      {% for value, label in ethics_role_choices %}
-                      <option value="{{ value }}" {% if user.ethics_role == value %}selected{% endif %}>{{ label }}</option>
-                      {% endfor %}
-                    </select>
-                  </label>
-                </div>
-                <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-                  <button class="primary-button small-button" type="submit" name="access_mode" value="update">Update</button>
-                </div>
+                <button class="primary-button small-button user-access-update" type="submit" name="access_mode" value="update" aria-label="Update access for {{ user.email }}">Update</button>
               </form>
             </td>
           </tr>
