@@ -24,7 +24,10 @@ import os, traceback
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy import extract
 import io
-import pdfkit
+try:
+    import pdfkit
+except ImportError:
+    pdfkit = None
 from werkzeug.utils import secure_filename
 import secrets
 from dotenv import load_dotenv

@@ -739,9 +739,63 @@ BI_CONFIGURATION_RIGHTS_EXCLUDED_ROLES = {
 }
 
 
+def bi_table_name(db_session, table_name):
+    """Qualify internal BI tables on PostgreSQL and use SQLite's main schema."""
+    return table_name if db_session.get_bind().dialect.name == "sqlite" else f"public.{table_name}"
+
+
 def ensure_bi_configuration_rights_table(db_session):
     """Create the BI rights table when deploying the feature to an older DB."""
     try:
+        if db_session.get_bind().dialect.name == "sqlite":
+            db_session.execute(
+                text(
+                    """
+                    CREATE TABLE IF NOT EXISTS users_bi_config_rights
+                    (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        user_id VARCHAR(255) NOT NULL UNIQUE,
+                        full_name VARCHAR(255),
+                        email VARCHAR(255),
+                        role VARCHAR(100),
+                        has_bi_config_rights VARCHAR(3) NOT NULL DEFAULT 'No'
+                            CHECK (has_bi_config_rights IN ('Yes', 'No')),
+                        has_bi_view_rights VARCHAR(3) NOT NULL DEFAULT 'No'
+                            CHECK (has_bi_view_rights IN ('Yes', 'No')),
+                        created_by VARCHAR(255),
+                        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                        updated_by VARCHAR(255),
+                        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+                    )
+                    """
+                )
+            )
+            db_session.execute(
+                text(
+                    """
+                    CREATE TABLE IF NOT EXISTS bi_dashboard_saved_configurations_dashbooards
+                    (
+                        bi_view_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        bi_view_name VARCHAR(255) NOT NULL UNIQUE,
+                        database_tables VARCHAR(255) NOT NULL,
+                        config_status VARCHAR(50) NOT NULL DEFAULT 'Draft',
+                        dashboard_pages TEXT NOT NULL DEFAULT '{}',
+                        created_by VARCHAR(255),
+                        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                        updated_by VARCHAR(255),
+                        updated_at DATETIME,
+                        CHECK
+                        (
+                            LOWER(config_status) IN
+                            ('draft', 'active', 'inactive', 'archived', 'not configured')
+                        )
+                    )
+                    """
+                )
+            )
+            db_session.commit()
+            return True
+
         db_session.execute(
             text(
                 """
@@ -820,12 +874,12 @@ def normalise_bi_configuration_rights_users(
     ]
 
     sql_statement = text(
-        """
+        f"""
         SELECT
             u.user_id,
             u.full_name,
             u.email,
-            u.role::text AS role,
+            CAST(u.role AS TEXT) AS role,
 
             COALESCE(
                 r.has_bi_config_rights,
@@ -837,16 +891,16 @@ def normalise_bi_configuration_rights_users(
                 'No'
             ) AS has_bi_view_rights
 
-        FROM public.users AS u
+        FROM {bi_table_name(db_session, 'users')} AS u
 
-        LEFT JOIN public.users_bi_config_rights AS r
+        LEFT JOIN {bi_table_name(db_session, 'users_bi_config_rights')} AS r
           ON r.user_id = u.user_id
 
         WHERE u.is_active = TRUE
 
           AND (
                 :exclude_roles = FALSE
-                OR UPPER(u.role::text)
+                OR UPPER(CAST(u.role AS TEXT))
                    NOT IN :excluded_roles
               )
 
@@ -1199,8 +1253,8 @@ def save_bi_configuration_and_view_rights(
         }
 
     sql_statement = text(
-        """
-        INSERT INTO public.users_bi_config_rights
+        f"""
+        INSERT INTO {bi_table_name(db_session, 'users_bi_config_rights')}
         (
             user_id,
             full_name,
@@ -1218,7 +1272,7 @@ def save_bi_configuration_and_view_rights(
             u.user_id,
             u.full_name,
             u.email,
-            u.role,
+            CAST(u.role AS TEXT),
             :has_bi_config_rights,
             :has_bi_view_rights,
             :updated_by,
@@ -1226,7 +1280,7 @@ def save_bi_configuration_and_view_rights(
             :updated_by,
             CURRENT_TIMESTAMP
 
-        FROM public.users AS u
+        FROM {bi_table_name(db_session, 'users')} AS u
 
         WHERE u.user_id = :user_id
           AND u.is_active = TRUE
@@ -1392,7 +1446,7 @@ def attach_bi_access_rights_to_records(
     try:
         rights_records = db_session.execute(
             text(
-                """
+                f"""
                 SELECT
                     COALESCE(
                         has_bi_config_rights,
@@ -1404,7 +1458,7 @@ def attach_bi_access_rights_to_records(
                         'No'
                     ) AS has_bi_view_rights
 
-                FROM public.users_bi_config_rights
+                FROM {bi_table_name(db_session, 'users_bi_config_rights')}
 
                 WHERE user_id = :user_id
 

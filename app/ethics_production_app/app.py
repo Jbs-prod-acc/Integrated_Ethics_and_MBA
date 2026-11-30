@@ -24,10 +24,13 @@ import zipfile
 import pandas as pd
 from werkzeug.utils import secure_filename
 import os, traceback
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy import extract
 import io
-import pdfkit
+try:
+    import pdfkit
+except ImportError:  # Optional legacy renderer; active downloads have browser/Word fallbacks.
+    pdfkit = None
 from werkzeug.utils import secure_filename
 import secrets
 import uuid
@@ -4459,7 +4462,7 @@ def admin_reassign_supervisors():
                 SELECT EXISTS
                 (
                     SELECT 1
-                    FROM public.users_bi_config_rights
+                    FROM users_bi_config_rights
                     WHERE user_id = :user_id
                     AND lower(
                             trim(
@@ -4635,7 +4638,7 @@ def admin_reassign_reviewers():
                 SELECT EXISTS
                 (
                     SELECT 1
-                    FROM public.users_bi_config_rights
+                    FROM users_bi_config_rights
                     WHERE user_id = :user_id
                     AND lower(
                             trim(
@@ -4756,7 +4759,7 @@ def admin_student_password_resets():
                 SELECT EXISTS
                 (
                     SELECT 1
-                    FROM public.users_bi_config_rights
+                    FROM users_bi_config_rights
                     WHERE user_id = :user_id
                     AND lower(
                             trim(
@@ -5669,7 +5672,7 @@ def admin_status_monitor():
                 SELECT EXISTS
                 (
                     SELECT 1
-                    FROM public.users_bi_config_rights
+                    FROM users_bi_config_rights
                     WHERE user_id = :user_id
                     AND lower(
                             trim(
@@ -5826,7 +5829,7 @@ def all_users():
                 SELECT EXISTS
                 (
                     SELECT 1
-                    FROM public.users_bi_config_rights
+                    FROM users_bi_config_rights
                     WHERE user_id = :user_id
                     AND lower(
                             trim(
@@ -6985,7 +6988,7 @@ def monitor():
                 SELECT EXISTS
                 (
                     SELECT 1
-                    FROM public.users_bi_config_rights
+                    FROM users_bi_config_rights
                     WHERE user_id = :user_id
                     AND lower(
                             trim(
@@ -11669,7 +11672,7 @@ def reviewer_list():
                 SELECT EXISTS
                 (
                     SELECT 1
-                    FROM public.users_bi_config_rights
+                    FROM users_bi_config_rights
                     WHERE user_id = :user_id
                     AND lower(
                             trim(
@@ -13015,7 +13018,7 @@ def chair_landing():
                 SELECT EXISTS
                 (
                     SELECT 1
-                    FROM public.users_bi_config_rights
+                    FROM users_bi_config_rights
                     WHERE user_id = :user_id
                     AND lower(
                             trim(
@@ -13255,7 +13258,7 @@ def admin_login_logs():
                 SELECT EXISTS
                 (
                     SELECT 1
-                    FROM public.users_bi_config_rights
+                    FROM users_bi_config_rights
                     WHERE user_id = :user_id
                     AND lower(
                             trim(
@@ -13445,7 +13448,7 @@ def review_version(user_id,form_name):
                 SELECT EXISTS
                 (
                     SELECT 1
-                    FROM public.users_bi_config_rights
+                    FROM users_bi_config_rights
                     WHERE user_id = :user_id
                     AND lower(
                             trim(
@@ -13610,7 +13613,7 @@ def review_dashboard():
                 SELECT EXISTS
                 (
                     SELECT 1
-                    FROM public.users_bi_config_rights
+                    FROM users_bi_config_rights
                     WHERE user_id = :user_id
                     AND lower(
                             trim(
@@ -13875,7 +13878,7 @@ def rec_dashboard():
                 SELECT EXISTS
                 (
                     SELECT 1
-                    FROM public.users_bi_config_rights
+                    FROM users_bi_config_rights
                     WHERE user_id = :user_id
                     AND lower(
                             trim(
@@ -13979,7 +13982,7 @@ def admin_rec_form(form_id):
                 SELECT EXISTS
                 (
                     SELECT 1
-                    FROM public.users_bi_config_rights
+                    FROM users_bi_config_rights
                     WHERE user_id = :user_id
                     AND lower(
                             trim(
@@ -14884,7 +14887,7 @@ def supervisor_dashboard():
                 SELECT EXISTS
                 (
                     SELECT 1
-                    FROM public.users_bi_config_rights
+                    FROM users_bi_config_rights
                     WHERE user_id = :user_id
                     AND lower(
                             trim(
@@ -16208,6 +16211,7 @@ def export_reviewer_assignments_csv():
 
 
 from ROUTES.bi_form_mapping import (
+    bi_table_name,
     get_bi_landing_page_context,
     get_bi_configuration_rights_context,
     save_bi_configuration_and_view_rights,
@@ -16466,11 +16470,11 @@ def power_bi_and_reporting():
     has_any_bi_view_rights = bool(
         db_session.execute(
             text(
-                """
+                f"""
                 SELECT EXISTS
                 (
                     SELECT 1
-                    FROM public.users_bi_config_rights
+                    FROM {bi_table_name(db_session, 'users_bi_config_rights')}
                     WHERE user_id = :user_id
                     AND lower(
                             trim(
@@ -16649,11 +16653,11 @@ def power_bi_and_reporting_configure_bi_template():
     has_any_bi_view_rights = bool(
         db_session.execute(
             text(
-                """
+                f"""
                 SELECT EXISTS
                 (
                     SELECT 1
-                    FROM public.users_bi_config_rights
+                    FROM {bi_table_name(db_session, 'users_bi_config_rights')}
                     WHERE user_id = :user_id
                     AND lower(
                             trim(
@@ -16775,11 +16779,11 @@ def power_bi_and_reporting_view_bi_report():
     has_any_bi_view_rights = bool(
         db_session.execute(
             text(
-                """
+                f"""
                 SELECT EXISTS
                 (
                     SELECT 1
-                    FROM public.users_bi_config_rights
+                    FROM {bi_table_name(db_session, 'users_bi_config_rights')}
                     WHERE user_id = :user_id
                     AND lower(
                             trim(

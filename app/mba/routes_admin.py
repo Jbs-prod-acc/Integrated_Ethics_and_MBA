@@ -238,6 +238,7 @@ MBA_ROLE_CHOICES = [
     ("hdc", "HDC"),
     ("admin", "Admin"),
     ("main_admin", "Main Admin"),
+    ("maintenance", "Maintenance Monitor"),
 ]
 
 ETHICS_ROLE_CHOICES = [
@@ -261,6 +262,8 @@ def _mba_role_form_value(user):
         return "admin"
     if user.role == MbaRole.MAIN_ADMIN.value:
         return "main_admin"
+    if user.role == MbaRole.MAINTENANCE.value:
+        return "maintenance"
     if user.scholar_role == MbaScholarRole.BOTH.value:
         return "supervisor_examiner"
     if user.scholar_role == MbaScholarRole.SUPERVISOR.value:
@@ -305,6 +308,9 @@ def _apply_selected_mba_role(user, selected_role):
         user.scholar_role = None
     elif selected_role == "main_admin":
         user.role = MbaRole.MAIN_ADMIN.value
+        user.scholar_role = None
+    elif selected_role == "maintenance":
+        user.role = MbaRole.MAINTENANCE.value
         user.scholar_role = None
 
 

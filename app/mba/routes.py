@@ -1219,6 +1219,11 @@ def admin_project_action(project_id):
             project.comments,
             f"{current_user.email}: forwarded supervisor-signed JBS5 to HDC for approval.",
         )
+        email_result = send_bulk_emails(hdc_submission_email_messages(project, "jbs5"))
+        project.comments = append_comment(
+            project.comments,
+            f"System: HDC JBS5 alert email result: delivered={len(email_result['delivered'])}, failed={len(email_result['failed'])}",
+        )
         message = "JBS5 forwarded to HDC for approval."
     elif action == "forward_external_examiner_nomination_to_supervisor":
         if accepted_assessor_count(project) < len(PRIMARY_ASSESSOR_SLOTS):
@@ -1758,6 +1763,11 @@ def admin_project_action(project_id):
         project.comments = append_comment(
             project.comments,
             f"{current_user.email}: {'resubmitted' if resubmitting_results else 'submitted'} assessment results and supporting documents to HDC.",
+        )
+        email_result = send_bulk_emails(hdc_submission_email_messages(project, "results"))
+        project.comments = append_comment(
+            project.comments,
+            f"System: HDC results alert email result: delivered={len(email_result['delivered'])}, failed={len(email_result['failed'])}",
         )
         message = (
             "Assessment results and supporting documents have been resent to HDC."

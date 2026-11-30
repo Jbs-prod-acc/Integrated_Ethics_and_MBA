@@ -78,7 +78,7 @@ class UserAuthMixin(UserMixin):
 class MbaUser(UserAuthMixin, db.Model):
     __tablename__ = "users"
     __table_args__ = (
-        CheckConstraint("mba_role is null or mba_role in ('main_admin','admin','scholar','student','examiner','hdc')", name="mba_user_role_check"),
+        CheckConstraint("mba_role is null or mba_role in ('main_admin','admin','scholar','student','examiner','hdc','maintenance')", name="mba_user_role_check"),
         CheckConstraint("scholar_role is null or scholar_role in ('examiner','supervisor','both')", name="mba_scholar_role_check"),
     )
 
@@ -423,6 +423,25 @@ class MbaReminderState(db.Model):
     dismissed_by = db.relationship("MbaUser", foreign_keys=[dismissed_by_id])
     created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class MbaSecurityEvent(db.Model):
+    """Minimal audit trail exposed only to the restricted maintenance role."""
+
+    __tablename__ = "mba_security_events"
+
+    id = db.Column(db.Integer, primary_key=True)
+    occurred_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow, index=True)
+    event_type = db.Column(db.String(80), nullable=False, index=True)
+    severity = db.Column(db.String(20), nullable=False, default="info", index=True)
+    user_email = db.Column(db.String(255), nullable=True, index=True)
+    method = db.Column(db.String(12), nullable=True)
+    path = db.Column(db.String(500), nullable=True)
+    status_code = db.Column(db.Integer, nullable=True, index=True)
+    ip_address = db.Column(db.String(64), nullable=True)
+    user_agent = db.Column(db.String(255), nullable=True)
+    message = db.Column(db.String(500), nullable=False)
+    details = db.Column(db.Text, nullable=True)
 
 
 class MbaProjectDocument(db.Model):

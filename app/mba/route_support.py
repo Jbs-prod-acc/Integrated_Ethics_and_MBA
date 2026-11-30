@@ -7264,11 +7264,17 @@ def required_hdc_results_documents_missing(project):
     ]
     if project_has_active_corrections(project) or getattr(project, "corrections_requested_at", None):
         required.extend(["corrected_dissertation", "corrections_response", "corrections_turnitin_report"])
-    return [
+    missing = [
         doc_key
         for doc_key in required
         if not uploaded_doc_for(project, doc_key)
     ]
+    if not (
+        uploaded_doc_for(project, "ethics_certificate")
+        or uploaded_doc_for(project, "ethics_exemption_form")
+    ):
+        missing.append("ethics_certificate")
+    return missing
 
 
 def activate_project_corrections(project, requested_at=None):
@@ -7561,6 +7567,8 @@ def hdc_can_access_document(project, doc_type):
         "corrected_dissertation",
         "corrections_response",
         "corrections_turnitin_report",
+        "ethics_certificate",
+        "ethics_exemption_form",
     }:
         return True
 
@@ -7680,6 +7688,40 @@ def apply_assessor_suggestions_if_ready(project):
 def mba_admin_notification_emails():
     admin_users = MbaUser.query.filter(MbaUser.role.in_([MbaRole.ADMIN.value, MbaRole.MAIN_ADMIN.value])).all()
     return [admin.email for admin in admin_users if admin.email]
+
+
+def mba_hdc_notification_emails():
+    hdc_users = MbaUser.query.filter(MbaUser.role == MbaRole.HDC.value, MbaUser.is_active.is_(True)).all()
+    return [user.email for user in hdc_users if user.email]
+
+
+def hdc_submission_email_messages(project, stage):
+    recipients = list(dict.fromkeys(mba_hdc_notification_emails()))
+    if not recipients:
+        return []
+    stage_label = "JBS5" if stage == "jbs5" else "final assessment results pack"
+    approval_set = "jbs5" if stage == "jbs5" else "results"
+    dashboard_url = url_for(
+        "mba.hdc_dashboard",
+        approval_set=approval_set,
+        review_status="pending_review",
+        _external=True,
+    )
+    body = (
+        f"A {stage_label} has been submitted for HDC review.\n\n"
+        f"Project: {project.project_title}\n"
+        f"Student: {project.student.email if project.student else 'Unknown'}\n"
+        f"Discipline: {project.discipline_name}\n\n"
+        f"Review queue: {dashboard_url}"
+    )
+    return [
+        {
+            "recipient": recipient,
+            "subject": f"HDC Review Required: {project.project_title}",
+            "body": body,
+        }
+        for recipient in recipients
+    ]
 
 
 def assessor_hdc_decision_alert_label(decision):
@@ -7877,6 +7919,8 @@ def role_landing_url():
         return url_for("mba.examiner_dashboard")
     if current_user.role == MbaRole.HDC.value:
         return url_for("mba.hdc_dashboard")
+    if current_user.role == MbaRole.MAINTENANCE.value:
+        return url_for("mba.maintenance_dashboard")
     if current_user.role in {MbaRole.ADMIN.value, MbaRole.MAIN_ADMIN.value}:
         return url_for("mba.admin_dashboard", panel="projects")
     return url_for("mba.dashboard")

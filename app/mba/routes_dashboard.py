@@ -2,12 +2,12 @@ from io import BytesIO
 
 from flask import abort, flash, redirect, render_template, request, send_file, url_for
 from flask_login import current_user, login_required
-from sqlalchemy import or_
+from sqlalchemy import func, or_
 from sqlalchemy.orm import joinedload
 from sqlalchemy.exc import IntegrityError
 
 from ..extensions import db
-from ..models import MbaForm, MbaProject, MbaRole, MbaScholarProfile, MbaStudentProfile, MbaUser, MbaProjectSupervisorInvitation, ProjectStatus
+from ..models import MbaForm, MbaProject, MbaRole, MbaScholarProfile, MbaSecurityEvent, MbaStudentProfile, MbaUser, MbaProjectSupervisorInvitation, ProjectStatus
 from .route_support import *  # noqa: F403
 from .grading import project_grade_summary
 
@@ -982,5 +982,55 @@ def hdc_dashboard():
         additional_external_examiner_nomination_supervisor_signed=additional_external_examiner_nomination_supervisor_signed,
         hdc_additional_external_examiner_nomination_signature_complete=hdc_additional_external_examiner_nomination_signature_complete,
         hdc_document_signature_status=hdc_document_signature_status,
+    )
+
+
+@mba_bp.route("/maintenance/security")
+@login_required
+def maintenance_dashboard():
+    if not require_mba_role(MbaRole.MAINTENANCE.value):
+        return redirect(role_landing_url())
+
+    severity = (request.args.get("severity") or "all").strip().lower()
+    event_type = (request.args.get("event_type") or "all").strip().lower()
+    search = (request.args.get("q") or "").strip()
+    if severity not in {"all", "info", "warning", "error", "critical"}:
+        severity = "all"
+
+    query = MbaSecurityEvent.query.order_by(MbaSecurityEvent.occurred_at.desc())
+    if severity != "all":
+        query = query.filter(MbaSecurityEvent.severity == severity)
+    if event_type != "all":
+        query = query.filter(MbaSecurityEvent.event_type == event_type)
+    if search:
+        pattern = f"%{search}%"
+        query = query.filter(
+            or_(
+                MbaSecurityEvent.user_email.ilike(pattern),
+                MbaSecurityEvent.path.ilike(pattern),
+                MbaSecurityEvent.message.ilike(pattern),
+                MbaSecurityEvent.ip_address.ilike(pattern),
+            )
+        )
+
+    events = query.limit(250).all()
+    event_types = [row[0] for row in db.session.query(MbaSecurityEvent.event_type).distinct().order_by(MbaSecurityEvent.event_type).all()]
+    severity_counts = dict(
+        db.session.query(MbaSecurityEvent.severity, func.count(MbaSecurityEvent.id))
+        .group_by(MbaSecurityEvent.severity)
+        .all()
+    )
+    recent_errors = MbaSecurityEvent.query.filter(MbaSecurityEvent.severity.in_(["error", "critical"])).count()
+    failed_logins = MbaSecurityEvent.query.filter_by(event_type="login_failed").count()
+    return render_template(
+        "mba/maintenance_dashboard.html",
+        events=events,
+        event_types=event_types,
+        selected_severity=severity,
+        selected_event_type=event_type,
+        search=search,
+        severity_counts=severity_counts,
+        recent_errors=recent_errors,
+        failed_logins=failed_logins,
     )
 

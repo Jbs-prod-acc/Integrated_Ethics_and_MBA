@@ -224,9 +224,7 @@ class User(Base):
     @staticmethod
     def hash_password(password: str) -> str:
         # Generate salt and hash in one step (bcrypt handles salt internally)
-        hashed_password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
-        print(f"[MODEL PASSWORD DEBUG] Generated hash: {hashed_password}")
-        return hashed_password
+        return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
 
     def verify_password(self, plain_password: str) -> bool:
         try:

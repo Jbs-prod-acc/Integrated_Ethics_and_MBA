@@ -587,6 +587,9 @@ def upload_project_form(project_id):
     if doc_key == "dissertation":
         flash(MOODLE_CAPSTONE_SUBMISSION_MESSAGE, "info")
         return redirect(url_for("mba.student_dashboard"))
+    if doc_key == "jbs5":
+        flash("Please complete JBS5 using the fillable web form so its student, supervisor, and HDC signatures stay linked to the reviewed document.", "error")
+        return redirect(url_for("mba.student_dashboard"))
     if doc_key == "jbs10":
         flash("Please complete JBS10 using the fillable web form so your supervisor can review and sign it.", "error")
         return redirect(url_for("mba.student_dashboard"))

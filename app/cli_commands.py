@@ -497,7 +497,7 @@ def register_cli(app):
     @app.cli.command("create-mba-staff")
     @click.option("--email", required=True, help="Staff email address")
     @click.option("--password", required=True, help="Initial password")
-    @click.option("--role", required=True, type=click.Choice(["scholar", "examiner", "hdc", "admin", "main_admin"]))
+    @click.option("--role", required=True, type=click.Choice(["scholar", "examiner", "hdc", "admin", "main_admin", "maintenance"]))
     @click.option(
         "--scholar-role",
         "scholar_role",
@@ -518,6 +518,7 @@ def register_cli(app):
             "hdc": MbaRole.HDC.value,
             "admin": MbaRole.ADMIN.value,
             "main_admin": MbaRole.MAIN_ADMIN.value,
+            "maintenance": MbaRole.MAINTENANCE.value,
         }
 
         if role == MbaRole.SCHOLAR.value and not scholar_role:

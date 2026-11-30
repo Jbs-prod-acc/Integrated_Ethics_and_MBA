@@ -8,6 +8,7 @@ class MbaRole(enum.Enum):
     STUDENT = "student"
     EXAMINER = "examiner"
     HDC = "hdc"
+    MAINTENANCE = "maintenance"
 
 
 class MbaScholarRole(enum.Enum):

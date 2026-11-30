@@ -94,6 +94,10 @@
               <a href="{{ url_for('mba.hdc_dashboard', approval_set='results', review_status='pending_review') }}" class="ethics-sidebar__item {% if request.endpoint == 'mba.hdc_dashboard' and hdc_nav.active == 'results' %}is-active{% endif %}">
                 <i class="nav-icon fas fa-square-poll-vertical" aria-hidden="true"></i><span>Result Approvals{% if hdc_nav.results %} ({{ hdc_nav.results }}){% endif %}</span>
               </a>
+            {% elif current_user.role == 'maintenance' %}
+              <a href="{{ url_for('mba.maintenance_dashboard') }}" class="ethics-sidebar__item {% if request.endpoint == 'mba.maintenance_dashboard' %}is-active{% endif %}">
+                <i class="nav-icon fas fa-shield-halved" aria-hidden="true"></i><span>Security Maintenance</span>
+              </a>
             {% elif current_user.role in ['admin', 'main_admin'] %}
               {% set reminders_nav = mba_reminders_nav() %}
               <a href="{{ url_for('mba.admin_dashboard', panel='projects') }}" class="ethics-sidebar__item">

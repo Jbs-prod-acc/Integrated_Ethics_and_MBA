@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}MBA Security Maintenance{% endblock %}
+{% block page_heading %}Security Maintenance{% endblock %}
+{% block page_subheading %}Read-only authentication, access, and application error monitoring{% endblock %}
+
+{% block body %}
+<div class="mba-page-stack">
+  <section class="ethics-panel">
+    <div class="detail-grid">
+      <div><dt>Failed sign-ins</dt><dd>{{ failed_logins }}</dd></div>
+      <div><dt>Error events</dt><dd>{{ recent_errors }}</dd></div>
+      <div><dt>Warnings</dt><dd>{{ severity_counts.get('warning', 0) }}</dd></div>
+      <div><dt>Events shown</dt><dd>{{ events|length }}</dd></div>
+    </div>
+  </section>
+
+  <section class="ethics-panel">
+    <div class="panel-heading"><h2>Security traffic</h2><span>Latest 250</span></div>
+    <form method="get" class="admin-filter-form">
+      <label class="admin-filter-field"><span>Search</span><input class="admin-filter-input" type="search" name="q" value="{{ search }}" placeholder="Email, path, IP, message"></label>
+      <label class="admin-filter-field"><span>Severity</span><select class="admin-filter-input" name="severity">
+        {% for value in ['all', 'info', 'warning', 'error', 'critical'] %}<option value="{{ value }}" {% if selected_severity == value %}selected{% endif %}>{{ value|title }}</option>{% endfor %}
+      </select></label>
+      <label class="admin-filter-field"><span>Event type</span><select class="admin-filter-input" name="event_type">
+        <option value="all">All</option>{% for value in event_types %}<option value="{{ value }}" {% if selected_event_type == value %}selected{% endif %}>{{ value|replace('_', ' ')|title }}</option>{% endfor %}
+      </select></label>
+      <div class="admin-filter-actions"><button class="primary-button small-button" type="submit">Apply Filters</button></div>
+    </form>
+    <div class="table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>When</th><th>Severity</th><th>Event</th><th>User</th><th>Request</th><th>Message</th></tr></thead>
+        <tbody>
+        {% for event in events %}
+          <tr>
+            <td class="admin-table__date">{{ event.occurred_at.strftime('%d %b %Y %H:%M:%S') }}</td>
+            <td><span class="invite-badge invite-badge--{{ 'declined' if event.severity in ['error', 'critical'] else ('pending' if event.severity == 'warning' else 'accepted') }}">{{ event.severity|title }}</span></td>
+            <td>{{ event.event_type|replace('_', ' ')|title }}</td>
+            <td>{{ event.user_email or 'Anonymous' }}{% if event.ip_address %}<small>{{ event.ip_address }}</small>{% endif %}</td>
+            <td>{{ event.method or '' }} {{ event.path or '' }}{% if event.status_code %}<small>HTTP {{ event.status_code }}</small>{% endif %}</td>
+            <td>{{ event.message }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="admin-table__empty">No security events match these filters.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

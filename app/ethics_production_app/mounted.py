@@ -4,9 +4,9 @@ import secrets
 import sqlite3
 import sys
 from pathlib import Path
-from urllib.parse import urlparse, unquote
 
 from jinja2 import FileSystemLoader
+from sqlalchemy.engine import make_url
 from config import Config
 
 
@@ -18,10 +18,9 @@ def _resolve_sqlite_db_path(default_path: Path) -> Path:
     if not database_url.startswith("sqlite:///"):
         return default_path
 
-    parsed = urlparse(database_url)
-    sqlite_path = unquote(parsed.path or "")
-    if sqlite_path.startswith("/") and len(sqlite_path) > 2 and sqlite_path[2] == ":":
-        sqlite_path = sqlite_path.lstrip("/")
+    # This is a SQLAlchemy URI, not an HTTP URL. A literal '#' is valid in
+    # Windows sandbox directory names and must not be treated as a fragment.
+    sqlite_path = make_url(database_url).database
     return Path(sqlite_path) if sqlite_path else default_path
 
 
@@ -87,6 +86,12 @@ def get_mounted_app():
 
     os.environ.setdefault("SECRET_KEY", Config.SECRET_KEY)
     os.environ.setdefault("ETHICS_DATABASE_URL", f"sqlite:///{db_file.as_posix()}")
+    # The legacy Ethics module imports pandas. Keep its numerical runtime from
+    # creating a large thread pool inside a constrained web worker.
+    numeric_threads = os.getenv("ETHICS_NUMERIC_THREADS", "1")
+    os.environ["OPENBLAS_NUM_THREADS"] = numeric_threads
+    os.environ["OMP_NUM_THREADS"] = numeric_threads
+    os.environ["MKL_NUM_THREADS"] = numeric_threads
     _ensure_sqlite_compatibility(db_file)
 
     if str(app_dir) not in sys.path:

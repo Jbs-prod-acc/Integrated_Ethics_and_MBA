@@ -2,9 +2,10 @@ import secrets
 import time
 from collections import defaultdict, deque
 from datetime import datetime
+from threading import Lock
 from urllib.parse import urlsplit
 
-from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
+from flask import Blueprint, current_app, flash, g, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 from itsdangerous import URLSafeTimedSerializer
 from sqlalchemy import func, text
@@ -35,6 +36,7 @@ ETHICS_SSO_SALT = "mba-to-ethics-sso"
 PASSWORD_RESET_SALT = "shared-password-reset"
 PASSWORD_RESET_MAX_AGE_SECONDS = 3600
 _RATE_LIMIT_EVENTS = defaultdict(deque)
+_RATE_LIMIT_LOCK = Lock()
 
 
 def find_registered_user(email, system=None):
@@ -594,16 +596,19 @@ def _client_ip():
 
 def _consume_rate_limit(bucket, key, *, limit, window_seconds):
     now = time.monotonic()
-    events = _RATE_LIMIT_EVENTS[(bucket, key)]
-    while events and (now - events[0]) > window_seconds:
-        events.popleft()
-    if len(events) >= limit:
-        return False
-    events.append(now)
+    with _RATE_LIMIT_LOCK:
+        events = _RATE_LIMIT_EVENTS[(bucket, key)]
+        while events and (now - events[0]) > window_seconds:
+            events.popleft()
+        if len(events) >= limit:
+            return False
+        events.append(now)
+    g.auth_rate_limit_reservations.append((bucket, key, now))
     return True
 
 
 def _check_auth_attempt_limits(action, email=""):
+    g.auth_rate_limit_reservations = []
     ip_key = f"{action}:ip:{_client_ip()}"
     email_key = f"{action}:email:{normalize_email(email or '')}" if email else ""
     ip_allowed = _consume_rate_limit("auth", ip_key, limit=12, window_seconds=300)
@@ -611,6 +616,22 @@ def _check_auth_attempt_limits(action, email=""):
     if email_key:
         email_allowed = _consume_rate_limit("auth", email_key, limit=6, window_seconds=900)
     return ip_allowed and email_allowed
+
+
+def _release_successful_login_attempt():
+    """Successful sign-ins do not spend the failed-attempt allowance.
+
+    Remove only this request's reservations, retaining earlier failures and
+    reservations belonging to other concurrent requests.
+    """
+    with _RATE_LIMIT_LOCK:
+        for bucket, key, timestamp in getattr(g, "auth_rate_limit_reservations", ()):
+            events = _RATE_LIMIT_EVENTS.get((bucket, key))
+            if events is not None:
+                try:
+                    events.remove(timestamp)
+                except ValueError:
+                    pass
 
 
 def _password_reset_serializer():
@@ -689,6 +710,7 @@ def _eligible_mba_password_reset_user(user):
         MbaRole.HDC.value,
         MbaRole.ADMIN.value,
         MbaRole.MAIN_ADMIN.value,
+        MbaRole.MAINTENANCE.value,
     }:
         return True
     return user.role == MbaRole.SCHOLAR.value and user.scholar_role in {
@@ -809,6 +831,18 @@ def login():
             return render_template("auth/login.html", email=email, system=system)
 
         if system == "ethics":
+            shared_user = MbaUser.query.filter(db.func.lower(MbaUser.email) == email).first()
+            if shared_user is not None and not getattr(shared_user, "ethics_access", False):
+                from .security_monitoring import record_security_event
+                record_security_event(
+                    "ethics_login_denied",
+                    "Ethics sign-in rejected: ethics access is disabled",
+                    severity="warning",
+                    user_email=email,
+                )
+                db.session.commit()
+                flash("This account does not have Ethics access.", "error")
+                return render_template("auth/login.html", email=email, system=system)
             _, error = authenticate_production_ethics_user(email, password)
             if error:
                 ethics_user = EthicsUser.find_by_email(email)
@@ -817,13 +851,20 @@ def login():
                     return render_template("auth/login.html", email=email, system=system)
 
             token = build_ethics_sso_token_for_email(email, source_system="ethics")
+            _release_successful_login_attempt()
             return redirect(url_for("ethics_sso_bridge", token=token))
 
         user = MbaUser.find_by_email(email)
         if not user:
+            from .security_monitoring import record_security_event
+            record_security_event("login_failed", "MBA sign-in rejected: account has no MBA access", severity="warning", user_email=email)
+            db.session.commit()
             flash("This account does not have MBA access.", "error")
             return render_template("auth/login.html", email=email, system=system)
         if not user.check_password(password):
+            from .security_monitoring import record_security_event
+            record_security_event("login_failed", "MBA sign-in rejected: invalid credentials", severity="warning", user_email=email)
+            db.session.commit()
             flash("Invalid email or password.", "error")
             return render_template("auth/login.html", email=email, system=system)
 
@@ -832,8 +873,11 @@ def login():
             return render_template("auth/login.html", email=email, system=system)
 
         login_user(user)
+        from .security_monitoring import record_security_event
+        record_security_event("login_succeeded", "MBA sign-in succeeded", user_email=email)
         log_ethics_auth_activity(user, "login", "Email and password sign-in")
         db.session.commit()
+        _release_successful_login_attempt()
         return post_login_redirect(user)
 
     return render_template("auth/login.html", system=request.args.get("system"))

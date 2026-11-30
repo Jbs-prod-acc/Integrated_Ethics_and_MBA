@@ -24,11 +24,8 @@ def _bootstrap_sqlite_dev_database(app):
 
     with app.app_context():
         inspector = inspect(db.engine)
-        existing_tables = set(inspector.get_table_names())
-        required_tables = {"user_Registration", "user_profile"}
-        if required_tables.issubset(existing_tables):
-            return
-
+        # ``create_all`` is idempotent and also creates newly introduced support
+        # tables in existing local databases. It does not alter user data.
         db.create_all()
         seed_mba_disciplines()
         db.session.commit()
@@ -162,6 +159,27 @@ def _ensure_postgres_support_tables(app):
             "ALTER TABLE IF EXISTS mba_scholar_profiles ADD COLUMN IF NOT EXISTS publication_count INTEGER NOT NULL DEFAULT 0",
             "ALTER TABLE IF EXISTS mba_scholar_profiles ADD COLUMN IF NOT EXISTS selected_publications TEXT",
             "ALTER TABLE IF EXISTS mba_scholar_profiles ADD COLUMN IF NOT EXISTS scholarly_profile_links TEXT",
+            """
+            CREATE TABLE IF NOT EXISTS mba_security_events (
+                id SERIAL PRIMARY KEY,
+                occurred_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT NOW(),
+                event_type VARCHAR(80) NOT NULL,
+                severity VARCHAR(20) NOT NULL DEFAULT 'info',
+                user_email VARCHAR(255),
+                method VARCHAR(12),
+                path VARCHAR(500),
+                status_code INTEGER,
+                ip_address VARCHAR(64),
+                user_agent VARCHAR(255),
+                message VARCHAR(500) NOT NULL,
+                details TEXT
+            )
+            """,
+            "CREATE INDEX IF NOT EXISTS ix_mba_security_events_occurred_at ON mba_security_events (occurred_at)",
+            "CREATE INDEX IF NOT EXISTS ix_mba_security_events_event_type ON mba_security_events (event_type)",
+            "CREATE INDEX IF NOT EXISTS ix_mba_security_events_severity ON mba_security_events (severity)",
+            "CREATE INDEX IF NOT EXISTS ix_mba_security_events_user_email ON mba_security_events (user_email)",
+            "CREATE INDEX IF NOT EXISTS ix_mba_security_events_status_code ON mba_security_events (status_code)",
         ]
         for statement in statements:
             db.session.execute(text(statement))
@@ -373,6 +391,26 @@ def _ensure_unified_user_columns(app):
         for statement in statements:
             db.session.execute(text(statement))
 
+        role_constraint = db.session.execute(
+            text(
+                """
+                SELECT pg_get_constraintdef(oid)
+                FROM pg_constraint
+                WHERE conrelid = 'users'::regclass
+                  AND conname = 'mba_user_role_check'
+                """
+            )
+        ).scalar()
+        if not role_constraint or "maintenance" not in role_constraint:
+            db.session.execute(text("ALTER TABLE users DROP CONSTRAINT IF EXISTS mba_user_role_check"))
+            db.session.execute(
+                text(
+                    "ALTER TABLE users ADD CONSTRAINT mba_user_role_check "
+                    "CHECK (mba_role IS NULL OR mba_role IN "
+                    "('main_admin','admin','scholar','student','examiner','hdc','maintenance'))"
+                )
+            )
+
         if legacy_schema:
             db.session.execute(text("UPDATE users SET ethics_access = TRUE"))
             db.session.execute(text("""
@@ -449,6 +487,19 @@ def create_app(config_class=Config):
         response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
         response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        if response.status_code >= 400 and request.endpoint != "static" and request.path != "/favicon.ico":
+            try:
+                from .security_monitoring import record_security_event_independent
+
+                record_security_event_independent(
+                    "http_error",
+                    f"Request returned HTTP {response.status_code}",
+                    severity="error" if response.status_code >= 500 else "warning",
+                    user_email=getattr(current_user, "email", None) if current_user.is_authenticated else None,
+                    status_code=response.status_code,
+                )
+            except Exception:
+                app.logger.exception("Unable to record HTTP security event")
         return response
 
     @app.route("/")
