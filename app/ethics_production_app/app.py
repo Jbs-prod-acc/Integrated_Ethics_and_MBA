@@ -72,6 +72,8 @@ import sqlalchemy
 app = Flask(__name__,static_folder='static')
 from app.error_pages import register_error_pages
 register_error_pages(app, rollback=lambda: db_session.rollback())
+from app.page_tours import register_page_tours
+register_page_tours(app, legacy=True)
 
 
 @app.route('/favicon.ico')

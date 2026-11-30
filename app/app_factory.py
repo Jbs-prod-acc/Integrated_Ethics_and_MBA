@@ -519,6 +519,8 @@ def create_app(config_class=Config):
 
     from .error_pages import register_error_pages
     register_error_pages(app, rollback=lambda: db.session.rollback())
+    from .page_tours import register_page_tours
+    register_page_tours(app)
 
     _bootstrap_sqlite_dev_database(app)
     _ensure_ethics_postgres_columns(app)
