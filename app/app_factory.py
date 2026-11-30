@@ -506,6 +506,10 @@ def create_app(config_class=Config):
     def index():
         return redirect(url_for("mba.dashboard"))
 
+    @app.route("/favicon.ico")
+    def favicon():
+        return app.send_static_file("img/image.png")
+
     @app.route("/health")
     def health():
         return {"status": "ok"}, 200

@@ -78,11 +78,7 @@ register_page_tours(app, legacy=True)
 
 @app.route('/favicon.ico')
 def favicon():
-    return send_from_directory(
-        os.path.join(app.root_path, 'static'),
-        'favicon.ico',
-        mimetype='image/vnd.microsoft.icon'
-    )
+    return app.send_static_file('img/image.png')
 
 # Apply Config (includes session security settings)
 
