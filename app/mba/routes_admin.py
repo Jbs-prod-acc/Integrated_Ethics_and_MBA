@@ -8,7 +8,7 @@ from xml.sax.saxutils import escape as xml_escape
 
 from datetime import datetime
 
-from flask import Response, abort, flash, jsonify, redirect, render_template, request, url_for
+from flask import current_app, Response, abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from sqlalchemy import or_, text
 from sqlalchemy.orm import joinedload
@@ -2110,3 +2110,17 @@ def admin_student_number_suggest():
         if row[0] and row[0].isdigit():
             numbers.add(row[0])
     return jsonify(numbers=sorted(numbers, key=str))
+
+
+@mba_bp.route('/admin/login-activity', methods=['GET', 'POST'])
+@login_required
+def admin_login_activity():
+    if current_user.system_name != 'mba' or not current_user.mba_access or not current_user.is_active or current_user.role not in {MbaRole.ADMIN.value, MbaRole.MAIN_ADMIN.value}:
+        abort(403)
+    from ..login_activity import login_activity_rows, send_weekly_login_reminders
+    from ..mail import mail_is_configured
+    if request.method == 'POST':
+        report = send_weekly_login_reminders(dry_run=False)
+        flash(f"Login reminders: {len(report['sent'])} sent, {len(report['already_processed'])} already processed this week, {len(report['failed'])} not sent.", 'warning' if report['failed'] else 'info')
+        return redirect(url_for('mba.admin_login_activity'))
+    return render_template('mba/login_activity.html', rows=login_activity_rows(), smtp_ready=mail_is_configured() and bool(current_app.config.get('PUBLIC_BASE_URL')))

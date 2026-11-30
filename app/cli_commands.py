@@ -12,6 +12,17 @@ from .seeds import seed_mba_disciplines
 
 
 def register_cli(app):
+    @app.cli.command('send-login-reminders')
+    @click.option('--send', is_flag=True, help='Deliver reminders. Without this flag, only preview.')
+    def login_reminders_command(send):
+        """Preview or send one sign-in reminder per eligible user per week."""
+        import json
+        from .login_activity import send_weekly_login_reminders
+        report = send_weekly_login_reminders(dry_run=not send)
+        click.echo(json.dumps(report, indent=2))
+        if report['failed']:
+            raise click.ClickException('Some reminders were not sent; review SMTP and the public URL configuration.')
+
     @app.cli.command("init-db")
     def init_db():
         """Create all MBA and Ethics tables in the configured database."""

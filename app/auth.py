@@ -774,6 +774,11 @@ def post_login_redirect(user):
 
 
 def log_ethics_auth_activity(user, action, details=None):
+    if user and action == 'login':
+        from .login_activity import record_login
+        legacy_id = getattr(user, 'legacy_user_id', None)
+        if legacy_id:
+            record_login(db.session, legacy_id)
     if user and user.system_name == "ethics":
         db.session.add(EthicsActivityLog(user_id=user.id, action=action, details=details))
 

@@ -107,6 +107,7 @@
                 <i class="nav-icon fas fa-clipboard-list" aria-hidden="true"></i><span>Admin Dashboard</span>
               </a>
               <p class="ethics-sidebar__section-label">Admin Menu</p>
+              <a href="{{ url_for('mba.admin_login_activity') }}" class="ethics-sidebar__item {% if request.endpoint == 'mba.admin_login_activity' %}is-active{% endif %}"><i class="nav-icon fas fa-clock-rotate-left" aria-hidden="true"></i><span>Login Activity</span></a>
               <a href="{{ url_for('mba.survey_builder') }}" class="ethics-sidebar__item {% if request.endpoint in ['mba.survey_builder', 'mba.survey_responses'] %}is-active{% endif %}"><i class="nav-icon fas fa-square-poll-horizontal" aria-hidden="true"></i><span>Survey Builder</span></a>
               <a href="{{ url_for('mba.admin_dashboard', panel='disciplines', view='all') }}" class="ethics-sidebar__item {% if request.endpoint == 'mba.admin_dashboard' and request.args.get('panel') == 'disciplines' %}is-active{% endif %}">
                 <i class="nav-icon fas fa-layer-group" aria-hidden="true"></i><span>Disciplines</span>

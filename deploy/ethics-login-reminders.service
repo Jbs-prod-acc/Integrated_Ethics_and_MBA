@@ -1,0 +1,11 @@
+[Unit]
+Description=JBS weekly login reminder emails
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ethics-mba
+WorkingDirectory=/opt/ethics-mba
+EnvironmentFile=/opt/ethics-mba/.env
+ExecStart=/opt/ethics-mba/.venv/bin/flask --app run.py send-login-reminders --send

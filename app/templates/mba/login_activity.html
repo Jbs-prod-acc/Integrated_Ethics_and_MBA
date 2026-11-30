@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Login Activity | JBS{% endblock %}
+{% block page_heading %}Login Activity{% endblock %}
+{% block page_subheading %}Shared MBA and Ethics sign-in history and weekly reminders{% endblock %}
+{% block body %}
+<section class="ethics-panel">
+  <div class="panel-heading"><h2>Account sign-ins</h2><span>{{ rows|length }} active accounts</span></div>
+  <p>{{ 'Email delivery is configured.' if smtp_ready else 'Email delivery is not configured. Login and application work continue normally; reminders will not be sent.' }}</p>
+  <p>Weekly reminders include the last sign-in date and elapsed time, or explain that the user has never signed in. Demo and example addresses are excluded from delivery.</p>
+  <form method="post" class="inline-action">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    <button class="primary-button small-button" type="submit" {% if not smtp_ready %}disabled{% endif %}>Send this week's reminders</button>
+  </form>
+  <div class="table-wrap" style="margin-top:20px"><table class="admin-table"><thead><tr><th>Name</th><th>Email</th><th>Last sign-in (SAST)</th><th>Time elapsed</th></tr></thead><tbody>
+  {% for row in rows %}<tr><td>{{ row.name }}</td><td>{{ row.email }}</td><td>{{ row.last_login.strftime('%d %b %Y, %H:%M') if row.last_login else 'Never signed in' }}</td><td>{{ row.elapsed }}</td></tr>{% else %}<tr><td colspan="4">No active accounts.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

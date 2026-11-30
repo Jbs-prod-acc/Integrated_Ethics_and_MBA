@@ -517,6 +517,9 @@ def create_app(config_class=Config):
             abort(400)
         return redirect(f"/ethics/sso-login?token={token}")
 
+    from .error_pages import register_error_pages
+    register_error_pages(app, rollback=lambda: db.session.rollback())
+
     _bootstrap_sqlite_dev_database(app)
     _ensure_ethics_postgres_columns(app)
     _mount_production_ethics_app(app)

@@ -299,21 +299,18 @@ def _open_smtp_server():
 
 
 def send_email(recipient, subject, body, attachments=None, cc=None):
+    """Best-effort delivery: mail failure never turns a saved action into HTTP 500."""
     if not mail_is_configured():
+        current_app.logger.info('Email notification skipped: SMTP is not configured')
         return False
-
-    message = build_email_message(recipient, subject, body, attachments=attachments, cc=cc)
-
     try:
+        message = build_email_message(recipient, subject, body, attachments=attachments, cc=cc)
         with _open_smtp_server() as server:
             server.send_message(message)
         return True
-    except MailDeliveryError:
-        current_app.logger.exception("Failed to send email to %s", recipient)
-        raise
-    except Exception as exc:
-        current_app.logger.exception("Failed to send email to %s", recipient)
-        raise MailDeliveryError(str(exc)) from exc
+    except Exception:
+        current_app.logger.exception('Email notification could not be delivered')
+        return False
 
 
 def send_bulk_emails(messages):

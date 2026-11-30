@@ -70,6 +70,8 @@ from sqlalchemy import text
 import sqlalchemy
 
 app = Flask(__name__,static_folder='static')
+from app.error_pages import register_error_pages
+register_error_pages(app, rollback=lambda: db_session.rollback())
 
 
 @app.route('/favicon.ico')
@@ -319,6 +321,8 @@ def redirect_to_shared_login(message=None):
 
 
 def _complete_ethics_login(user, *, audit_action='login', audit_page='login', destination=''):
+    from app.login_activity import record_login
+    record_login(db_session, user.user_id)
     clear_auth_session()
     session['loggedin'] = True
     session['id'] = user.user_id
@@ -3470,11 +3474,12 @@ def handle_db_errors(e):
     if isinstance(e, OperationalError) and is_transient_db_connection_error(e):
         print(f"Database SSL connection error: {e}")
         # For SSL errors, we could try to reconnect or show a user-friendly message
-        return render_template('error.html', 
-                             error_message="Database connection temporarily unavailable. Please try again in a moment."), 503
+        from werkzeug.exceptions import ServiceUnavailable
+        return app.extensions['jbs_error_response'](ServiceUnavailable())
     
-    raise e
-
+    from werkzeug.exceptions import InternalServerError
+    app.logger.exception('Database operation failed')
+    return app.extensions['jbs_error_response'](InternalServerError())
 
 
 @app.route('/api')
@@ -3615,7 +3620,8 @@ def student_dashboard():
     except Exception as e:
         # log error safely
         app.logger.error(f"Error loading student dashboard: {e}")
-        return "An unexpected error occurred. Please try again later.", 500
+        from werkzeug.exceptions import InternalServerError
+        return app.extensions['jbs_error_response'](InternalServerError())
 
 
 @app.route('/quiz', methods=['GET'])
@@ -6029,7 +6035,7 @@ def all_users():
     )
 @app.route('/api/forgot-password', methods=['POST'])
 def forgot_password():
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
     email = data.get('email')
     if not email:
         return jsonify({'message': 'Email is required'}), 400
@@ -6037,36 +6043,29 @@ def forgot_password():
     user = db_session.query(User).filter_by(email=email).first()
     if not user:
         # For security, don't reveal if the email exists
-        return jsonify({'message': 'If that email exists, a reset link has been sent.'}), 200
+        return jsonify({'message': 'If that email exists, a reset code will be sent when email delivery is available.'}), 200
 
     # Generate token and expiry
     token = generate_reset_token()
     user.reset_token = token
     user.reset_token_expiry = datetime.now(timezone.utc) + timedelta(minutes=15)
-    session.commit()
+    db_session.commit()
 
-    # Send email to user with the token
-    try:
-        send_email("motsietsepang@gmail.com", "UJ Ethics System: Password Resset", token)
-    except:
-        print("Error in ['/api/forgot-password'] ", "password reset token email sending failed.")
-        return jsonify({'message': 'Server failed to send email. Contact admin.'}), 500
-
-    return jsonify({'message': 'If that email exists, a reset code has been sent.'}), 200
-
+    send_email(app, mail, 'Your JBS password reset code is: ' + token + '\nThis code expires in 15 minutes.', [user.email])
+    return jsonify({'message': 'If that email exists, a reset code will be sent when email delivery is available.'}), 200
 
 
 @app.route('/api/reset-password', methods=['POST'])
 def reset_password():
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
     token = data.get('token')
     new_password = data.get('new_password')
 
     if not token or not new_password:
         return jsonify({'message': 'Token and new password are required'}), 400
 
-    user = session.query(User).filter_by(reset_token=token).first()
-    if not user or not user.reset_token_expiry or user.reset_token_expiry < datetime.now(timezone.utc):
+    user = db_session.query(User).filter_by(reset_token=token).first()
+    if not user or not user.reset_token_expiry or _survey_utc_datetime(user.reset_token_expiry) < datetime.now(timezone.utc):
         return jsonify({'message': 'Invalid or expired token'}), 400
     
     is_valid, message = validate_password(new_password)
@@ -6077,7 +6076,7 @@ def reset_password():
     user.password = new_password
     user.reset_token = None
     user.reset_token_expiry = None
-    session.commit()
+    db_session.commit()
 
     return jsonify({'message': 'Password has been reset successfully.'}), 200
 

@@ -15,6 +15,7 @@
   <a href="{{ url_for('mba.admin_dashboard', panel=panel) }}" class="portal-tab{% if nav_panel == panel %} is-active{% endif %}"{% if nav_panel == panel %} aria-current="page"{% endif %}><i class="nav-icon fas {{ icon }}" aria-hidden="true"></i><strong>{{ label }}</strong></a>
   {% endfor %}
   <a href="{{ url_for('mba.survey_builder') }}" class="portal-tab{% if request.endpoint in ['mba.survey_builder', 'mba.survey_responses'] %} is-active{% endif %}"><i class="nav-icon fas fa-square-poll-horizontal" aria-hidden="true"></i><strong>Surveys</strong></a>
+  <a href="{{ url_for('mba.admin_login_activity') }}" class="portal-tab{% if request.endpoint == 'mba.admin_login_activity' %} is-active{% endif %}"><i class="nav-icon fas fa-clock-rotate-left" aria-hidden="true"></i><strong>Login Activity</strong></a>
   {% if current_user.ethics_access and current_user.ethics_role %}
   <a href="{{ url_for('auth.switch_to_ethics', destination='admin_upload_docs') }}" class="portal-tab"><i class="nav-icon fas fa-file-arrow-up" aria-hidden="true"></i><strong>Ethics Documents</strong></a>
   {% endif %}
