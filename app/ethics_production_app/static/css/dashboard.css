@@ -36,11 +36,20 @@ h2, label, input, select, textarea {
 }
 
 .nav-content {
-  min-width: 1100px;
+  /* No min-width: a fixed floor here forced the whole page wider than any
+     phone viewport and pushed the nav actions off-screen. The 600px media
+     query below already stacks this into a column, so no flex-wrap here:
+     wrapping a column flex container lays items out in extra columns to the
+     side, which reintroduces the overflow. */
   display: flex;
+  gap: 10px 16px;
   justify-content: space-between; /* space between left and right sections */
   align-items: center;
   padding: 10px 20px;
+  /* The navbar is itself a flex container, and a flex item will not shrink
+     below its min-content width unless min-width is cleared. */
+  width: 100%;
+  min-width: 0;
 }
 
 .nav-left {
@@ -51,8 +60,9 @@ h2, label, input, select, textarea {
 
 .nav-right {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 40px;
+  gap: 10px 40px;
 }
 
   .logo.uj {
@@ -231,6 +241,11 @@ button:disabled {
   width: 100%;
   border-collapse: collapse;
   margin-top: 1rem;
+  /* A table's minimum width is set by its cells, so a wide one stretches the
+     whole page on a phone. Scroll it inside its section instead. */
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .status-table th,

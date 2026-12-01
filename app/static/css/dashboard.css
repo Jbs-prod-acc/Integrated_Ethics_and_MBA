@@ -35,7 +35,7 @@ h2, label, input, select, textarea {
 }
 
 .nav-content {
-  min-width: 1100px;
+  /* min-width removed: forced page-wide overflow on phones */
   display: flex;
   justify-content: space-between; /* space between left and right sections */
   align-items: center;

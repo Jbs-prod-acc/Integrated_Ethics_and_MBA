@@ -2677,7 +2677,7 @@ textarea {
 
 @media (max-width: 900px) {
   .ethics-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .ethics-sidebar {
@@ -6831,6 +6831,7 @@ a.text-link,
   gap: 4px 12px;
   align-items: center;
   min-height: 88px;
+  grid-auto-flow: row;
   padding: 18px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -6838,6 +6839,22 @@ a.text-link,
   color: var(--text);
   text-decoration: none;
   box-shadow: var(--shadow-sm);
+}
+
+/* The card holds three children (icon, title, description) in a two-column
+   grid, so the description used to wrap into column 1 and squeeze the title
+   to a fraction of its width. Pin the icon across both rows and keep the text
+   in column 2. */
+.quick-action-card > .quick-action-card__icon {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+.quick-action-card > strong,
+.quick-action-card > small {
+  grid-column: 2;
+  min-width: 0;
 }
 
 .quick-action-card:hover {
@@ -7815,13 +7832,18 @@ input[type="radio"] {
 
 @media (max-width: 980px) {
   .ethics-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .ethics-sidebar {
     padding: 16px;
     border-right: 0;
     border-bottom: 1px solid var(--border);
+    /* Below this width the nav becomes a horizontally scrolling strip. Clip
+       it to the sidebar so the strip's own overflow cannot widen the page.
+       `clip` rather than `hidden`: hidden would force a vertical scrollbar. */
+    min-width: 0;
+    overflow-x: clip;
   }
 
   .admin-redesign-flow {

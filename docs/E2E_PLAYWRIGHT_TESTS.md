@@ -10,9 +10,11 @@ template or runs a line of JavaScript. These tests do both.
 
 - **Location:** `tests/e2e/`
 - **Screenshots:** `docs/playwright_e2e_screenshots/`
-- **Status at last run (2026-12-01):** 38 passed, 4 failed — see
-  [Known failures](#known-failures). The four failures are real responsive
-  defects in the application, not broken tests.
+- **Status at last run (2026-12-01):** 42 passed, 0 failed.
+
+The suite found four real responsive defects on its first run; all are now
+fixed. See [Defects this suite found](#defects-this-suite-found) for what they
+were, in case the same patterns reappear.
 
 ---
 
@@ -136,61 +138,62 @@ a wide nav, and it makes a page unusable on a phone.
 
 ---
 
-## Known failures
+## Defects this suite found
 
-All four failures are **genuine application defects** surfaced by the suite,
-not test bugs. They are left failing on purpose so they are not forgotten.
+All four are **fixed**. Recorded here because each is a pattern that tends to
+come back, and the tests above are what will catch it.
 
-### 1. Ethics navbar has a hardcoded `min-width: 1100px` — severe
+### 1. Ethics navbar forced the page 1222px wide — was severe
 
-`app/ethics_production_app/static/css/dashboard.css:39`
+Two hacks worked together: `.nav-content` carried `min-width: 1100px`
+(`app/ethics_production_app/static/css/dashboard.css`) and the markup pinned
+`style="margin-left: 700px"` on `.nav-right` in `dashboard.html` and
+`faq.html`. Together they pushed the welcome text, **FAQ** and **Logout**
+off-screen and left the Submission Status table unreachable on a phone.
 
-```css
-.nav-content {
-  min-width: 1100px;   /* forces 1222px page width on any phone */
-```
+Fixed by deleting both and letting the existing `justify-content:
+space-between` do the job it was always there to do. `.nav-right` now wraps,
+and the inline margins are gone from both templates.
 
-At 390 px the page renders 1222 px wide. The orange header bar stops at the
-viewport edge while the welcome text, **FAQ** and **Logout** buttons and the
-entire Submission Status table render off-screen. The Ethics dashboard is
-effectively unusable on a phone — see
-`docs/playwright_e2e_screenshots/phone_ethics_student_dashboard.png`.
+> The `min-width` was *why* the inline margin existed. Removing one without
+> the other just moves the overflow around — as the first attempt here did.
 
-The same declaration is duplicated in
-`app/ethics_production_app/static/css/css/dashboard.css:38` (note the doubled
-`css/css` path), so both copies need the fix.
+### 2. Wide tables stretched the page instead of scrolling
 
-*Fails:* `test_dashboard_fits_a_phone[student.ethics@demo.test]` (832 px overflow)
+`.status-table` had no overflow handling, and a table's minimum width is set
+by its cells, so a wide one drags the whole document with it. It now uses
+`display: block; overflow-x: auto`, scrolling inside its own section.
 
-### 2. MBA sidebar does not shrink below its longest nav label — moderate
+### 3. MBA sidebar could not shrink below its longest nav label
 
-`app/static/css/ethics-shell.css:233`
+The collapsed grid track was `1fr`, which means `minmax(auto, 1fr)` — an
+automatic minimum of `min-content`. The widest unwrappable nav label set the
+floor, overflowing by 46–72px depending on role.
 
-```css
-@media (max-width: 980px) {
-  .ethics-layout {
-    grid-template-columns: 1fr;   /* 1fr == minmax(auto, 1fr) */
-```
+Changed to `minmax(0, 1fr)` in all three places that declared it
+(`app/static/css/ethics-shell.css` and two blocks in `app/static/css/app.css`
+— the one at the `980px` breakpoint in `app.css` is the one that actually
+wins). The sidebar also gained `overflow-x: clip` so its horizontal nav strip
+cannot widen the page.
 
-A grid `1fr` track has an automatic minimum of `min-content`, so the widest
-unwrappable nav label sets the floor and the column grows past the viewport.
-Overflow therefore scales with the longest label: 46 px for a scholar, 48 px
-for a student, 72 px for an admin.
+### 4. Quick-action cards mis-placed their own content
 
-The usual one-line fix is `minmax(0, 1fr)`, which lets the track shrink below
-its content; the nav labels then need to wrap or truncate.
+`.quick-action-card` is a two-column grid (`auto minmax(0, 1fr)`) holding
+*three* children — icon, title, description. The description wrapped into
+column 1 and forced it to 266px, squeezing the title into 26px of a box that
+needed 85px.
 
-This one is a degradation rather than a breakage — the MBA dashboards
-otherwise stack correctly on a phone (see `phone_admin_dashboard.png`).
+This was wrong at **every** width, not just on phones; on desktop the title
+was being clipped to 56px and nobody had noticed. Fixed by spanning the icon
+across both rows and pinning the text to column 2.
 
-*Fails:* `test_dashboard_fits_a_phone` for `student`, `scholar` and `admin`
+### A note on the two stray stylesheets
 
-> To get a green baseline before these are fixed, mark them
-> `@pytest.mark.xfail(reason="…", strict=True)` rather than deleting them —
-> `strict=True` makes the test fail again once the CSS is repaired, which is
-> what you want.
-
----
+`app/static/css/dashboard.css` and
+`app/ethics_production_app/static/css/css/dashboard.css` (note the doubled
+`css/css`) are copies carrying the same `min-width: 1100px`. **Neither is
+referenced by any template.** The first was patched so a future wiring-up
+cannot reintroduce the bug; both are really dead weight and worth deleting.
 
 ## Screenshots
 
