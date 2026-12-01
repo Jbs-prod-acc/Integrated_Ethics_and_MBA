@@ -184,6 +184,25 @@ def parse_html_date(date_text):
     raise ValueError("Invalid date format")
 
 
+def parse_year_month_range(year_value, month_value):
+    """Return a portable half-open date range for a ``YYYY-MM`` filter."""
+    try:
+        year = int(str(year_value).strip())
+        parsed_month = datetime.strptime(str(month_value).strip(), '%Y-%m')
+    except (TypeError, ValueError):
+        return None
+
+    if parsed_month.year != year:
+        return None
+
+    start = datetime(year, parsed_month.month, 1)
+    if parsed_month.month == 12:
+        end = datetime(year + 1, 1, 1)
+    else:
+        end = datetime(year, parsed_month.month + 1, 1)
+    return start, end
+
+
 def create_user_activity_entry(user_id, action, page=None, target_user_id=None, details=None, duration_seconds=None, timestamp=None):
     if not user_id:
         return
@@ -12712,10 +12731,12 @@ def ethics_reviewer_committee_form_a():
     if role == 'REC':
         query = query.filter(FormA.submitted_to_rec == True)
 
-    if year_param and month_param:
+    submitted_range = parse_year_month_range(year_param, month_param)
+    if submitted_range:
+        submitted_from, submitted_until = submitted_range
         query = query.filter(
-            extract('year', FormA.submitted_at) == int(year_param),
-            func.to_char(FormA.submitted_at, 'YYYY-MM') == month_param
+            FormA.submitted_at >= submitted_from,
+            FormA.submitted_at < submitted_until
         )
 
     page = request.args.get('page', default=1, type=int)
@@ -12827,10 +12848,12 @@ def ethics_reviewer_committee_form_b():
     )
     if role == 'REC':
         query = query.filter(FormB.submitted_to_rec == True)
-    if year_param and month_param:
+    submitted_range = parse_year_month_range(year_param, month_param)
+    if submitted_range:
+        submitted_from, submitted_until = submitted_range
         query = query.filter(
-            extract('year', FormB.submitted_at) == int(year_param),
-            func.to_char(FormB.submitted_at, 'YYYY-MM') == month_param
+            FormB.submitted_at >= submitted_from,
+            FormB.submitted_at < submitted_until
         )
     page = request.args.get('page', default=1, type=int)
     page_size = request.args.get('page_size', default=20, type=int)
@@ -12895,10 +12918,12 @@ def ethics_reviewer_committee_form_c():
     )
     if role == 'REC':
         query = query.filter(FormC.submitted_to_rec == True)
-    if year_param and month_param:
+    submitted_range = parse_year_month_range(year_param, month_param)
+    if submitted_range:
+        submitted_from, submitted_until = submitted_range
         query = query.filter(
-            extract('year', FormC.submitted_at) == int(year_param),
-            func.to_char(FormC.submitted_at, 'YYYY-MM') == month_param
+            FormC.submitted_at >= submitted_from,
+            FormC.submitted_at < submitted_until
         )
     page = request.args.get('page', default=1, type=int)
     page_size = request.args.get('page_size', default=20, type=int)
