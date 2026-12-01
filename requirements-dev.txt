@@ -1,3 +1,5 @@
 -r requirements.txt
 pytest
 playwright
+# Supplies the `page`/`browser` fixtures the tests/e2e suite depends on.
+pytest-playwright

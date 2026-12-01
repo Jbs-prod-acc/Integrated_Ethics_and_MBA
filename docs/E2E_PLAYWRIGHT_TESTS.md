@@ -1,0 +1,250 @@
+# Playwright end-to-end tests
+
+Browser-driven tests that exercise the integrated MBA + Ethics application the
+way a real user meets it: a Chromium browser, the actual login form, real
+session cookies, real redirects and real client-side JavaScript.
+
+These complement the existing `tests/*.py` suite rather than replacing it. The
+unit/integration tests use the Flask test client, which never renders a
+template or runs a line of JavaScript. These tests do both.
+
+- **Location:** `tests/e2e/`
+- **Screenshots:** `docs/playwright_e2e_screenshots/`
+- **Status at last run (2026-12-01):** 38 passed, 4 failed — see
+  [Known failures](#known-failures). The four failures are real responsive
+  defects in the application, not broken tests.
+
+---
+
+## Running the suite
+
+### 1. Install
+
+Playwright needs both the Python package and a browser binary. The browser is
+a separate ~100 MB download that `pip` does not fetch for you.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m playwright install chromium
+```
+
+### 2. Start the app
+
+The suite drives a *running* server over HTTP; it does not import the Flask
+app. Start the local demo workspace in one terminal:
+
+```bash
+.venv/bin/python scripts/run_local_demo.py --port 5003
+```
+
+This runs against a seeded SQLite database (`instance/workflow-demo.db`) and
+blanks the SMTP and Entra ID settings, so it cannot touch production data or
+send real email. It seeds 19 demo accounts.
+
+### 3. Run the tests
+
+```bash
+.venv/bin/python -m pytest tests/e2e/ -q
+```
+
+Useful variations:
+
+```bash
+# Watch it happen in a real browser window
+.venv/bin/python -m pytest tests/e2e/ --headed --slowmo 400
+
+# One area only
+.venv/bin/python -m pytest tests/e2e/test_responsive_e2e.py -v
+
+# Point at a different instance (staging, another port)
+E2E_BASE_URL=http://127.0.0.1:8000 .venv/bin/python -m pytest tests/e2e/
+```
+
+If the server is not running, every test fails immediately with an explicit
+message naming the command to start it, rather than a wall of timeouts.
+
+---
+
+## What the tests cover
+
+### `test_auth_e2e.py` — authentication and session
+
+| Test | Asserts |
+|---|---|
+| `test_login_page_renders_required_controls` | CSRF token, workspace selector, email, password and submit all present |
+| `test_workspace_selector_offers_both_systems` | The selector offers exactly `mba` and `ethics` |
+| `test_root_redirects_to_mba_workspace` | `/` funnels an anonymous visitor to `/login` |
+| `test_protected_pages_reject_anonymous_visitors` | 4 dashboards each redirect to login without a session |
+| `test_wrong_password_is_refused` | A bad password creates no session |
+| `test_unknown_account_is_refused` | An unknown address creates no session |
+| `test_valid_login_then_logout_clears_the_session` | After logout the dashboard is genuinely unreachable, not just redirected away from |
+| `test_dashboard_raises_no_uncaught_javascript` | No uncaught JS exceptions on the student dashboard |
+
+### `test_dashboards_e2e.py` — role-based routing
+
+Every seeded role must land on its own workspace. The expected landing pages
+were captured from the running application, so a regression in either the role
+check or the redirect chain fails these tests.
+
+| Account | Workspace | Lands on | Title |
+|---|---|---|---|
+| `workflow.student@demo.test` | mba | `/mba/student-dashboard` | MBA Student Dashboard |
+| `student.draft@demo.test` | mba | `/mba/student-dashboard` | MBA Student Dashboard |
+| `workflow.supervisor@demo.test` | mba | `/mba/scholar-dashboard` | MBA Scholar Dashboard |
+| `workflow.scholarboth@demo.test` | mba | `/mba/scholar-dashboard` | MBA Scholar Dashboard |
+| `workflow.hdc@demo.test` | mba | `/mba/hdc-dashboard` | MBA HDC Dashboard |
+| `workflow.examiner1@demo.test` | mba | `/mba/examiner-dashboard` | MBA Examiner Dashboard |
+| `workflow.examiner2@demo.test` | mba | `/mba/examiner-dashboard` | MBA Examiner Dashboard |
+| `workflow.maintenance@demo.test` | mba | `/mba/maintenance/security` | MBA Security Maintenance |
+| `workflow.admin@demo.test` | mba | `/mba/admin-dashboard?panel=overview` | MBA Admin Dashboard |
+| `workflow.mainadmin@demo.test` | mba | `/mba/admin-dashboard?panel=overview` | MBA Admin Dashboard |
+| `student.ethics@demo.test` | ethics | `/ethics/student-dashboard` | Dashboard \| JBS Ethics System |
+| `workflow.reviewer@demo.test` | ethics | `/ethics/review_dashboard` | Reviewer Dashboard \| JBS Ethics |
+
+Also covered: the student dashboard renders its core panels, the admin
+dashboard opens on its overview panel, and a student is refused the admin
+dashboard (role *separation*, not merely role routing).
+
+> **Note on the workspace selector.** An account only authenticates against its
+> own system. `workflow.reviewer@demo.test` is Ethics-only and is bounced back
+> to `/login` if submitted with `system=mba`. That is correct behaviour, and
+> the tests encode it.
+
+### `test_cross_system_e2e.py` — the MBA ↔ Ethics hand-off
+
+MBA and Ethics are two separate Flask applications mounted in one process. A
+user crosses between them through a signed single-use SSO token:
+
+```
+/switch/ethics  →  /switch/ethics-sso?token=…  →  /ethics/sso-login?token=…  →  dashboard
+```
+
+This is the most fragile part of the integration, so it is asserted directly:
+a signed-in MBA user must reach an `/ethics/` page without being asked to sign
+in again. Anonymous access to Ethics pages is refused, and the Ethics
+dashboard must raise no uncaught JavaScript.
+
+### `test_responsive_e2e.py` — phone width
+
+Checked at **390 px** (iPhone 14 class), the narrowest width the project
+targets. Asserts no horizontal scroll on the login page and four dashboards,
+and that the sign-in button meets the 44 px minimum touch target.
+
+Horizontal scroll at this width is the usual symptom of a fixed-width table or
+a wide nav, and it makes a page unusable on a phone.
+
+---
+
+## Known failures
+
+All four failures are **genuine application defects** surfaced by the suite,
+not test bugs. They are left failing on purpose so they are not forgotten.
+
+### 1. Ethics navbar has a hardcoded `min-width: 1100px` — severe
+
+`app/ethics_production_app/static/css/dashboard.css:39`
+
+```css
+.nav-content {
+  min-width: 1100px;   /* forces 1222px page width on any phone */
+```
+
+At 390 px the page renders 1222 px wide. The orange header bar stops at the
+viewport edge while the welcome text, **FAQ** and **Logout** buttons and the
+entire Submission Status table render off-screen. The Ethics dashboard is
+effectively unusable on a phone — see
+`docs/playwright_e2e_screenshots/phone_ethics_student_dashboard.png`.
+
+The same declaration is duplicated in
+`app/ethics_production_app/static/css/css/dashboard.css:38` (note the doubled
+`css/css` path), so both copies need the fix.
+
+*Fails:* `test_dashboard_fits_a_phone[student.ethics@demo.test]` (832 px overflow)
+
+### 2. MBA sidebar does not shrink below its longest nav label — moderate
+
+`app/static/css/ethics-shell.css:233`
+
+```css
+@media (max-width: 980px) {
+  .ethics-layout {
+    grid-template-columns: 1fr;   /* 1fr == minmax(auto, 1fr) */
+```
+
+A grid `1fr` track has an automatic minimum of `min-content`, so the widest
+unwrappable nav label sets the floor and the column grows past the viewport.
+Overflow therefore scales with the longest label: 46 px for a scholar, 48 px
+for a student, 72 px for an admin.
+
+The usual one-line fix is `minmax(0, 1fr)`, which lets the track shrink below
+its content; the nav labels then need to wrap or truncate.
+
+This one is a degradation rather than a breakage — the MBA dashboards
+otherwise stack correctly on a phone (see `phone_admin_dashboard.png`).
+
+*Fails:* `test_dashboard_fits_a_phone` for `student`, `scholar` and `admin`
+
+> To get a green baseline before these are fixed, mark them
+> `@pytest.mark.xfail(reason="…", strict=True)` rather than deleting them —
+> `strict=True` makes the test fail again once the CSS is repaired, which is
+> what you want.
+
+---
+
+## Screenshots
+
+Written to `docs/playwright_e2e_screenshots/` on every run, so the directory
+always reflects the latest state.
+
+The directory is **gitignored**. The images are build output — roughly 6 MB
+that would otherwise land in a fresh commit every time anyone runs the suite.
+Run the tests to regenerate them.
+
+Desktop (1440×1000): `student`, `scholar`, `admin`, `hdc`, `examiner`,
+`ethics_student`, `ethics_reviewer` — plus `sso_handoff_ethics.png`.
+
+Phone (390×844): `phone_login`, `phone_student_dashboard`,
+`phone_scholar_dashboard`, `phone_admin_dashboard`,
+`phone_ethics_student_dashboard`.
+
+A blank screenshot means the page failed to render even though the test may
+have passed — worth checking after any layout change.
+
+---
+
+## Extending the suite
+
+Use the `sign_in` helper from `conftest.py` rather than re-driving the form.
+It handles the CSRF token and the workspace selector, both of which are easy
+to miss:
+
+```python
+from .conftest import sign_in
+
+def test_something(page, base_url):
+    sign_in(page, base_url, "workflow.admin@demo.test")
+    page.goto(f"{base_url}/mba/admin-dashboard?panel=students")
+    assert page.locator("h1").first.is_visible()
+```
+
+Two things that will bite you when writing new tests:
+
+- The CSRF field is named **`_csrf_token`**, not the Flask-WTF default
+  `csrf_token`. Posting the wrong name yields a bare `400`.
+- The login form carries a **`system`** selector. Omitting it defaults to
+  `mba`, which silently fails for Ethics-only accounts.
+
+Prefer asserting on user-visible things — titles, headings, URLs — over CSS
+classes, which change with styling work.
+
+---
+
+## Relationship to the other E2E assets
+
+| Asset | What it is |
+|---|---|
+| `tests/e2e/` | **This suite.** Playwright, real browser, maintained. |
+| `scripts/run_workflow_selenium_e2e.py` | Older Selenium walkthrough; writes `docs/workflow_e2e_screenshots/`. |
+| `scripts/capture_sqlite_e2e_screenshots.py` | Two-screenshot Playwright script. **Stale** — hardcoded to port 5001, a Windows Edge path, and credentials that are not in the demo seed. Superseded by this suite. |
+| `tests/page_tours_interaction.cjs` | A dependency-free DOM mock, not a browser test. |

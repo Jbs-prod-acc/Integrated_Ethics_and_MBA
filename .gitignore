@@ -55,3 +55,5 @@ build/
 *.dump
 /*backups
 /app/ethics_production_app/backups/
+# Playwright E2E output: regenerated on every run (see docs/E2E_PLAYWRIGHT_TESTS.md)
+docs/playwright_e2e_screenshots/
