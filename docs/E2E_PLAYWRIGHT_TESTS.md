@@ -10,7 +10,9 @@ template or runs a line of JavaScript. These tests do both.
 
 - **Location:** `tests/e2e/`
 - **Screenshots:** `docs/playwright_e2e_screenshots/`
-- **Status at last run (2026-12-01):** 42 passed, 0 failed.
+- **Status at last run (2026-12-01):** 57 passed, 3 xfailed, 0 failed.
+  The 3 xfails are recorded Material 3 gaps, not defects — see
+  [docs/MATERIAL3_MIGRATION_PLAN.md](MATERIAL3_MIGRATION_PLAN.md).
 
 The suite found four real responsive defects on its first run; all are now
 fixed. See [Defects this suite found](#defects-this-suite-found) for what they
@@ -135,6 +137,53 @@ and that the sign-in button meets the 44 px minimum touch target.
 
 Horizontal scroll at this width is the usual symptom of a fixed-width table or
 a wide nav, and it makes a page unusable on a phone.
+
+### `test_visual_regression.py` — pixel baselines
+
+Eight committed baselines (login, student, scholar, admin and Ethics student
+at 1440px and 390px) compared per run, so a change to shared CSS cannot
+silently alter a surface nobody opened. Baselines live in
+`tests/e2e/baselines/` and **are committed** — they are the reference.
+
+Viewport-sized rather than full-page: a 5,000px-tall dashboard capture is both
+huge and fragile. The page-tour button is masked, since its label depends on
+`localStorage`.
+
+```bash
+# After an intended visual change: review the diff, then re-baseline
+UPDATE_BASELINES=1 python -m pytest tests/e2e/test_visual_regression.py
+```
+
+On failure you get the current render and a diff image — changed pixels in red
+over a dimmed page — written to `docs/playwright_e2e_screenshots/visual_diffs/`.
+
+> Baselines are environment-specific. Font rasterisation differs between
+> machines, so baselines generated elsewhere may show small diffs. These were
+> made on macOS with Playwright's bundled Chromium.
+
+### `test_design_tokens.py` — the design-token contract
+
+Asserts that components genuinely *consume* design tokens rather than
+repeating literals: the sign-in button's computed background must equal
+`--primary`, its radius must match a radius token, and the shell background
+must be a surface token.
+
+This is what makes a Material 3 token swap trustworthy — a component painted
+with a hardcoded colour would ignore it — and what stops the 570 hardcoded hex
+values in `app.css` creeping back.
+
+It also pins `--primary` to its effective value, because `app.css` declares
+`:root` twice with different values and the later block wins.
+
+### `test_m3_readiness.py` — Material 3 gaps
+
+Requirements the app does not yet meet, as `xfail(strict=True)`. Strictness is
+the point: when a stage closes a gap the test passes, pytest reports XPASS as
+a failure, and the marker gets deleted — so the file shrinks as the migration
+lands instead of going stale.
+
+Currently recorded: the sign-in button is 46.2px and sidebar items are 42px
+against M3's 48dp requirement, and no `--md-sys-color-*` roles exist yet.
 
 ---
 

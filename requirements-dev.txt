@@ -3,3 +3,6 @@ pytest
 playwright
 # Supplies the `page`/`browser` fixtures the tests/e2e suite depends on.
 pytest-playwright
+# Visual-regression baselines (tests/e2e/visual.py).
+Pillow
+numpy
