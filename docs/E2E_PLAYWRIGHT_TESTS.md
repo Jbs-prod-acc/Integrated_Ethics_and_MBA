@@ -10,8 +10,8 @@ template or runs a line of JavaScript. These tests do both.
 
 - **Location:** `tests/e2e/`
 - **Screenshots:** `docs/playwright_e2e_screenshots/`
-- **Status at last run (2026-12-01):** 57 passed, 3 xfailed, 0 failed.
-  The 3 xfails are recorded Material 3 gaps, not defects — see
+- **Status at last run (2026-12-01):** 79 passed, 2 xfailed, 0 failed.
+  The 2 xfails are recorded Material 3 gaps, not defects — see
   [docs/MATERIAL3_MIGRATION_PLAN.md](MATERIAL3_MIGRATION_PLAN.md).
 
 The suite found four real responsive defects on its first run; all are now
@@ -175,6 +175,17 @@ values in `app.css` creeping back.
 It also pins `--primary` to its effective value, because `app.css` declares
 `:root` twice with different values and the later block wins.
 
+### `test_m3_tokens.py` — the Material 3 token layer
+
+Guards `app/static/css/m3-tokens.css` (stage 1): that it is actually served,
+that the colour roles and the type/shape/elevation/state-layer scales are
+published, that the brand orange is still exactly `#ef820d` at
+`primary-container`, and that the dark scheme is authored but stays inert.
+
+Most usefully, it asserts **every** foreground/background pairing meets 4.5:1,
+one test per pair, so a future palette regeneration cannot quietly ship an
+illegible combination.
+
 ### `test_m3_readiness.py` — Material 3 gaps
 
 Requirements the app does not yet meet, as `xfail(strict=True)`. Strictness is
@@ -183,7 +194,8 @@ a failure, and the marker gets deleted — so the file shrinks as the migration
 lands instead of going stale.
 
 Currently recorded: the sign-in button is 46.2px and sidebar items are 42px
-against M3's 48dp requirement, and no `--md-sys-color-*` roles exist yet.
+against M3's 48dp requirement. The colour-roles gap was closed by stage 1 and
+its marker deleted, which is the pattern working as intended.
 
 ---
 

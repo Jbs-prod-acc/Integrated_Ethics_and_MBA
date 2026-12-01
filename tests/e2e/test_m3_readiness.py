@@ -49,34 +49,6 @@ def test_navigation_items_meet_m3_touch_target(page, base_url):
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="M3 colour roles are introduced in Stage 1; none exist yet",
-)
-def test_material3_colour_roles_are_published(page, base_url):
-    """The Stage 1 acceptance test: the M3 role set must exist on :root."""
-    page.goto(f"{base_url}/login", wait_until="networkidle")
-    required = [
-        "--md-sys-color-primary",
-        "--md-sys-color-on-primary",
-        "--md-sys-color-primary-container",
-        "--md-sys-color-on-primary-container",
-        "--md-sys-color-surface",
-        "--md-sys-color-on-surface",
-        "--md-sys-color-surface-variant",
-        "--md-sys-color-outline",
-        "--md-sys-color-error",
-    ]
-    defined = page.evaluate(
-        """(names) => {
-            const cs = getComputedStyle(document.documentElement);
-            return names.filter(n => cs.getPropertyValue(n).trim());
-        }""",
-        required,
-    )
-    assert defined == required, f"missing M3 roles: {set(required) - set(defined)}"
-
-
 def test_sidebar_item_has_a_hover_state_layer(page, base_url):
     """M3 renders interaction as a translucent overlay on hover.
 

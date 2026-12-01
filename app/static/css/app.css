@@ -4903,24 +4903,10 @@ span.jbs-doc-line-fill {
 }
 
 /* --- Usability polish pass: shared shell, cards, forms, tables, and workflow surfaces --- */
-:root {
-  --primary: #ef820d;
-  --primary-strong: #c55a06;
-  --primary-soft: #fff7ed;
-  --surface: #ffffff;
-  --surface-alt: #f8fafc;
-  --surface-tint: #fffaf4;
-  --border: #e5eaf1;
-  --border-strong: #cfd8e3;
-  --text: #111827;
-  --text-muted: #64748b;
-  --success: #047857;
-  --danger: #b91c1c;
-  --warning: #b45309;
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-sm: 0 8px 20px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 18px 40px rgba(15, 23, 42, 0.08);
-}
+/* The :root block that stood here declared the same 16 tokens as the one
+   below with different values, and lost every one of them to source order.
+   Removed in stage 1 of the Material 3 migration; the surviving block is
+   the single source of truth. See docs/MATERIAL3_MIGRATION_PLAN.md. */
 
 html {
   scroll-behavior: smooth;

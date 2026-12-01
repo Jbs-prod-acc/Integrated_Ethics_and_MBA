@@ -6,3 +6,5 @@ pytest-playwright
 # Visual-regression baselines (tests/e2e/visual.py).
 Pillow
 numpy
+# Material 3 tonal palettes (scripts/generate_m3_tokens.py).
+materialyoucolor

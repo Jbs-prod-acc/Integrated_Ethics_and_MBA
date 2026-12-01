@@ -7,6 +7,10 @@
     <title>{% block title %}MBA Ethics{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Material 3 token layer. Declares custom properties only; nothing
+         consumes them until stage 2, so load order simply puts them ahead of
+         the stylesheets that will alias onto them. -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/m3-tokens.css', v=asset_version('css/m3-tokens.css')) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/ethics-shell.css', v=asset_version('css/ethics-shell.css')) }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css', v=asset_version('css/app.css')) }}">
     {% block extra_head %}{% endblock %}
