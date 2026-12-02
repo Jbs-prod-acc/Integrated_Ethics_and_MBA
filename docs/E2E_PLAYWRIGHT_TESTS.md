@@ -10,8 +10,8 @@ template or runs a line of JavaScript. These tests do both.
 
 - **Location:** `tests/e2e/`
 - **Screenshots:** `docs/playwright_e2e_screenshots/`
-- **Status at last run (2026-12-01):** 79 passed, 2 xfailed, 0 failed.
-  The 2 xfails are recorded Material 3 gaps, not defects — see
+- **Status at last run (2026-12-02):** 82 passed, 0 failed.
+  Every recorded Material 3 gap has been closed — see
   [docs/MATERIAL3_MIGRATION_PLAN.md](MATERIAL3_MIGRATION_PLAN.md).
 
 The suite found four real responsive defects on its first run; all are now
@@ -193,9 +193,9 @@ the point: when a stage closes a gap the test passes, pytest reports XPASS as
 a failure, and the marker gets deleted — so the file shrinks as the migration
 lands instead of going stale.
 
-Currently recorded: the sign-in button is 46.2px and sidebar items are 42px
-against M3's 48dp requirement. The colour-roles gap was closed by stage 1 and
-its marker deleted, which is the pattern working as intended.
+Every gap it once recorded has been closed and its marker deleted — colour
+roles by stage 1, the 48dp touch targets by stage 2 — so the file is now pure
+regression guard. That shrinking is the pattern working as intended.
 
 ---
 

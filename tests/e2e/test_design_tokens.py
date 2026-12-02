@@ -68,31 +68,78 @@ def test_every_required_token_is_defined(page, base_url):
     assert not missing, f"tokens declared nowhere on :root: {missing}"
 
 
-def test_primary_token_resolves_to_a_single_value(page, base_url):
-    """app.css declares :root twice; the later block wins.
+def test_primary_token_is_an_alias_onto_material3(page, base_url):
+    """Since stage 2a, --primary is the Material 3 `primary` role.
 
-    Pinning the effective value here means the duplicate cannot be edited in
-    isolation without a test failing, which is exactly the trap Stage 1
-    removes by collapsing the two blocks into one.
+    It is mapped to the foreground role on purpose: --primary is consumed as
+    a text colour in six places, and the brand orange cannot carry text
+    (2.67:1 on white). Fills go through --primary-fill instead.
     """
     page.goto(f"{base_url}/login", wait_until="networkidle")
     primary = _root_tokens(page)["--primary"]
-    assert _to_rgb(primary) == (247, 148, 29), (
-        f"--primary resolved to {primary}. If this was deliberate, update the "
-        "expectation; if not, the two :root blocks in app.css have diverged."
+    m3_primary = page.evaluate(
+        "() => getComputedStyle(document.documentElement)"
+        ".getPropertyValue('--md-sys-color-primary').trim()"
+    )
+    assert _to_rgb(primary) == _to_rgb(m3_primary), (
+        f"--primary is {primary} but --md-sys-color-primary is {m3_primary}; "
+        "the alias has been broken, so palette changes will stop propagating."
     )
 
 
-def test_primary_button_is_driven_by_the_primary_token(page, base_url):
-    """The linkage that makes a token swap propagate instead of doing nothing."""
+def test_primary_button_is_driven_by_the_brand_fill_pair(page, base_url):
+    """The linkage that makes a token swap propagate instead of doing nothing.
+
+    The button must use --primary-fill *and* --on-primary-fill together.
+    Taking the fill without its paired foreground is how the 2.28:1 defect
+    that shipped before the migration came about.
+    """
     page.goto(f"{base_url}/login", wait_until="networkidle")
-    token = _root_tokens(page)["--primary"]
-    background = page.evaluate(
-        "() => getComputedStyle(document.querySelector('button.primary-button.login-btn')).backgroundColor"
+    tokens = page.evaluate(
+        """() => {
+            const cs = getComputedStyle(document.documentElement);
+            const btn = getComputedStyle(document.querySelector('button.primary-button.login-btn'));
+            return {
+                fill: cs.getPropertyValue('--primary-fill').trim(),
+                onFill: cs.getPropertyValue('--on-primary-fill').trim(),
+                bg: btn.backgroundColor,
+                fg: btn.color,
+            };
+        }"""
     )
-    assert _to_rgb(background) == _to_rgb(token), (
-        f"sign-in button is {background} but --primary is {token}; "
-        "the button is painted with a literal and will ignore a token change."
+    assert _to_rgb(tokens["bg"]) == _to_rgb(tokens["fill"]), (
+        f"sign-in button background is {tokens['bg']} but --primary-fill is "
+        f"{tokens['fill']}; it is painted with a literal."
+    )
+    assert _to_rgb(tokens["fg"]) == _to_rgb(tokens["onFill"]), (
+        f"sign-in button text is {tokens['fg']} but --on-primary-fill is "
+        f"{tokens['onFill']}; the fill and its foreground have been separated."
+    )
+
+
+def test_primary_button_meets_contrast(page, base_url):
+    """The regression guard for the defect the migration fixed.
+
+    Before stage 2 this button was #F7941D under white text: 2.28:1, a WCAG
+    failure at any size.
+    """
+    page.goto(f"{base_url}/login", wait_until="networkidle")
+    colours = page.evaluate(
+        """() => {
+            const s = getComputedStyle(document.querySelector('button.primary-button.login-btn'));
+            return {bg: s.backgroundColor, fg: s.color};
+        }"""
+    )
+
+    def luminance(rgb):
+        channels = [c / 255 for c in rgb]
+        channels = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+        return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+
+    a, b = luminance(_to_rgb(colours["bg"])), luminance(_to_rgb(colours["fg"]))
+    ratio = (max(a, b) + 0.05) / (min(a, b) + 0.05)
+    assert ratio >= 4.5, (
+        f"sign-in button is {ratio:.2f}:1 ({colours['fg']} on {colours['bg']})"
     )
 
 

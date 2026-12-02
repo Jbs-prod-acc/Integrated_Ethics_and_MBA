@@ -147,39 +147,89 @@ asserted per-pair in `test_m3_tokens.py` rather than checked once by hand.
   smaller instance of the same pattern that makes the Ethics app expensive,
   and worth folding into Stage 2.
 
-## Stage 2 — MBA migration
+## Stage 2 — MBA migration 🟡 in progress
 
-Two sub-steps, deliberately separate so each can be reverted alone.
+The token spine is done and Material 3 is visibly live on the MBA app. The
+component-by-component sweep is not finished — see [What remains](#what-remains).
 
-**2a — Alias, don't rewrite.** Point the existing 19 tokens at M3 roles
-(`--primary: var(--md-sys-color-primary)`). The 220 existing `var()` call
-sites inherit M3 immediately. Highest-leverage change in the plan, and
-reversible in one commit.
+### 2a — Tokens aliased onto Material 3 ✅
 
-**2b — Bootstrap remap.** Map `--bs-primary`, `--bs-body-bg`,
-`--bs-border-color`, `--bs-border-radius` and friends onto M3 roles. The 1,367
-Bootstrap-classed elements then inherit M3 without their markup changing.
+The app's own tokens are now aliases onto M3 roles, so `m3-tokens.css` is the
+single source of truth and a palette change propagates.
 
-Then component by component against the baselines: buttons → cards →
-nav/sidebar → forms → tables → dialogs. Replace hardcoded hex as each
-component is touched, not in one sweep.
+**`--primary` maps to the foreground role, not the brand orange.** It is
+consumed as a text colour in six places and as a fill in five, and those have
+opposite contrast requirements. `#ef820d` on white is 2.67:1 and cannot carry
+text; M3's `primary` (`#924c00`) is 6.45:1. Fills go through a separate
+`--primary-fill` / `--on-primary-fill` pair.
 
-**Clear the 45 `!important` declarations as you go.** M3 renders interaction
-as translucent state layers; an `!important` background means hover and focus
-silently do nothing. This is the likeliest source of "it looks right but feels
-broken". `test_sidebar_item_has_a_hover_state_layer` guards the one that
-currently works.
+**Brand decision taken:** the fill pair is `primary-container` /
+`on-primary-container` — the exact brand orange `#ef820d` with dark
+`#562a00` text, 4.56:1. Material 3's "filled tonal" treatment. The
+alternative (M3 `primary` with white text, 6.45:1) was rejected because it
+renders every filled control dark umber and loses the brand entirely.
 
-**Raise touch targets to 48dp** and delete the two xfail markers.
+This fixed a live defect: the sign-in button shipped at **2.28:1**, a WCAG
+failure at any text size, and is now 4.56:1 with a regression guard
+(`test_primary_button_meets_contrast`).
 
-**Typography:** M3 specifies Roboto / Roboto Flex. **Check JBS brand
-guidelines before baking this in.** If the brand mandates another face, keep
-the M3 type *scale* and swap the family — that is still legitimate M3.
+Routed through the pair: primary/banner buttons, the sidebar brand mark, the
+topbar avatar, current-workflow-step markers and admin stage markers.
 
-**Acceptance:** all M3 readiness xfails gone; visual baselines updated
-deliberately, with the diff reviewed per surface.
+### 2b — Bootstrap remap ❌ does not apply here
 
----
+**The plan was wrong about this, and the correction matters.** The original
+"1,367 Bootstrap-classed elements" figure counted substrings across both apps.
+Measured with exact class tokens:
+
+| App | Bootstrap class uses | Templates |
+|---|---|---|
+| MBA | **2** (`form-select`, twice) | 1 |
+| Ethics | **1,589** | 83 |
+
+So the Bootstrap-remap lever is entirely an **Ethics / Stage 4** concern.
+There is nothing in the MBA app to remap.
+
+It also means MBA loads the full Bootstrap 5.3.3 CDN bundle on every page to
+style two `<select>` elements. Dropping it from the four MBA templates is a
+worthwhile follow-up, but it is a visible change to those selects, so it is
+not folded in here.
+
+### 2c — Touch targets ✅
+
+Raised to Material 3's 48dp via a named `--touch-target-min` token: the
+sign-in button (was 46.2px), sidebar nav items (were 42px) and admin filter
+inputs. Both `xfail(strict=True)` markers in `test_m3_readiness.py` started
+passing and were deleted, which is the mechanism working as designed.
+
+### What remains
+
+| Item | Count |
+|---|---|
+| Hardcoded hex in `app.css` | **542** (46 of them brand orange) |
+| `!important` declarations | **45** (38 in `app.css`, 7 in `ethics-shell.css`) |
+| Type scale applied to components | not started |
+| Elevation / state layers applied | not started |
+
+The sidebar's orange gradient is still a hardcoded
+`linear-gradient(...) !important` in `ethics-shell.css`, which is why it did
+not change colour with the token swap.
+
+**Typography is still unconfirmed.** `--md-ref-typeface-brand` / `-plain`
+default to Roboto and nothing consumes the type scale yet, so no font change
+has shipped. Confirm against JBS brand guidelines before applying it.
+
+### Verification
+
+All 8 visual baselines were reviewed and updated deliberately; 6 moved
+(2.7%–22%), the 2 Ethics surfaces did not, which is the expected blast radius
+since Ethics does not load the MBA token layer. The 22% on `student_phone` is
+vertical reflow from the taller nav items, not a styling error.
+
+Stage 0's token contract caught this stage's changes and was updated
+deliberately rather than loosened — it now asserts the button uses the fill
+*pair*, since taking a fill without its paired foreground is exactly how the
+2.28:1 defect arose.
 
 ## Stage 3 — Ethics consolidation (deferred)
 

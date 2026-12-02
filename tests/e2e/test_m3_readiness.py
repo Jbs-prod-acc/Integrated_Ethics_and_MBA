@@ -1,29 +1,23 @@
-"""Gaps between the current UI and Material 3, recorded as strict xfails.
+"""Material 3 conformance for the MBA app.
 
-These are not bugs in the tests. Each one is a Material 3 requirement the app
-does not yet meet, written now so the migration has a definition of done.
+Started life as a list of gaps recorded as `xfail(strict=True)`. Every one has
+since been closed by a migration stage and its marker deleted, which is the
+mechanism working as intended: a strict expected-failure fails the moment it
+starts passing, so nothing here can quietly go stale.
 
-`strict=True` matters: once Stage 2 closes a gap the test starts passing,
-pytest reports XPASS as a failure, and we delete the marker. That makes the
-file shrink as the migration lands instead of quietly going stale.
+They stay as regression guards. This conformance is easy to lose again -- a
+padding tweak drops a touch target below 48dp without looking like a mistake.
 """
-
-import pytest
 
 from .conftest import sign_in
 
 
 PHONE = {"width": 390, "height": 844}
 
-# Material 3 specifies a 48dp minimum touch target. The suite's existing
-# accessibility check uses 44px, the WCAG floor, and passes today.
+# Material 3 specifies a 48dp minimum touch target; WCAG's floor is 44.
 M3_MIN_TOUCH_TARGET = 48
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="M3 requires 48dp touch targets; sign-in button is 46.2px (Stage 2)",
-)
 def test_primary_action_meets_m3_touch_target(page, base_url):
     page.set_viewport_size(PHONE)
     page.goto(f"{base_url}/login", wait_until="networkidle")
@@ -31,10 +25,6 @@ def test_primary_action_meets_m3_touch_target(page, base_url):
     assert box["height"] >= M3_MIN_TOUCH_TARGET
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Sidebar nav items are 42px, under both WCAG 44 and M3 48 (Stage 2)",
-)
 def test_navigation_items_meet_m3_touch_target(page, base_url):
     page.set_viewport_size(PHONE)
     sign_in(page, base_url, "workflow.student@demo.test")
