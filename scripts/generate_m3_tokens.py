@@ -22,6 +22,7 @@ from materialyoucolor.scheme.scheme_fidelity import SchemeFidelity
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "app" / "static" / "css" / "m3-tokens.css"
+BRIDGE_OUTPUT = ROOT / "app" / "static" / "css" / "m3-bootstrap-bridge.css"
 
 # JBS brand orange. The Fidelity variant is used rather than M3's default
 # TonalSpot because TonalSpot desaturates the source towards a muted
@@ -154,6 +155,163 @@ def render_colour_block(selector, dark, note):
     return "\n".join(lines)
 
 
+
+def _rgb_triple(hex_value):
+    h = hex_value.lstrip("#")
+    return ", ".join(str(int(h[i:i + 2], 16)) for i in (0, 2, 4))
+
+
+def write_bootstrap_bridge():
+    """Map Bootstrap 5.3's CSS variables onto the Material 3 palette.
+
+    The Ethics app uses 1,589 Bootstrap classes across 83 templates, so this
+    is how Material 3 reaches it without editing their markup.
+
+    Bootstrap 5.3 is only partly variable-driven, which decides the shape of
+    this file. Tables, forms, cards and links chain to global variables
+    (`--bs-body-bg`, `--bs-border-color`, …), so overriding those at :root
+    reaches them. Buttons, alerts and badges compile their colours as
+    literals (`.btn-primary{--bs-btn-bg:#0d6efd}`), so each variant has to be
+    overridden on its own selector. Overriding `--bs-primary` alone does
+    nothing to a button -- verified against bootstrap@5.3.3.
+    """
+    scheme = SchemeFidelity(Hct.from_int(SOURCE), False, 0.0)
+    c = {name: hex_of(role_attr(name).get_argb(scheme)) for name in CORE_ROLES}
+    ext = dict(extended_colours(False))
+
+    # Keep Ethics consistent with the MBA app's brand-fill decision: filled
+    # actions carry the brand orange with a dark foreground, not white.
+    fill, on_fill = c["primary-container"], c["on-primary-container"]
+
+    def button(selector, bg, fg, hover_bg):
+        return f"""{selector} {{
+  --bs-btn-bg: {bg};
+  --bs-btn-color: {fg};
+  --bs-btn-border-color: {bg};
+  --bs-btn-hover-bg: {hover_bg};
+  --bs-btn-hover-color: {fg};
+  --bs-btn-hover-border-color: {hover_bg};
+  --bs-btn-active-bg: {hover_bg};
+  --bs-btn-active-color: {fg};
+  --bs-btn-active-border-color: {hover_bg};
+  --bs-btn-disabled-bg: {bg};
+  --bs-btn-disabled-color: {fg};
+  --bs-btn-disabled-border-color: {bg};
+}}"""
+
+    parts = [
+        "/* GENERATED FILE - do not edit by hand.",
+        " *",
+        " * Regenerate with:  python scripts/generate_m3_tokens.py",
+        " *",
+        " * Bridges Bootstrap 5.3 onto the Material 3 palette so the Ethics app",
+        " * picks up Material 3 without its 105 standalone templates being",
+        " * rewritten. Load it AFTER bootstrap.min.css and after m3-tokens.css.",
+        " *",
+        " * Bootstrap 5.3 is only partly variable-driven. Tables, forms, cards and",
+        " * links chain to the global --bs-* variables below. Buttons, alerts and",
+        " * badges compile literals per variant, so they are overridden by",
+        " * selector further down; overriding --bs-primary alone does nothing to",
+        " * a button.",
+        " */",
+        "",
+        ":root {",
+        "  /* Global variables: these reach tables, forms, cards and links. */",
+        f"  --bs-primary: {c['primary']};",
+        f"  --bs-primary-rgb: {_rgb_triple(c['primary'])};",
+        f"  --bs-body-bg: {c['surface']};",
+        f"  --bs-body-bg-rgb: {_rgb_triple(c['surface'])};",
+        f"  --bs-body-color: {c['on-surface']};",
+        f"  --bs-body-color-rgb: {_rgb_triple(c['on-surface'])};",
+        f"  --bs-emphasis-color: {c['on-surface']};",
+        f"  --bs-secondary-color: {c['on-surface-variant']};",
+        f"  --bs-secondary-bg: {c['surface-container-low']};",
+        f"  --bs-tertiary-color: {c['on-surface-variant']};",
+        f"  --bs-tertiary-bg: {c['surface-container']};",
+        f"  --bs-border-color: {c['outline-variant']};",
+        f"  --bs-border-color-translucent: {c['outline-variant']};",
+        f"  --bs-link-color: {c['primary']};",
+        f"  --bs-link-color-rgb: {_rgb_triple(c['primary'])};",
+        f"  --bs-link-hover-color: {c['on-primary-container']};",
+        f"  --bs-danger: {c['error']};",
+        f"  --bs-danger-rgb: {_rgb_triple(c['error'])};",
+        f"  --bs-success: {ext['success']};",
+        f"  --bs-success-rgb: {_rgb_triple(ext['success'])};",
+        f"  --bs-warning: {ext['warning']};",
+        f"  --bs-warning-rgb: {_rgb_triple(ext['warning'])};",
+        "",
+        "  /* Material 3 shape scale. */",
+        "  --bs-border-radius: 8px;",
+        "  --bs-border-radius-sm: 4px;",
+        "  --bs-border-radius-lg: 12px;",
+        "  --bs-border-radius-xl: 16px;",
+        "  --bs-border-radius-2xl: 28px;",
+        "  --bs-border-radius-pill: 9999px;",
+        "}",
+        "",
+        "/* Buttons: compiled as literals upstream, so overridden per variant. */",
+        button(".btn-primary", fill, on_fill, c["on-primary-container"]),
+        "",
+        button(".btn-secondary", c["secondary-container"], c["on-secondary-container"], c["on-secondary-container"]),
+        "",
+        button(".btn-success", ext["success-container"], ext["on-success-container"], ext["on-success-container"]),
+        "",
+        button(".btn-danger", c["error-container"], c["on-error-container"], c["on-error-container"]),
+        "",
+        button(".btn-warning", ext["warning-container"], ext["on-warning-container"], ext["on-warning-container"]),
+        "",
+        button(".btn-info", c["tertiary-container"], c["on-tertiary-container"], c["on-tertiary-container"]),
+        "",
+        f""".btn-outline-primary {{
+  --bs-btn-color: {c['primary']};
+  --bs-btn-border-color: {c['outline']};
+  --bs-btn-hover-bg: {fill};
+  --bs-btn-hover-color: {on_fill};
+  --bs-btn-hover-border-color: {fill};
+  --bs-btn-active-bg: {fill};
+  --bs-btn-active-color: {on_fill};
+}}""",
+        "",
+        "/* Material 3's 48dp minimum touch target. */",
+        ".btn {",
+        "  min-height: 48px;",
+        "}",
+        "",
+        ".btn-sm {",
+        "  /* Still a touch target, just a tighter one. */",
+        "  min-height: 40px;",
+        "}",
+        "",
+        "/* Contextual surfaces. */",
+        f""".alert-success {{
+  --bs-alert-bg: {ext['success-container']};
+  --bs-alert-color: {ext['on-success-container']};
+  --bs-alert-border-color: {ext['success']};
+}}
+
+.alert-danger {{
+  --bs-alert-bg: {c['error-container']};
+  --bs-alert-color: {c['on-error-container']};
+  --bs-alert-border-color: {c['error']};
+}}
+
+.alert-warning {{
+  --bs-alert-bg: {ext['warning-container']};
+  --bs-alert-color: {ext['on-warning-container']};
+  --bs-alert-border-color: {ext['warning']};
+}}
+
+.alert-info {{
+  --bs-alert-bg: {c['tertiary-container']};
+  --bs-alert-color: {c['on-tertiary-container']};
+  --bs-alert-border-color: {c['tertiary']};
+}}""",
+        "",
+    ]
+    BRIDGE_OUTPUT.write_text("\n".join(parts), encoding="utf-8")
+    print(f"Wrote {BRIDGE_OUTPUT.relative_to(ROOT)}")
+
+
 def main():
     src = Hct.from_int(SOURCE)
     parts = [
@@ -221,6 +379,7 @@ def main():
     token_count = sum(1 for line in OUTPUT.read_text(encoding="utf-8").splitlines()
                       if line.strip().startswith("--"))
     print(f"Wrote {OUTPUT.relative_to(ROOT)} ({token_count} tokens)")
+    write_bootstrap_bridge()
 
 
 if __name__ == "__main__":

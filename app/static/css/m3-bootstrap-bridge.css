@@ -1,0 +1,184 @@
+/* GENERATED FILE - do not edit by hand.
+ *
+ * Regenerate with:  python scripts/generate_m3_tokens.py
+ *
+ * Bridges Bootstrap 5.3 onto the Material 3 palette so the Ethics app
+ * picks up Material 3 without its 105 standalone templates being
+ * rewritten. Load it AFTER bootstrap.min.css and after m3-tokens.css.
+ *
+ * Bootstrap 5.3 is only partly variable-driven. Tables, forms, cards and
+ * links chain to the global --bs-* variables below. Buttons, alerts and
+ * badges compile literals per variant, so they are overridden by
+ * selector further down; overriding --bs-primary alone does nothing to
+ * a button.
+ */
+
+:root {
+  /* Global variables: these reach tables, forms, cards and links. */
+  --bs-primary: #924c00;
+  --bs-primary-rgb: 146, 76, 0;
+  --bs-body-bg: #fff8f5;
+  --bs-body-bg-rgb: 255, 248, 245;
+  --bs-body-color: #231a12;
+  --bs-body-color-rgb: 35, 26, 18;
+  --bs-emphasis-color: #231a12;
+  --bs-secondary-color: #564335;
+  --bs-secondary-bg: #fff1e9;
+  --bs-tertiary-color: #564335;
+  --bs-tertiary-bg: #feeade;
+  --bs-border-color: #dcc1af;
+  --bs-border-color-translucent: #dcc1af;
+  --bs-link-color: #924c00;
+  --bs-link-color-rgb: 146, 76, 0;
+  --bs-link-hover-color: #562a00;
+  --bs-danger: #ba1a1a;
+  --bs-danger-rgb: 186, 26, 26;
+  --bs-success: #006e2d;
+  --bs-success-rgb: 0, 110, 45;
+  --bs-warning: #904d00;
+  --bs-warning-rgb: 144, 77, 0;
+
+  /* Material 3 shape scale. */
+  --bs-border-radius: 8px;
+  --bs-border-radius-sm: 4px;
+  --bs-border-radius-lg: 12px;
+  --bs-border-radius-xl: 16px;
+  --bs-border-radius-2xl: 28px;
+  --bs-border-radius-pill: 9999px;
+}
+
+/* Buttons: compiled as literals upstream, so overridden per variant. */
+.btn-primary {
+  --bs-btn-bg: #ef820d;
+  --bs-btn-color: #562a00;
+  --bs-btn-border-color: #ef820d;
+  --bs-btn-hover-bg: #562a00;
+  --bs-btn-hover-color: #562a00;
+  --bs-btn-hover-border-color: #562a00;
+  --bs-btn-active-bg: #562a00;
+  --bs-btn-active-color: #562a00;
+  --bs-btn-active-border-color: #562a00;
+  --bs-btn-disabled-bg: #ef820d;
+  --bs-btn-disabled-color: #562a00;
+  --bs-btn-disabled-border-color: #ef820d;
+}
+
+.btn-secondary {
+  --bs-btn-bg: #fdbb89;
+  --bs-btn-color: #784921;
+  --bs-btn-border-color: #fdbb89;
+  --bs-btn-hover-bg: #784921;
+  --bs-btn-hover-color: #784921;
+  --bs-btn-hover-border-color: #784921;
+  --bs-btn-active-bg: #784921;
+  --bs-btn-active-color: #784921;
+  --bs-btn-active-border-color: #784921;
+  --bs-btn-disabled-bg: #fdbb89;
+  --bs-btn-disabled-color: #784921;
+  --bs-btn-disabled-border-color: #fdbb89;
+}
+
+.btn-success {
+  --bs-btn-bg: #7ffc97;
+  --bs-btn-color: #002109;
+  --bs-btn-border-color: #7ffc97;
+  --bs-btn-hover-bg: #002109;
+  --bs-btn-hover-color: #002109;
+  --bs-btn-hover-border-color: #002109;
+  --bs-btn-active-bg: #002109;
+  --bs-btn-active-color: #002109;
+  --bs-btn-active-border-color: #002109;
+  --bs-btn-disabled-bg: #7ffc97;
+  --bs-btn-disabled-color: #002109;
+  --bs-btn-disabled-border-color: #7ffc97;
+}
+
+.btn-danger {
+  --bs-btn-bg: #ffdad6;
+  --bs-btn-color: #93000a;
+  --bs-btn-border-color: #ffdad6;
+  --bs-btn-hover-bg: #93000a;
+  --bs-btn-hover-color: #93000a;
+  --bs-btn-hover-border-color: #93000a;
+  --bs-btn-active-bg: #93000a;
+  --bs-btn-active-color: #93000a;
+  --bs-btn-active-border-color: #93000a;
+  --bs-btn-disabled-bg: #ffdad6;
+  --bs-btn-disabled-color: #93000a;
+  --bs-btn-disabled-border-color: #ffdad6;
+}
+
+.btn-warning {
+  --bs-btn-bg: #ffdcc3;
+  --bs-btn-color: #2f1500;
+  --bs-btn-border-color: #ffdcc3;
+  --bs-btn-hover-bg: #2f1500;
+  --bs-btn-hover-color: #2f1500;
+  --bs-btn-hover-border-color: #2f1500;
+  --bs-btn-active-bg: #2f1500;
+  --bs-btn-active-color: #2f1500;
+  --bs-btn-active-border-color: #2f1500;
+  --bs-btn-disabled-bg: #ffdcc3;
+  --bs-btn-disabled-color: #2f1500;
+  --bs-btn-disabled-border-color: #ffdcc3;
+}
+
+.btn-info {
+  --bs-btn-bg: #00a7fa;
+  --bs-btn-color: #003959;
+  --bs-btn-border-color: #00a7fa;
+  --bs-btn-hover-bg: #003959;
+  --bs-btn-hover-color: #003959;
+  --bs-btn-hover-border-color: #003959;
+  --bs-btn-active-bg: #003959;
+  --bs-btn-active-color: #003959;
+  --bs-btn-active-border-color: #003959;
+  --bs-btn-disabled-bg: #00a7fa;
+  --bs-btn-disabled-color: #003959;
+  --bs-btn-disabled-border-color: #00a7fa;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: #924c00;
+  --bs-btn-border-color: #897363;
+  --bs-btn-hover-bg: #ef820d;
+  --bs-btn-hover-color: #562a00;
+  --bs-btn-hover-border-color: #ef820d;
+  --bs-btn-active-bg: #ef820d;
+  --bs-btn-active-color: #562a00;
+}
+
+/* Material 3's 48dp minimum touch target. */
+.btn {
+  min-height: 48px;
+}
+
+.btn-sm {
+  /* Still a touch target, just a tighter one. */
+  min-height: 40px;
+}
+
+/* Contextual surfaces. */
+.alert-success {
+  --bs-alert-bg: #7ffc97;
+  --bs-alert-color: #002109;
+  --bs-alert-border-color: #006e2d;
+}
+
+.alert-danger {
+  --bs-alert-bg: #ffdad6;
+  --bs-alert-color: #93000a;
+  --bs-alert-border-color: #ba1a1a;
+}
+
+.alert-warning {
+  --bs-alert-bg: #ffdcc3;
+  --bs-alert-color: #2f1500;
+  --bs-alert-border-color: #904d00;
+}
+
+.alert-info {
+  --bs-alert-bg: #00a7fa;
+  --bs-alert-color: #003959;
+  --bs-alert-border-color: #006397;
+}

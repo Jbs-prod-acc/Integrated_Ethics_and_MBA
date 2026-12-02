@@ -24,6 +24,9 @@ SURFACES = [
     ("admin_desktop", "workflow.admin@demo.test", "mba", DESKTOP),
     ("ethics_student_desktop", "student.ethics@demo.test", "ethics", DESKTOP),
     ("ethics_student_phone", "student.ethics@demo.test", "ethics", PHONE),
+    # Bootstrap-heavy: this is where the m3-bootstrap-bridge is visible, so it
+    # is the surface that catches a regression in the bridge.
+    ("ethics_chair_desktop", "workflow.mainadmin@demo.test", "ethics", DESKTOP),
 ]
 
 

@@ -231,23 +231,73 @@ deliberately rather than loosened — it now asserts the button uses the fill
 *pair*, since taking a fill without its paired foreground is exactly how the
 2.28:1 defect arose.
 
-## Stage 3 — Ethics consolidation (deferred)
+## Stage 4 — Ethics via the Bootstrap bridge 🟡 partially done
 
-Not styling — a refactor, and it delivers **no visible change**. It has to be
-justified as maintenance debt, not as design work.
+**This reorders the plan.** Stage 4 was sequenced after the expensive Stage 3
+consolidation on the assumption that Ethics could not be styled until its
+templates were consolidated. That turned out to be wrong: the Bootstrap
+bridge reaches Ethics *without* touching the 105 standalone templates.
+
+`app/static/css/m3-bootstrap-bridge.css` is generated from the same palette
+and injected into 100 Ethics templates (one `<link>` after their existing
+Bootstrap link, scripted). Verified by
+`tests/e2e/test_ethics_bootstrap_bridge.py`.
+
+### How the bridge works, and why it is shaped this way
+
+Bootstrap 5.3 is only *partly* variable-driven, verified against the actual
+`bootstrap@5.3.3` bundle rather than assumed:
+
+- **Tables, forms, cards, links** chain to global variables
+  (`--bs-body-bg`, `--bs-border-color`, `--bs-emphasis-color`), so overriding
+  those at `:root` reaches them.
+- **Buttons, alerts, badges** compile their colours as *literals*
+  (`.btn-primary{--bs-btn-bg:#0d6efd}`). **Overriding `--bs-primary` alone
+  does nothing to a button.** Each variant is overridden on its own selector.
+
+Ethics now matches the MBA app's brand-fill decision: `.btn-primary` is the
+brand orange with dark text at 4.56:1, rather than drifting to a different
+primary.
+
+### The bridge's reach is real but partial
+
+| | |
+|---|---|
+| Ethics templates with Bootstrap classes | 83 of 114 |
+| Bootstrap class uses reached | 1,589 |
+| Templates injected | 100 |
+| Skipped — still on Bootstrap 4.5.2 | 1 |
+
+**It only reaches elements carrying Bootstrap classes.** Anything styled by a
+template's own `<style>` block overrides it, both by load order and by
+specificity. A concrete example found while testing: a full-size Bootstrap
+button measured 42px rather than the bridge's 48dp, because
+`chair-landing-dashboard.html` sets `.submission-export-actions .btn
+{min-height:42px}` inline — two-class specificity beating the bridge's one.
+
+That rule was fixed (it was a genuine sub-WCAG touch target), but it is an
+instance of a class of override that cannot be fixed from the bridge. Those
+need Stage 3.
+
+Measured impact: `ethics_student_desktop` moved only 0.5%, because that page
+is mostly custom CSS rather than Bootstrap classes. Pages that do use
+Bootstrap change substantially.
+
+## Stage 3 — Ethics consolidation (still required, now unblocking rather than blocking)
+
+Not styling — a refactor, and it delivers **no visible change**. Its role has
+changed: it is no longer the prerequisite for *any* Ethics styling, but the
+way to close the gap the bridge cannot reach.
 
 - Introduce a real base layout and migrate the 105 standalone templates onto it.
 - Hoist 11,512 lines of embedded `<style>` into shared stylesheets and dedupe.
 - Delete the triplicated `form_a` / `form_b` / `styles` / `supervisor` copies.
 - Remove the per-template Bootstrap CDN links in favour of one in the base.
+- Migrate the one template still on Bootstrap 4.5.2.
 
-Sequenced after Stage 2 on purpose: by then the token layer has been proven on
-a real app, so the decision to fund this is made with evidence rather than on
-faith.
-
-## Stage 4 — Ethics M3 styling
-
-Cheap once Stage 3 lands: the same alias-and-remap approach as Stage 2.
+Each template moved off its own `<style>` block is a template the bridge
+starts fully controlling, so this can now be done incrementally with visible
+payoff per step, rather than as one big bang before anything improves.
 
 ## Stage 5 — Dark mode
 
