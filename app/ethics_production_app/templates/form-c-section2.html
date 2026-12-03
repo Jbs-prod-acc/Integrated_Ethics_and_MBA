@@ -46,6 +46,7 @@ input[type="checkbox"]:checked::after {
 
   </style>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/loading.css') }}">
+  <link rel="stylesheet" href="/static/css/m3-navigation.css">
 </head>
 <body>
 
@@ -54,6 +55,10 @@ input[type="checkbox"]:checked::after {
   <!-- Navbar -->
   <header class="navbar">
     <div class="nav-content">
+      <button type="button" class="m3-appbar-back" data-m3-appbar-back
+        aria-label="Go back">
+        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+      </button>
       <img src="{{ url_for('static',filename='img/image.png')}}" alt="UJ JBS Logo" class="logo uj">
       <span class="nav-title">Form C – Risk Assessment</span>
       <div style="text-align: right;">
@@ -203,5 +208,6 @@ input[type="checkbox"]:checked::after {
   });
 </script>
 <script src="{{ url_for('static', filename='js/form-submission-handler.js') }}"></script>
+  <script src="/static/js/m3-navigation.js" defer></script>
 </body>
 </html>

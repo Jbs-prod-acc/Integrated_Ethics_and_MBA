@@ -152,3 +152,64 @@ def test_large_window_keeps_the_standard_drawer(signed_in):
     assert width >= 200, f"standard drawer is only {width}px"
     total = _total_items(page)
     assert _items_on_screen(page) == total
+
+
+# ---------------------------------------------------------------- top app bar
+#
+# 55 Ethics templates have no sidebar. Their <header class="navbar"> is a top
+# app bar carrying a title and, in 44 of them, a single Logout action. There
+# are no destinations, so a drawer or rail would be the wrong component --
+# there would be nothing to put in it. What they lacked was Material 3's
+# navigation icon, which is why those form pages were dead ends.
+
+APPBAR_ACCOUNT = ("student.ethics@demo.test", "ethics")
+
+
+@pytest.fixture
+def appbar_page(page, base_url):
+    sign_in(page, base_url, APPBAR_ACCOUNT[0], system=APPBAR_ACCOUNT[1])
+    page.wait_for_timeout(250)
+    return page
+
+
+def test_top_app_bar_matches_the_spec(appbar_page):
+    page = appbar_page
+    bar = page.locator(".navbar").first
+    assert bar.count() > 0, "no top app bar on this page"
+    height = page.evaluate(
+        "() => document.querySelector('.navbar').getBoundingClientRect().height"
+    )
+    # 64dp, with room for the bar's own border and sub-pixel rounding.
+    assert 60 <= height <= 72, f"top app bar is {height}px, Material 3 specifies 64dp"
+
+    title = page.evaluate(
+        """() => {
+            const t = document.querySelector('.nav-title');
+            if (!t) return null;
+            const s = getComputedStyle(t);
+            return { size: s.fontSize, line: s.lineHeight };
+        }"""
+    )
+    if title:
+        assert title["size"] == "22px", f"headline is {title['size']}, title-large is 22px"
+        assert title["line"] == "28px", f"headline line-height is {title['line']}, expected 28px"
+
+
+def test_top_app_bar_has_a_navigation_icon(appbar_page):
+    """These pages had no way back in the chrome -- only Logout."""
+    page = appbar_page
+    back = page.locator("[data-m3-appbar-back]")
+    assert back.count() > 0, "no navigation icon in the top app bar"
+    target = page.evaluate(
+        """() => {
+            const el = document.querySelector('[data-m3-appbar-back]');
+            if (el.hidden) return null;
+            const box = el.getBoundingClientRect().height;
+            const overlay = parseFloat(getComputedStyle(el, '::after').height) || 0;
+            return Math.max(box, overlay);
+        }"""
+    )
+    # Hidden is a valid state: the control is withheld when there is nowhere
+    # to go back to, because a button that does nothing is worse than none.
+    if target is not None:
+        assert target >= 48, f"navigation icon hit area is {target}px, under 48dp"

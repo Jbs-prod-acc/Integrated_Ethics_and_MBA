@@ -44,6 +44,7 @@ input[type="checkbox"]:checked::after {
   border-radius: 50%;
 }
 </style>
+  <link rel="stylesheet" href="/static/css/m3-navigation.css">
 </head>
 <body>
 
@@ -52,6 +53,10 @@ input[type="checkbox"]:checked::after {
   <!-- Navbar -->
   <header class="navbar">
     <div class="nav-content">
+      <button type="button" class="m3-appbar-back" data-m3-appbar-back
+        aria-label="Go back">
+        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+      </button>
       <img src="{{ url_for('static',filename='img/image.png')}}" alt="UJ JBS Logo" class="logo uj">
       <span class="nav-title">Form C – Researcher's Details</span>
       <div style="text-align: right;">
@@ -326,6 +331,7 @@ input[type="checkbox"]:checked::after {
 
 <script src="{{ url_for('static', filename='js/form-autosave.js') }}"></script>
 <script>window.initAutosaveRefreshGuard({ endpoint: '{{ url_for("student_autosave_formc") }}' });</script>
+  <script src="/static/js/m3-navigation.js" defer></script>
 </body>
 <noscript>
   <div style="background: #ffdddd; color: #a00; padding: 1em; text-align: center; font-weight: bold;">

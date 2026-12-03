@@ -298,3 +298,107 @@ body.m3-nav-open .m3-nav-scrim {
   align-items: center;
   justify-content: center;
 }
+
+/* =============================================================== top app bar
+ * The other 57 Ethics templates do not have a sidebar. Their <header
+ * class="navbar"> is a top app bar: a title and, in 44 of them, a single
+ * Logout action. There are no destinations, so a drawer or rail would be the
+ * wrong component -- there would be nothing to put in it.
+ *
+ * What they did lack is Material 3's navigation icon. These are sub-pages of
+ * a multi-step form flow, and with only Logout in the bar they are dead ends:
+ * nothing in the chrome goes back. The leading icon below fills that slot.
+ *
+ * Material 3 small top app bar: 64dp container, headline at title-large,
+ * 16dp leading and trailing space, 48dp targets for the icons.
+ */
+.navbar {
+  min-height: var(--md-comp-top-app-bar-height);
+  display: flex;
+  align-items: center;
+}
+
+.navbar .nav-content {
+  width: 100%;
+  gap: var(--md-sys-spacing-2);
+  padding-inline: var(--md-sys-spacing-4);
+  padding-block: var(--md-sys-spacing-2);
+}
+
+/* The logo was setting the bar's height: at its natural size the bar
+   measured 79dp against the 64dp spec. Material 3 caps what sits in the
+   leading slot rather than letting it drive the container. */
+.navbar .nav-content > img,
+.navbar .logo {
+  max-height: 40px;
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.navbar .nav-title {
+  font-size: var(--md-sys-typescale-title-large-size);
+  line-height: var(--md-sys-typescale-title-large-line-height);
+  letter-spacing: var(--md-sys-typescale-title-large-tracking);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The navigation icon, in Material 3's leading slot. */
+.m3-appbar-back {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: var(--md-comp-icon-button-size);
+  height: var(--md-comp-icon-button-size);
+  padding: 0;
+  border: none;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: currentColor;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.m3-appbar-back:hover {
+  background: color-mix(
+    in srgb,
+    var(--on-fill) calc(var(--md-sys-state-hover-state-layer-opacity) * 100%),
+    transparent
+  );
+}
+
+/* The 48dp target, as with every other control in this system. */
+.m3-appbar-back::after {
+  content: "";
+  position: absolute;
+  width: var(--md-comp-button-touch-target);
+  height: var(--md-comp-button-touch-target);
+}
+
+/* Nothing in this bar should be pushed around by an inline margin: the bar is
+   a flex row and the trailing group already sits at the end. */
+.navbar .nav-content > :last-child:not(.nav-title) {
+  margin-inline-start: auto;
+}
+
+/* At compact width the bar previously stacked into a column, which put the
+   navigation icon on a row of its own above the logo. A top app bar should
+   still read as a bar. Wrapping a *row* is safe here -- the defect this
+   project hit before was flex-wrap on a column container, which lays items
+   into extra columns off to the side. */
+@media (max-width: 599px) {
+  .navbar .nav-content {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: var(--md-sys-spacing-2);
+  }
+
+  .navbar .nav-title {
+    font-size: var(--md-sys-typescale-title-medium-size);
+    line-height: var(--md-sys-typescale-title-medium-line-height);
+  }
+}

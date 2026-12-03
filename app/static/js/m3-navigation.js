@@ -122,3 +122,39 @@
 
   applyMode();
 })();
+
+/* Top app bar navigation icon.
+ *
+ * The Ethics form pages are sub-pages of a multi-step flow whose app bar held
+ * only a Logout action, so nothing in the chrome went back. Material 3 keeps a
+ * leading slot for exactly this.
+ *
+ * The control is only shown when there is somewhere to go: a button that does
+ * nothing is worse than no button. history.length is a weak signal but it is
+ * the one the browser gives, and the referrer check covers the common case of
+ * arriving from another page of the same site.
+ */
+(function () {
+  "use strict";
+
+  var back = document.querySelector("[data-m3-appbar-back]");
+  if (!back) return;
+
+  var sameOrigin = false;
+  try {
+    sameOrigin =
+      !!document.referrer &&
+      new URL(document.referrer).origin === window.location.origin;
+  } catch (e) {
+    sameOrigin = false;
+  }
+
+  if (!sameOrigin && window.history.length <= 1) {
+    back.hidden = true;
+    return;
+  }
+
+  back.addEventListener("click", function () {
+    window.history.back();
+  });
+})();
