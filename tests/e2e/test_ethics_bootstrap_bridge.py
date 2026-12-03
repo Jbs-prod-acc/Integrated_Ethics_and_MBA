@@ -116,14 +116,30 @@ def test_bootstrap_primary_button_uses_the_brand_fill(page, base_url):
 
 
 def test_bootstrap_buttons_meet_the_touch_target(page, base_url):
+    """Every Bootstrap button must have 48dp of hit area.
+
+    Material 3 draws a filled button at 40dp and meets the 48dp target with an
+    overlay, so the button's own box is expected to be smaller than the
+    target. This measures the overlay; an earlier version measured the box and
+    so required the button to be drawn at the target size.
+    """
     account, selector = BUTTON_SURFACES["full-size-btn"]
     sign_in(page, base_url, account, system="ethics")
     page.wait_for_load_state("networkidle")
-    heights = page.evaluate(
+    targets = page.evaluate(
         """(sel) => [...document.querySelectorAll(sel)]
-                 .map(el => el.getBoundingClientRect().height)
-                 .filter(h => h > 0)""",
+                 .map(el => {
+                     const box = el.getBoundingClientRect().height;
+                     const overlay =
+                         parseFloat(getComputedStyle(el, '::after').height) || 0;
+                     return { box, effective: Math.max(box, overlay) };
+                 })
+                 .filter(m => m.box > 0)""",
         selector,
     )
-    assert heights, f"no {selector} on {page.url} to measure"
-    assert min(heights) >= 48, f"smallest .btn is {min(heights)}px, under M3's 48dp"
+    assert targets, f"no {selector} on {page.url} to measure"
+    worst = min(targets, key=lambda m: m["effective"])
+    assert worst["effective"] >= 48, (
+        f"smallest .btn hit area is {worst['effective']}px "
+        f"(button box {worst['box']}px), under M3's 48dp"
+    )

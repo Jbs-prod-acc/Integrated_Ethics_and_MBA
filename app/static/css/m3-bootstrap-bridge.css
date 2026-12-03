@@ -148,14 +148,30 @@
   --bs-btn-active-color: #562a00;
 }
 
-/* Material 3's 48dp minimum touch target. */
+/* Shape and size. Material 3 draws a filled button at 40dp on a full
+   corner, and meets the 48dp touch target with an overlay rather than
+   by growing the control -- the two are separate requirements. This
+   file previously set the container itself to 48dp, which is the hit
+   area, not the button. */
 .btn {
-  min-height: 48px;
+  position: relative;
+  min-height: 40px;
+  border-radius: 9999px;
+}
+
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto 0;
+  translate: 0 -50%;
+  height: 48px;
+  min-height: 100%;
 }
 
 .btn-sm {
-  /* Still a touch target, just a tighter one. */
-  min-height: 40px;
+  /* A dense button is still drawn small; the overlay above keeps it
+     tappable. */
+  min-height: 32px;
 }
 
 /* Contextual surfaces. */

@@ -310,9 +310,60 @@
 
   /* State layer opacities */
   --md-sys-state-hover-state-layer-opacity: 0.08;
-  --md-sys-state-focus-state-layer-opacity: 0.10;
-  --md-sys-state-pressed-state-layer-opacity: 0.10;
+  --md-sys-state-focus-state-layer-opacity: 0.12;
+  --md-sys-state-pressed-state-layer-opacity: 0.12;
   --md-sys-state-dragged-state-layer-opacity: 0.16;
+
+  /* Spacing scale (4dp grid) */
+  --md-sys-spacing-0: 0px;
+  --md-sys-spacing-1: 4px;
+  --md-sys-spacing-2: 8px;
+  --md-sys-spacing-3: 12px;
+  --md-sys-spacing-4: 16px;
+  --md-sys-spacing-5: 20px;
+  --md-sys-spacing-6: 24px;
+  --md-sys-spacing-7: 28px;
+  --md-sys-spacing-8: 32px;
+  --md-sys-spacing-9: 36px;
+  --md-sys-spacing-10: 40px;
+  --md-sys-spacing-12: 48px;
+  --md-sys-spacing-14: 56px;
+  --md-sys-spacing-16: 64px;
+  --md-sys-spacing-20: 80px;
+  --md-sys-spacing-24: 96px;
+
+  /* Window size class breakpoints */
+  --md-sys-window-compact-max: 599px;
+  --md-sys-window-medium-min: 600px;
+  --md-sys-window-medium-max: 839px;
+  --md-sys-window-expanded-min: 840px;
+  --md-sys-window-expanded-max: 1199px;
+  --md-sys-window-large-min: 1200px;
+  --md-sys-window-large-max: 1599px;
+  --md-sys-window-extra-large-min: 1600px;
+
+  /* Pane margin per window size class */
+  --md-sys-window-compact-margin: 16px;
+  --md-sys-window-medium-margin: 24px;
+  --md-sys-window-expanded-margin: 24px;
+  --md-sys-window-large-margin: 24px;
+  --md-sys-window-extra-large-margin: 24px;
+
+  /* Component sizes */
+  --md-comp-button-height: 40px;
+  --md-comp-button-touch-target: 48px;
+  --md-comp-icon-button-size: 40px;
+  --md-comp-text-field-height: 56px;
+  --md-comp-tab-height: 48px;
+  --md-comp-tab-indicator-height: 3px;
+  --md-comp-chip-height: 32px;
+  --md-comp-list-item-one-line: 56px;
+  --md-comp-list-item-two-line: 72px;
+  --md-comp-list-item-three-line: 88px;
+  --md-comp-list-item-space: 16px;
+  --md-comp-top-app-bar-height: 64px;
+  --md-comp-navigation-rail-width: 80px;
+  --md-comp-navigation-bar-height: 80px;
 
   /* Motion */
   --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);

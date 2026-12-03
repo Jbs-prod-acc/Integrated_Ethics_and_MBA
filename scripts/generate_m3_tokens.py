@@ -114,7 +114,54 @@ ELEVATION = [
     ("level5", "0 4px 4px rgba(0, 0, 0, 0.30), 0 8px 12px 6px rgba(0, 0, 0, 0.15)"),
 ]
 
-STATE_LAYERS = [("hover", "0.08"), ("focus", "0.10"), ("pressed", "0.10"), ("dragged", "0.16")]
+# Verified against Google's own token source, material-web
+# tokens/versions/v0_192/_md-sys-state.scss. Focus and pressed are 0.12, not
+# the 0.10 this file carried before.
+STATE_LAYERS = [("hover", "0.08"), ("focus", "0.12"), ("pressed", "0.12"), ("dragged", "0.16")]
+
+# Material 3 lays out on a 4dp grid. Named steps so spacing is a decision with
+# a name rather than a number someone typed.
+SPACING = [
+    ("0", "0px"), ("1", "4px"), ("2", "8px"), ("3", "12px"), ("4", "16px"),
+    ("5", "20px"), ("6", "24px"), ("7", "28px"), ("8", "32px"), ("9", "36px"),
+    ("10", "40px"), ("12", "48px"), ("14", "56px"), ("16", "64px"),
+    ("20", "80px"), ("24", "96px"),
+]
+
+# Window size classes. These replace the eleven ad hoc breakpoints the two apps
+# had accumulated, of which only 600 coincided with the spec by accident.
+WINDOW_CLASSES = [
+    ("compact-max", "599px"),
+    ("medium-min", "600px"), ("medium-max", "839px"),
+    ("expanded-min", "840px"), ("expanded-max", "1199px"),
+    ("large-min", "1200px"), ("large-max", "1599px"),
+    ("extra-large-min", "1600px"),
+]
+
+# Pane margins per window size class, and the navigation component M3 specifies
+# at that width.
+WINDOW_MARGINS = [("compact", "16px"), ("medium", "24px"), ("expanded", "24px"),
+                  ("large", "24px"), ("extra-large", "24px")]
+
+# Component sizes, from material-web tokens/versions/v0_192/_md-comp-*.scss.
+# The touch target is separate from the container: Material 3 draws a 40dp
+# button but still requires 48dp of hit area, which is an ::after on the web.
+COMPONENT_SIZES = [
+    ("button-height", "40px"),
+    ("button-touch-target", "48px"),
+    ("icon-button-size", "40px"),
+    ("text-field-height", "56px"),
+    ("tab-height", "48px"),
+    ("tab-indicator-height", "3px"),
+    ("chip-height", "32px"),
+    ("list-item-one-line", "56px"),
+    ("list-item-two-line", "72px"),
+    ("list-item-three-line", "88px"),
+    ("list-item-space", "16px"),
+    ("top-app-bar-height", "64px"),
+    ("navigation-rail-width", "80px"),
+    ("navigation-bar-height", "80px"),
+]
 
 EASING = [
     ("emphasized", "cubic-bezier(0.2, 0, 0, 1)"),
@@ -312,14 +359,30 @@ def write_bootstrap_bridge():
   --bs-btn-active-color: {on_fill};
 }}""",
         "",
-        "/* Material 3's 48dp minimum touch target. */",
+        "/* Shape and size. Material 3 draws a filled button at 40dp on a full",
+        "   corner, and meets the 48dp touch target with an overlay rather than",
+        "   by growing the control -- the two are separate requirements. This",
+        "   file previously set the container itself to 48dp, which is the hit",
+        "   area, not the button. */",
         ".btn {",
-        "  min-height: 48px;",
+        "  position: relative;",
+        "  min-height: 40px;",
+        "  border-radius: 9999px;",
+        "}",
+        "",
+        ".btn::after {",
+        "  content: \"\";",
+        "  position: absolute;",
+        "  inset: 50% 0 auto 0;",
+        "  translate: 0 -50%;",
+        "  height: 48px;",
+        "  min-height: 100%;",
         "}",
         "",
         ".btn-sm {",
-        "  /* Still a touch target, just a tighter one. */",
-        "  min-height: 40px;",
+        "  /* A dense button is still drawn small; the overlay above keeps it",
+        "     tappable. */",
+        "  min-height: 32px;",
         "}",
         "",
         "/* Contextual surfaces. */",
@@ -406,6 +469,22 @@ def main():
     parts.append("  /* State layer opacities */")
     for name, value in STATE_LAYERS:
         parts.append(f"  --md-sys-state-{name}-state-layer-opacity: {value};")
+    parts.append("")
+    parts.append("  /* Spacing scale (4dp grid) */")
+    for name, value in SPACING:
+        parts.append(f"  --md-sys-spacing-{name}: {value};")
+    parts.append("")
+    parts.append("  /* Window size class breakpoints */")
+    for name, value in WINDOW_CLASSES:
+        parts.append(f"  --md-sys-window-{name}: {value};")
+    parts.append("")
+    parts.append("  /* Pane margin per window size class */")
+    for name, value in WINDOW_MARGINS:
+        parts.append(f"  --md-sys-window-{name}-margin: {value};")
+    parts.append("")
+    parts.append("  /* Component sizes */")
+    for name, value in COMPONENT_SIZES:
+        parts.append(f"  --md-comp-{name}: {value};")
     parts.append("")
     parts.append("  /* Motion */")
     for name, value in EASING:

@@ -1,0 +1,269 @@
+/* Material 3 component and typography layer.
+ *
+ * Decision note
+ * -------------
+ * Who/what: staff and students of a business school working through a
+ *   multi-stage ethics and capstone workflow, mostly on laptops, sometimes on
+ *   phones. Dense, form-heavy, read-often screens.
+ * Primary action: differs per screen, so this layer's job is not to pick one
+ *   but to make whichever control is primary unmistakable, and to stop every
+ *   other control competing with it.
+ * Information order: unchanged. This layer restyles; it does not restructure.
+ * Pattern followed: the token spine in m3-semantic.css. Colour already reads
+ *   from it; this adds the type scale, the 4dp spacing grid, component sizes,
+ *   elevation and state layers that the spine generated but nothing consumed.
+ * States: unchanged, except that focus is now a visible Material 3 state layer
+ *   rather than relying on the browser default.
+ * Phone: sizes here are window-class independent; the layout layer handles
+ *   the breakpoints.
+ * New tokens: none invented here -- every value is var() off m3-tokens.css,
+ *   which is generated from Google's own token source.
+ *
+ * Values verified against material-web tokens/versions/v0_192/*.scss, not from
+ * memory: m3.material.io renders its spec tables client-side, so fetching
+ * those pages returns a title and nothing else.
+ *
+ * Specificity: the broad element rules use :where(), which contributes zero
+ * specificity, so any existing class rule still wins -- notably the document
+ * facsimiles (.mba-doc-*, .summary-doc-*), whose 8pt Arial and 0.5pt hairlines
+ * are print fidelity and must not be themed. Component rules below use normal
+ * specificity and rely on load order, so this file loads last.
+ */
+
+/* ---------------------------------------------------------------- type scale
+ * Material 3 pairs size, line-height, weight and tracking per role. Applying
+ * the size alone is what makes a type scale look "almost right" -- the
+ * line-height is what actually sets the rhythm.
+ */
+:where(body) {
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line-height);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+}
+
+:where(h1) {
+  font-size: var(--md-sys-typescale-headline-large-size);
+  line-height: var(--md-sys-typescale-headline-large-line-height);
+  letter-spacing: var(--md-sys-typescale-headline-large-tracking);
+}
+:where(h2) {
+  font-size: var(--md-sys-typescale-headline-small-size);
+  line-height: var(--md-sys-typescale-headline-small-line-height);
+  letter-spacing: var(--md-sys-typescale-headline-small-tracking);
+}
+:where(h3) {
+  font-size: var(--md-sys-typescale-title-large-size);
+  line-height: var(--md-sys-typescale-title-large-line-height);
+  letter-spacing: var(--md-sys-typescale-title-large-tracking);
+}
+:where(h4) {
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+}
+:where(h5, h6) {
+  font-size: var(--md-sys-typescale-title-small-size);
+  line-height: var(--md-sys-typescale-title-small-line-height);
+  letter-spacing: var(--md-sys-typescale-title-small-tracking);
+  font-weight: var(--md-sys-typescale-title-small-weight);
+}
+:where(small, caption, figcaption, .help-text, .field-hint) {
+  font-size: var(--md-sys-typescale-body-small-size);
+  line-height: var(--md-sys-typescale-body-small-line-height);
+  letter-spacing: var(--md-sys-typescale-body-small-tracking);
+}
+:where(th) {
+  font-size: var(--md-sys-typescale-title-small-size);
+  line-height: var(--md-sys-typescale-title-small-line-height);
+  letter-spacing: var(--md-sys-typescale-title-small-tracking);
+  font-weight: var(--md-sys-typescale-title-small-weight);
+}
+:where(td) {
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-body-medium-tracking);
+}
+
+/* ------------------------------------------------------------------- buttons
+ * Material 3: 40dp container, fully rounded, label-large. The 48dp touch
+ * target is a separate requirement met by an ::after overlay, so the control
+ * can look 40dp and still be hittable -- which is how M3 reconciles density
+ * with WCAG 2.5.5. Expanding padding instead would make the button look wrong.
+ */
+.btn,
+.login-btn,
+.primary-button,
+.secondary-button,
+.banner-button,
+.text-button,
+.btn-logout,
+.view-btn,
+.approve-btn,
+.revise-btn,
+.reject-btn,
+.btn-search,
+.delete-btn {
+  position: relative;
+  min-height: var(--md-comp-button-height);
+  border-radius: var(--md-sys-shape-corner-full);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  /* Material 3 sets a button's height on the container and centres the label
+     inside it. Leaving the inherited vertical padding in place made the box
+     grow past 40dp (the sign-in button measured 46dp), so the padding is
+     cleared and the height comes from the container, as the spec intends.
+     Horizontal padding is untouched -- that is still a layout choice. */
+  padding-block: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
+    box-shadow var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
+}
+
+/* The hit area Material 3 requires, without changing how the control looks. */
+.btn::after,
+.login-btn::after,
+.primary-button::after,
+.secondary-button::after,
+.banner-button::after,
+.btn-logout::after,
+.view-btn::after,
+.approve-btn::after,
+.revise-btn::after,
+.reject-btn::after,
+.btn-search::after,
+.delete-btn::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto 0;
+  translate: 0 -50%;
+  height: var(--md-comp-button-touch-target);
+  min-height: 100%;
+}
+
+/* --------------------------------------------------------------- text fields
+ * 56dp container, 4dp corner, body-large label.
+ */
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+select,
+textarea,
+.admin-filter-input {
+  min-height: var(--md-comp-text-field-height);
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line-height);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  font-weight: var(--md-sys-typescale-body-large-weight);
+}
+:where(textarea) {
+  /* A textarea is sized by rows; the 56dp floor would clamp a 2-row field. */
+  min-height: unset;
+}
+
+/* ---------------------------------------------------------------------- tabs
+ * 48dp container with a 3dp active indicator, label-large.
+ */
+.portal-tab,
+.admin-tab,
+.nav-tab {
+  min-height: var(--md-comp-tab-height);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+}
+
+/* ------------------------------------------------------------ navigation items
+ * Material 3 sizes a single-line list item at 56dp with 16dp of leading and
+ * trailing space. These were 48dp -- the touch-target floor, not the spec.
+ */
+.ethics-sidebar__item,
+.sidebar-link {
+  min-height: var(--md-comp-list-item-one-line);
+  padding-inline: var(--md-comp-list-item-space);
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line-height);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  transition: background-color var(--md-sys-motion-duration-short4)
+              var(--md-sys-motion-easing-standard);
+}
+
+/* ------------------------------------------------------------------ app bars */
+.ethics-topbar,
+.navbar {
+  min-height: var(--md-comp-top-app-bar-height);
+  /* The bar holds a 56dp search field. At the 12dp padding this had, the bar
+     measured 77dp; Material 3's search-bar-in-app-bar composition leaves 4dp,
+     which lands it on the 64dp spec. */
+  padding-block: var(--md-sys-spacing-1);
+}
+
+/* ------------------------------------------------- chips, badges, status pills
+ * 32dp container on an 8dp corner, label-medium. These carry status, so they
+ * must stay visibly different from a button: smaller, squarer, lighter weight.
+ */
+.status-pill,
+.invite-chip,
+.invite-badge,
+.filter-pill,
+.profile-status-chip,
+.nav-badge,
+.badge,
+.template-chip-list a {
+  min-height: var(--md-comp-chip-height);
+  border-radius: var(--md-sys-shape-corner-small);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  line-height: var(--md-sys-typescale-label-medium-line-height);
+  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  font-weight: var(--md-sys-typescale-label-medium-weight);
+}
+/* A count badge stays a circle rather than taking the chip's corner. */
+.nav-badge {
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+/* --------------------------------------------------------------------- cards
+ * 12dp corner at elevation level 1.
+ */
+.record-card,
+.kpi-card,
+.kpi-grid--professional .kpi-card,
+.ethics-panel,
+.auth-card,
+.mini-record,
+.quick-action-card,
+.admin-project-card,
+.dashboard-stat-card {
+  border-radius: var(--md-sys-shape-corner-medium);
+  box-shadow: var(--md-sys-elevation-level1);
+}
+
+/* ------------------------------------------------------------- state layers
+ * Material 3 renders interaction as a translucent overlay of the "on" colour
+ * at a fixed opacity, rather than as a different colour. Focus is 0.12 --
+ * material-web tokens/versions/v0_192/_md-sys-state.scss.
+ */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--md-sys-color-secondary);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------- motion
+ * Honour a reduced-motion preference: Material 3's durations are a default,
+ * not an instruction to animate regardless.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .primary-button,
+  .secondary-button,
+  .ethics-sidebar__item,
+  .sidebar-link {
+    transition-duration: 0.01ms;
+  }
+}

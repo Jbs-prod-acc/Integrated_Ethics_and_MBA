@@ -7902,13 +7902,13 @@ input[type="radio"] {
 .user-access-table td { vertical-align: middle; }
 .user-access-table .user-access-role {
   width: 100%; min-width: 9rem; max-width: 14rem;
-  min-height: 36px; padding: 7px 30px 7px 10px; font-size: .82rem;
+  min-height: var(--md-comp-text-field-height); padding: 7px 30px 7px 10px;
 }
 .user-access-table .user-access-form { display: block; margin: 0; }
 .user-access-table td:last-child { width: 1%; white-space: nowrap; }
 .user-access-table .user-access-update {
   position: static; display: inline-flex; width: auto; min-width: 0;
-  min-height: 36px; padding: 7px 12px; margin: 0;
+  min-height: var(--md-comp-button-height); padding: 7px 12px; margin: 0;
   font-size: .8rem; line-height: 1.2; transform: none; box-shadow: none;
 }
 .user-access-table .user-access-update:hover:not([disabled]),
@@ -7923,7 +7923,12 @@ input[type="radio"] {
   border: 1px solid var(--border); border-radius: var(--radius-md);
   background: var(--surface);
 }
-.admin-workspace-nav .portal-tab { min-height: 36px; padding: 7px 10px; font-size: .82rem; }
+.admin-workspace-nav .portal-tab {
+  /* Was 36px, which undercut both the Material 3 tab height and the 48dp
+     touch target. Density here comes from padding, not from a short box. */
+  min-height: var(--md-comp-tab-height);
+  padding: 7px 10px;
+}
 .admin-workspace-nav .portal-tab.is-active { background: var(--primary-soft); color: var(--primary-strong); }
 @media (max-width: 640px) {
   .admin-workspace-nav { gap: 3px; padding: 6px; }

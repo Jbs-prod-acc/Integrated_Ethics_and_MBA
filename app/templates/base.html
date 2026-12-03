@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css', v=asset_version('css/app.css')) }}">
     {% block extra_head %}{% endblock %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-polish.css', v=asset_version('css/ui-polish.css')) }}">
+    <link rel="stylesheet" href="/static/css/m3-components.css">
   </head>
   {% set public_page = public_page|default(false) %}
   <body class="ethics-app-shell{% if public_page %} ethics-app-shell--public{% endif %}">

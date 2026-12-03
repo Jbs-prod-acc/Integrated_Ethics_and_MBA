@@ -149,9 +149,20 @@ def test_primary_button_radius_is_driven_by_a_radius_token(page, base_url):
     radius = page.evaluate(
         "() => getComputedStyle(document.querySelector('button.primary-button.login-btn')).borderRadius"
     )
-    assert radius.split()[0] in {tokens["--radius-sm"], tokens["--radius-md"]}, (
-        f"sign-in button radius {radius} matches no radius token "
-        f"(sm={tokens['--radius-sm']}, md={tokens['--radius-md']})"
+    # Material 3 draws a filled button at corner-full, not at one of the small
+    # corner steps. The earlier version of this assertion listed only sm and md,
+    # which made the spec shape look like a defect.
+    shape = page.evaluate(
+        """() => {
+            const cs = getComputedStyle(document.documentElement);
+            return ["--radius-sm", "--radius-md", "--radius-lg",
+                    "--md-sys-shape-corner-full"]
+                .map(n => cs.getPropertyValue(n).trim()).filter(Boolean);
+        }"""
+    )
+    allowed = set(shape)
+    assert radius.split()[0] in allowed, (
+        f"sign-in button radius {radius} matches no shape token (allowed: {sorted(allowed)})"
     )
 
 

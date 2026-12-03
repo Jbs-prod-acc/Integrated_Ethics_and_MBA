@@ -19,10 +19,29 @@ M3_MIN_TOUCH_TARGET = 48
 
 
 def test_primary_action_meets_m3_touch_target(page, base_url):
+    """The hit area must clear 48dp even though the button is drawn at 40dp.
+
+    Material 3 separates the two: a filled button's container is 40dp, and the
+    48dp touch target is an overlay on top of it. That is how the spec
+    reconciles density with WCAG 2.5.5, and it is why this measures the
+    ::after overlay rather than the button's own box -- an earlier version of
+    this test asserted the box itself was 48dp, which forced the button off
+    its specified height.
+    """
     page.set_viewport_size(PHONE)
     page.goto(f"{base_url}/login", wait_until="networkidle")
-    box = page.locator("button[type='submit'].login-btn").bounding_box()
-    assert box["height"] >= M3_MIN_TOUCH_TARGET
+    target = page.evaluate(
+        """() => {
+            const el = document.querySelector("button[type='submit'].login-btn");
+            const box = el.getBoundingClientRect().height;
+            const overlay = parseFloat(getComputedStyle(el, '::after').height) || 0;
+            return { box, overlay, effective: Math.max(box, overlay) };
+        }"""
+    )
+    assert target["effective"] >= M3_MIN_TOUCH_TARGET, (
+        f"hit area is {target['effective']}px "
+        f"(button {target['box']}px, overlay {target['overlay']}px)"
+    )
 
 
 def test_navigation_items_meet_m3_touch_target(page, base_url):

@@ -37,12 +37,29 @@ def test_login_page_fits_a_phone(page, base_url):
 
 
 def test_login_submit_meets_the_touch_target_minimum(page, base_url):
-    """Primary actions need >=44px of height to be reliably tappable."""
+    """Primary actions need >=44px of tappable height.
+
+    The button itself is drawn at Material 3's 40dp container height; the hit
+    area is a 48dp overlay on top of it. What matters for tapping is the
+    overlay, so that is what this measures -- the button's own box is
+    deliberately smaller than the target.
+    """
     page.set_viewport_size(PHONE)
     page.goto(f"{base_url}/login", wait_until="networkidle")
-    box = page.locator("button[type='submit'].login-btn").bounding_box()
-    assert box is not None
-    assert box["height"] >= 44, f"sign-in button is only {box['height']}px tall"
+    target = page.evaluate(
+        """() => {
+            const el = document.querySelector("button[type='submit'].login-btn");
+            if (!el) return null;
+            const box = el.getBoundingClientRect().height;
+            const overlay = parseFloat(getComputedStyle(el, '::after').height) || 0;
+            return { box, overlay, effective: Math.max(box, overlay) };
+        }"""
+    )
+    assert target is not None
+    assert target["effective"] >= 44, (
+        f"sign-in hit area is only {target['effective']}px "
+        f"(button {target['box']}px, overlay {target['overlay']}px)"
+    )
 
 
 @pytest.mark.parametrize("account,system,name", SURFACES)

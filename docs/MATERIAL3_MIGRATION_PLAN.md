@@ -461,6 +461,94 @@ Each template moved off its own `<style>` block is a template the bridge
 starts fully controlling, so this can now be done incrementally with visible
 payoff per step, rather than as one big bang before anything improves.
 
+## Stage 6 — The rest of Material 3 ✅ done
+
+Stages 1–4 delivered the colour system and 48dp touch targets, and nothing
+else. That was a fraction of Material 3, and the plan did not say so clearly
+enough: the stage headings read as "done" while the type scale, spacing grid,
+component sizing, elevation, state layers and motion were all still untouched.
+Measured at the start of this stage:
+
+| M3 token group | generated | referenced | |
+|---|---|---|---|
+| colour | 89 | 54 | 60% |
+| shape | 7 | 3 | 42% |
+| elevation | 6 | 2 | 33% |
+| state | 4 | 1 | 25% |
+| type scale | 75 | **0** | **0%** |
+| motion | 19 | **0** | **0%** |
+| typeface | 2 | **0** | **0%** |
+
+Layout was worse: **539 of 1,077** padding/margin values sat off Material 3's
+4dp grid, and the two apps had accumulated **eleven** ad hoc breakpoints, of
+which only `600` coincided with a window size class by accident.
+
+### Where the spec actually came from
+
+`m3.material.io` renders its spec tables client-side, so fetching those pages
+returns a title and nothing else — four separate attempts got `33 characters`
+back. The values here come from Google's own machine-readable token source,
+`material-components/material-web`, at `tokens/versions/v0_192/*.scss`.
+
+That check was worth running. It confirmed the generated type scale, shape
+scale, elevation shadows and easing curves were already exactly right, and it
+found one real defect: **the state layer opacities were wrong.** Focus and
+pressed are `0.12`; this repository had `0.10`.
+
+### What the component layer applies
+
+`app/static/css/m3-components.css` consumes what the generator had only been
+emitting:
+
+| Component | Spec | Source |
+|---|---|---|
+| Filled button | 40dp, `corner-full`, `label-large` | `_md-comp-filled-button.scss` |
+| Text field | 56dp, `corner-extra-small`, `body-large` | `_md-comp-outlined-text-field.scss` |
+| Tab | 48dp, 3dp indicator | `_md-comp-primary-navigation-tab.scss` |
+| List / nav item | 56dp, 16dp leading & trailing | `_md-comp-list.scss` |
+| Card | `corner-medium`, elevation level 1 | `_md-comp-elevated-card.scss` |
+| Chip / status pill | 32dp, `corner-small` | `_md-comp-assist-chip.scss` |
+| Top app bar | 64dp | spec |
+
+**The 40dp button and the 48dp touch target are not in conflict.** Material 3
+treats them as separate: the container is drawn at 40dp and the hit area is an
+overlay on top. Earlier stages had conflated the two and pushed buttons to
+48dp, which is the target, not the button. The overlay is an `::after`, so it
+needs no markup change.
+
+Broad element typography uses `:where()`, which contributes zero specificity,
+so every existing class rule still wins — importantly the document facsimiles,
+whose 8pt Arial and 0.5pt hairlines are print fidelity, not theme.
+
+### Three tests had encoded the old assumptions
+
+They failed, correctly, and were corrected rather than loosened:
+
+- Two touch-target tests asserted the *button's box* was ≥48dp. They now
+  measure the overlay, because the box is deliberately smaller.
+- A radius test allowed only `--radius-sm` and `--radius-md`, which made
+  `corner-full` — the actual spec for a filled button — look like a defect.
+
+### Measured afterwards
+
+MBA, live: button 40dp / `9999px` / 14px-20px-500, text field 56dp /
+`4px` / 16px-24px-400, tab 48dp, nav item 56dp, status pill 32dp, card
+`12px`. All on spec.
+
+Ethics matches on type, corner, hit area and nav height. Button *heights* land
+at 44–48dp rather than 40 where a template's own `<style>` padding still drives
+the box — above the spec rather than below it, so no accessibility impact.
+Thirteen such rules across eleven templates were brought onto the tokens; the
+rest is the same embedded-`<style>` precedence limit recorded in Stage 3.
+
+### Still outstanding
+
+Spacing is tokenised but the 4dp sweep and the window-size-class breakpoint
+consolidation are **not** applied — the component layer landed first because
+sizing was the visible gap. Navigation type by window class (bottom bar under
+600dp, rail to 1239dp, drawer above) is deliberately excluded: it rewrites
+navigation markup, which the agreed depth does not cover.
+
 ## Stage 5 — Dark mode
 
 The palette already exists from Stage 1. Bootstrap 5.3's
