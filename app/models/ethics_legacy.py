@@ -1,5 +1,5 @@
 # Model for login logs
-from sqlalchemy import create_engine, Column, Integer, String, ForeignKey, Boolean, Enum, DateTime, LargeBinary, func, Text
+from sqlalchemy import create_engine, Column, Integer, BigInteger, String, ForeignKey, Boolean, Enum, DateTime, LargeBinary, func, Text
 from sqlalchemy.orm import sessionmaker, relationship, declarative_base, scoped_session
 from sqlalchemy.dialects.postgresql import JSON, ARRAY
 from sqlalchemy.types import PickleType, TypeDecorator
@@ -181,11 +181,13 @@ class LoginLog(Base):
 class User(Base):
     __tablename__ = "users"
     user_id = Column(String(255), primary_key=True, default=generate_uuid)
+    integrated_id = Column(BigInteger, nullable=True)
     full_name = Column(String, nullable=False)
     student_number = Column(Integer, nullable=True)
     email = Column(String(120), unique=True, nullable=False)
     _password = Column('password', String(255), nullable=False)  # Store in private column
     supervisor_id = Column(String(255), nullable=True)
+    supervisor_integrated_id = Column(BigInteger, nullable=True)
     staff_number=Column(String(255),nullable=True)
     specialisation=Column(String(255),nullable=True)
     role = Column(Enum(UserRole), nullable=False, default=UserRole.STUDENT)

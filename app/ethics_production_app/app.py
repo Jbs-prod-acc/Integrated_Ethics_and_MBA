@@ -384,7 +384,7 @@ def _complete_ethics_login(user, *, audit_action='login', audit_page='login', de
 
         if not user.supervisor_id and user.authenticate_student and str(user.authenticate_student).lower() not in ['false', '0', 'none']:
             return redirect(url_for('student_choose_supervisor'))
-        return render_template('video.html')
+        return redirect(url_for('ethics_data_use_consent'))
 
     if role == 'SUPERVISOR':
         session['supervisor_role'] = 'SUPERVISOR'
@@ -3999,6 +3999,7 @@ def student_choose_supervisor():
             return render_template('student_choose_supervisor.html', supervisors=supervisors)
 
         user.supervisor_id = supervisor_id
+        user.supervisor_integrated_id = supervisor.integrated_id
         db_session.commit()
 
         if user.supervisor_id:
@@ -4012,7 +4013,7 @@ def student_choose_supervisor():
             except Exception as e:
                 print("Email sending error:", str(e))
 
-            return render_template('video.html', name=session.get('name', user.full_name))
+            return redirect(url_for('ethics_data_use_consent'))
 
     return render_template('student_choose_supervisor.html', supervisors=supervisors)
 
@@ -4397,6 +4398,7 @@ def admin_reassign_supervisors():
             return redirect(url_for('admin_reassign_supervisors', **redirect_filters))
 
         student.supervisor_id = supervisor.user_id
+        student.supervisor_integrated_id = supervisor.integrated_id
         updated_counts = sync_student_supervisor_forms(student, supervisor)
 
         db_session.add(UserActivityLog(
@@ -6115,6 +6117,49 @@ def get_supervisors():
     except Exception as e:
             print("Error fetching supervisors:", str(e))  # visible in Render logs
             return jsonify({"error": "Failed to fetch supervisors"}), 500
+
+
+@app.route('/data-use-consent', methods=['GET', 'POST'])
+def ethics_data_use_consent():
+    user_id = session.get('id')
+    if not user_id:
+        flash("Your session has expired. Please log in again.", "warning")
+        return redirect(url_for('login_page'))
+
+    if request.method == 'POST':
+        decision = (request.form.get('decision') or '').strip().lower()
+        if decision not in {'acknowledge', 'decline'}:
+            flash("Please acknowledge or decline before continuing.", "warning")
+            return render_template('ethics_data_use_consent.html')
+
+        db_session.add(UserActivityLog(
+            user_id=user_id,
+            action=f'ethics_data_use_{decision}',
+            page='data-use-consent',
+            timestamp=datetime.utcnow(),
+            user_agent=request.user_agent.string,
+            details='Anonymised Ethics Application System data-use notice decision.',
+        ))
+        db_session.commit()
+
+        if decision == 'decline':
+            session.pop('ethics_data_use_acknowledged', None)
+            return redirect('/mba')
+
+        session['ethics_data_use_acknowledged'] = True
+        return redirect(url_for('ethics_presentation'))
+
+    return render_template('ethics_data_use_consent.html')
+
+
+@app.route('/ethics-presentation', methods=['GET'])
+def ethics_presentation():
+    if not session.get('id'):
+        flash("Your session has expired. Please log in again.", "warning")
+        return redirect(url_for('login_page'))
+    if not session.get('ethics_data_use_acknowledged'):
+        return redirect(url_for('ethics_data_use_consent'))
+    return render_template('video.html', name=session.get('name'))
 
 
 @app.route('/ethics_pack', methods=['GET'])

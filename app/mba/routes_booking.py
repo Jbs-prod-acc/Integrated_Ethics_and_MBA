@@ -72,17 +72,48 @@ def _student_primary_supervisor_id(user):
         .order_by(MbaProject.updated_at.desc())
         .first()
     )
-    return project.primary_supervisor_id if project else None
+    if project:
+        return project.primary_supervisor_id
+
+    # Ethics and MBA share the users table. Students can select an Ethics
+    # supervisor before an MBA project has been created or assigned, so use
+    # that shared selection as the booking fallback.
+    if user.supervisor_integrated_id:
+        return user.supervisor_integrated_id
+
+    if user.supervisor_id:
+        supervisor = MbaUser.query.filter_by(legacy_user_id=user.supervisor_id).first()
+        return supervisor.id if supervisor else None
+
+    return None
 
 
 def _supervised_student_ids(supervisor_id):
-    return [
+    student_ids = {
         row[0]
         for row in db.session.query(MbaProject.student_id)
         .filter(MbaProject.primary_supervisor_id == supervisor_id)
         .distinct()
         .all()
-    ]
+    }
+
+    student_ids.update(
+        row[0]
+        for row in db.session.query(MbaUser.id)
+        .filter(MbaUser.supervisor_integrated_id == supervisor_id)
+        .all()
+    )
+
+    supervisor = db.session.get(MbaUser, supervisor_id)
+    if supervisor and supervisor.legacy_user_id:
+        student_ids.update(
+            row[0]
+            for row in db.session.query(MbaUser.id)
+            .filter(MbaUser.supervisor_id == supervisor.legacy_user_id)
+            .all()
+        )
+
+    return list(student_ids)
 
 
 def _co_supervisor_from_payload(payload):

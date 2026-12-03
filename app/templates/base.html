@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css', v=asset_version('css/app.css')) }}">
     {% block extra_head %}{% endblock %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-polish.css', v=asset_version('css/ui-polish.css')) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/loading.css', v=asset_version('css/loading.css')) }}">
   </head>
   {% set public_page = public_page|default(false) %}
   <body class="ethics-app-shell{% if public_page %} ethics-app-shell--public{% endif %}">
@@ -148,7 +149,7 @@
             {% endif %}
             </div>
             {% if current_user.ethics_access and current_user.ethics_role %}
-              <a href="{{ url_for('auth.switch_to_ethics') }}" class="ethics-sidebar__item">
+              <a href="{{ url_for('auth.switch_to_ethics') }}" class="ethics-sidebar__item" data-loading-message="Opening the Ethics Application System…">
                 <i class="nav-icon fas fa-arrow-right-arrow-left" aria-hidden="true"></i><span>Ethics</span>
               </a>
             {% endif %}
@@ -282,6 +283,59 @@
         {% block body %}{% endblock %}
       </main>
     </div>
+    <div class="loading-overlay" id="page-loading-overlay" role="dialog" aria-modal="true" aria-labelledby="page-loading-title" aria-describedby="page-loading-message" aria-hidden="true">
+      <div class="loading-spinner-container">
+        <div class="loading-spinner" aria-hidden="true"></div>
+        <h2 id="page-loading-title">Please wait</h2>
+        <p class="loading-text" id="page-loading-message">The page is loading. Please do not refresh or close this window.</p>
+      </div>
+    </div>
+    <script>
+      (function () {
+        const overlay = document.getElementById('page-loading-overlay');
+        const message = document.getElementById('page-loading-message');
+        const defaultMessage = 'The page is loading. Please do not refresh or close this window.';
+
+        function showPageLoading(customMessage) {
+          if (!overlay) return;
+          message.textContent = customMessage
+            ? customMessage + ' Please do not refresh or close this window.'
+            : defaultMessage;
+          overlay.classList.add('active');
+          overlay.setAttribute('aria-hidden', 'false');
+          document.body.classList.add('page-is-loading');
+        }
+
+        function hidePageLoading() {
+          if (!overlay) return;
+          overlay.classList.remove('active');
+          overlay.setAttribute('aria-hidden', 'true');
+          document.body.classList.remove('page-is-loading');
+        }
+
+        document.addEventListener('click', function (event) {
+          if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          const link = event.target.closest('a[href]');
+          if (!link || link.target === '_blank' || link.hasAttribute('download') || link.dataset.noLoading !== undefined) return;
+
+          let destination;
+          try {
+            destination = new URL(link.href, window.location.href);
+          } catch (_error) {
+            return;
+          }
+
+          if (!['http:', 'https:'].includes(destination.protocol) || destination.origin !== window.location.origin) return;
+          const sameDocument = destination.pathname === window.location.pathname && destination.search === window.location.search;
+          if (sameDocument && destination.hash) return;
+
+          showPageLoading(link.dataset.loadingMessage || 'Loading the requested page…');
+        }, true);
+
+        window.addEventListener('pageshow', hidePageLoading);
+        window.showPageLoading = showPageLoading;
+      })();
+    </script>
     <script>
       (function () {
         const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');

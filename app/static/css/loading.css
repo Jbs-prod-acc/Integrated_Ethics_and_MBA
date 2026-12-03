@@ -8,7 +8,8 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(15, 23, 42, 0.68);
+    backdrop-filter: blur(3px);
     z-index: 9999;
     justify-content: center;
     align-items: center;
@@ -25,13 +26,21 @@
     border-radius: 10px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
     text-align: center;
-    max-width: 300px;
+    width: min(90vw, 420px);
+    max-width: 420px;
+    border-top: 5px solid #f58220;
+}
+
+.loading-spinner-container h2 {
+    margin: 0 0 8px;
+    color: #111827;
+    font-size: 1.45rem;
 }
 
 /* Spinner Animation */
 .loading-spinner {
     border: 4px solid #f3f3f3;
-    border-top: 4px solid #007bff;
+    border-top: 4px solid #f58220;
     border-radius: 50%;
     width: 50px;
     height: 50px;
@@ -50,6 +59,21 @@
     font-size: 16px;
     font-weight: 500;
     margin-top: 10px;
+    line-height: 1.55;
+}
+
+body.page-is-loading {
+    cursor: wait;
+}
+
+body.page-is-loading .loading-overlay {
+    cursor: wait;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loading-spinner {
+        animation-duration: 1.8s;
+    }
 }
 
 /* Inline Button Loading Spinner (for small buttons) */
