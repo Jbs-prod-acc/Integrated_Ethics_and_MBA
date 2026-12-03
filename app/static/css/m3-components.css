@@ -267,3 +267,171 @@ textarea,
     transition-duration: 0.01ms;
   }
 }
+
+/* ===========================================================================
+ * Component anatomy
+ *
+ * The block above sized these controls. Sizing is not the same as being a
+ * Material 3 component: a 40dp box is not a filled button, and a 56dp box is
+ * not a navigation drawer item. This block gives them the states and the
+ * anatomy the spec describes.
+ * =========================================================================== */
+
+/* ------------------------------------------------------- navigation drawer
+ * Material 3 marks the current destination with a full-rounded active
+ * indicator behind the whole item, not with a rectangle and a left stripe.
+ * The indicator here is a white state layer rather than secondary-container,
+ * because the rail is the brand orange and a peach indicator on orange would
+ * not separate -- the state layer measures 5.75:1 against the nav ink, where
+ * secondary-container would not. Shape, size and behaviour follow the spec;
+ * the colour is adapted to the brand surface underneath.
+ */
+.ethics-sidebar__item,
+.sidebar-link {
+  border-radius: var(--md-sys-shape-corner-full);
+  gap: var(--md-sys-spacing-3);
+}
+
+.ethics-sidebar__item.is-active,
+.sidebar-link.active {
+  border-radius: var(--md-sys-shape-corner-full);
+  /* The pill is the indicator. A stripe as well would say the same thing
+     twice, and Material 3 does not use one. */
+  box-shadow: none;
+}
+
+/* Material 3 navigation icons are 24dp. These were 20. */
+.ethics-sidebar__item .nav-icon,
+.ethics-sidebar__item > i,
+.sidebar-link > i {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ------------------------------------------------------------------ buttons
+ * Material 3 defines five button types. The app had two shapes and no
+ * system: .primary-button was already a filled button, but .secondary-button
+ * was a filled surface that matched no type, and read as a second primary.
+ */
+
+/* Outlined: the secondary action. Transparent container, 1dp outline, label
+   in the primary colour -- so it reads as an action without competing with
+   the filled button beside it. One primary action per surface. */
+/* :not(.login-microsoft) is here for specificity as much as for scope: the
+   rule this overrides in app.css carries the same :not(), and a bare
+   .secondary-button would lose to it. The third-party sign-in button is
+   excluded on purpose either way -- its colour is someone else's brand. */
+.secondary-button:not(.login-microsoft),
+.btn-outline-primary,
+.btn-outline-secondary {
+  background: transparent;
+  border: 1px solid var(--md-sys-color-outline);
+  color: var(--primary);
+}
+.secondary-button:not(.login-microsoft):hover:not([disabled]),
+.btn-outline-primary:hover:not([disabled]) {
+  background: color-mix(
+    in srgb,
+    var(--primary) var(--md-sys-state-hover-state-layer-opacity),
+    transparent
+  );
+}
+.secondary-button:not(.login-microsoft):active:not([disabled]) {
+  background: color-mix(
+    in srgb,
+    var(--primary) var(--md-sys-state-pressed-state-layer-opacity),
+    transparent
+  );
+}
+
+/* Text: the lowest-emphasis action. No container at all until interacted
+   with, which is what keeps a row of tertiary links from looking like a row
+   of buttons. */
+.text-button,
+.btn-link {
+  background: transparent;
+  border: none;
+  color: var(--primary);
+  padding-inline: var(--md-sys-spacing-3);
+}
+.text-button:hover:not([disabled]),
+.btn-link:hover:not([disabled]) {
+  background: color-mix(
+    in srgb,
+    var(--primary) var(--md-sys-state-hover-state-layer-opacity),
+    transparent
+  );
+}
+
+/* Disabled: Material 3 uses 38% of the on-surface colour, for both container
+   and label, rather than a grey of its own. */
+.btn[disabled],
+.primary-button[disabled],
+.secondary-button[disabled],
+.text-button[disabled] {
+  background: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+  color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+  border-color: transparent;
+  cursor: not-allowed;
+}
+
+/* -------------------------------------------------------------- text fields
+ * Material 3's outlined text field changes its outline to carry state: 1dp at
+ * rest, 1dp in a stronger colour on hover, 2dp in the primary colour on
+ * focus, 2dp in the error colour when invalid. The app had one static border
+ * and relied on the browser's default focus ring.
+ */
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+select,
+textarea,
+.admin-filter-input {
+  border: 1px solid var(--md-sys-color-outline);
+  /* No background here. Material 3's outlined text field has a transparent
+     container, and declaring one centrally broke the topbar search, which is
+     styled to sit on the brand bar: this selector outranks it (each
+     :not([type=...]) adds attribute specificity), so the field took this
+     background while keeping its own white text, and the placeholder
+     disappeared. The outline and its states are what this layer is for. */
+  transition: border-color var(--md-sys-motion-duration-short3)
+              var(--md-sys-motion-easing-standard);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):hover:not(:disabled),
+select:hover:not(:disabled),
+textarea:hover:not(:disabled) {
+  border-color: var(--md-sys-color-on-surface);
+}
+
+/* 2dp in primary is the Material 3 focus state. The inset keeps the field
+   from shifting by a pixel when the outline thickens. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.admin-filter-input:focus-visible {
+  border-color: var(--md-sys-color-primary);
+  outline: 1px solid var(--md-sys-color-primary);
+  outline-offset: -2px;
+}
+
+input:user-invalid,
+select:user-invalid,
+textarea:user-invalid {
+  border-color: var(--md-sys-color-error);
+}
+input:user-invalid:focus-visible,
+textarea:user-invalid:focus-visible {
+  border-color: var(--md-sys-color-error);
+  outline-color: var(--md-sys-color-error);
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+  border-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, transparent);
+  color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+}
