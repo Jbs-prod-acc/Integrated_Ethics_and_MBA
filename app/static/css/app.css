@@ -2687,14 +2687,9 @@ textarea {
 }
 
 @media (max-width: 900px) {
-  .ethics-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .ethics-sidebar {
-    position: static;
-    height: auto;
-  }
+  /* The layout collapse now belongs to the compact window class only
+     (<600px), where the drawer is an overlay. Between 600 and 1199 the rail
+     holds a column, so collapsing here would strand it. */
 
   .grid-two,
   .analytics-grid,
@@ -5740,31 +5735,16 @@ input[type="file"] {
     top: 0;
   }
 
-  .ethics-sidebar {
-    gap: 14px;
-    padding: 16px;
-  }
-
   .ethics-sidebar__brand {
     padding-bottom: 12px;
   }
 
-  .ethics-sidebar__nav {
-    flex-direction: row;
-    gap: 8px;
-    overflow-x: auto;
-    padding-bottom: 4px;
-  }
-
-  .ethics-sidebar__item {
-    flex: 0 0 auto;
-    min-height: 42px;
-    white-space: nowrap;
-  }
-
-  .ethics-sidebar__section-label {
-    display: none;
-  }
+  /* The horizontal-scrolling nav that stood here was the pre-Material-3
+     answer to a narrow window: squeeze the one component. It put four of
+     seven destinations off-screen with nothing to say they were there.
+     m3-navigation.css now swaps the component by window size class --
+     modal drawer, rail, standard drawer -- so these rules are gone rather
+     than overridden. */
 
   .ethics-sidebar__footer {
     padding-top: 0;

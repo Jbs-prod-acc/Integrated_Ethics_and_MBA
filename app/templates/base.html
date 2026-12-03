@@ -16,13 +16,14 @@
     {% block extra_head %}{% endblock %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-polish.css', v=asset_version('css/ui-polish.css')) }}">
     <link rel="stylesheet" href="/static/css/m3-components.css">
+    <link rel="stylesheet" href="/static/css/m3-navigation.css">
   </head>
   {% set public_page = public_page|default(false) %}
   <body class="ethics-app-shell{% if public_page %} ethics-app-shell--public{% endif %}">
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <div class="ethics-layout{% if public_page %} ethics-layout--public{% endif %}">
       {% if not public_page %}
-      <aside class="ethics-sidebar" aria-label="Primary navigation">
+      <aside class="ethics-sidebar" id="primary-nav" aria-label="Primary navigation" data-m3-nav>
         <div class="ethics-sidebar__brand">
           <img src="{{ url_for('static', filename='img/image.png') }}" alt="UJ JBS Logo" class="ethics-sidebar__logo">
           <div class="ethics-sidebar__brand-text">
@@ -212,12 +213,23 @@
           {% endif %}
         </div>
       </aside>
+      <div class="m3-nav-scrim" data-m3-nav-scrim hidden></div>
       {% endif %}
 
       <main class="ethics-main{% if public_page %} ethics-main--public{% endif %}" id="main-content" tabindex="-1">
         {% if not public_page %}
         {% set topbar_reminders_nav = mba_reminders_nav() if current_user.is_authenticated and current_user.system_name == 'mba' and current_user.role in ['admin', 'main_admin'] else none %}
         <header class="ethics-topbar">
+          <button
+            type="button"
+            class="m3-nav-menu-button"
+            data-m3-nav-toggle
+            aria-controls="primary-nav"
+            aria-expanded="false"
+            aria-label="Open navigation menu"
+          >
+            <i class="fas fa-bars" aria-hidden="true"></i>
+          </button>
           <form class="ethics-topbar__search" method="get" action="{{ request.path }}" role="search">
             {% set overview_search = request.endpoint == 'mba.admin_dashboard' and request.args.get('panel', 'overview') == 'overview' %}
             {% if overview_search %}<input type="hidden" name="panel" value="projects">{% endif %}
@@ -356,5 +368,6 @@
       })();
     </script>
     {% block extra_scripts %}{% endblock %}
+      <script src="/static/js/m3-navigation.js" defer></script>
   </body>
 </html>

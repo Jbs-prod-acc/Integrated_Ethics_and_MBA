@@ -1,0 +1,219 @@
+/* Material 3 navigation by window size class.
+ *
+ * Decision note
+ * -------------
+ * User and job: staff and students moving between 7 (MBA) to 12+ (Ethics
+ *   chair) destinations while working through a multi-stage workflow. They
+ *   navigate often and need to see where they are.
+ * Primary action: not navigation -- it is whatever the page is for. So
+ *   navigation has to be reachable without taking space the work needs.
+ * Information order: unchanged. Destination order and labels are untouched;
+ *   only the presentation changes with width.
+ * Pattern followed: Material 3's own rule that the navigation *component*
+ *   changes with the window size class, rather than one component being
+ *   squeezed. With this many destinations the spec's answer at compact width
+ *   is a modal drawer behind a menu button, not a bottom bar, which tops out
+ *   at five.
+ * States: the drawer has closed, open and open-with-focus-trapped. The scrim
+ *   is the click-away target. Escape closes. Focus returns to the button.
+ * Phone behaviour: this is the point of the change. The rail previously
+ *   became a horizontal scroller in which four of seven destinations sat
+ *   off-screen at x=375 and x=561 with nothing to say they were there.
+ * New components: a menu button and a scrim. Both are required by the modal
+ *   drawer pattern and neither exists elsewhere in the system.
+ *
+ * Window size classes (md-sys-window-*, generated from the spec):
+ *   compact   <600    modal navigation drawer, behind a menu button
+ *   medium    600-839 navigation rail, 80dp, icon over label
+ *   expanded  840-1199 navigation rail
+ *   large    1200+    standard navigation drawer, always visible
+ */
+
+/* The menu button belongs to compact width only. At rail and drawer widths
+   the navigation is always visible, so a toggle would be noise. */
+.m3-nav-menu-button {
+  display: none;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--md-comp-icon-button-size);
+  height: var(--md-comp-icon-button-size);
+  padding: 0;
+  border: none;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--on-primary-fill);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.m3-nav-menu-button:hover {
+  background: color-mix(
+    in srgb,
+    var(--on-fill) var(--md-sys-state-hover-state-layer-opacity),
+    transparent
+  );
+}
+
+/* The menu button's own 48dp touch target, as elsewhere. */
+.m3-nav-menu-button::after {
+  content: "";
+  position: absolute;
+  width: var(--md-comp-button-touch-target);
+  height: var(--md-comp-button-touch-target);
+}
+
+.m3-nav-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: color-mix(in srgb, var(--md-sys-color-scrim) 32%, transparent);
+  border: 0;
+  opacity: 0;
+  transition: opacity var(--md-sys-motion-duration-short4)
+              var(--md-sys-motion-easing-standard);
+}
+
+.m3-nav-scrim[hidden] {
+  display: none;
+}
+
+body.m3-nav-open .m3-nav-scrim {
+  opacity: 1;
+}
+
+/* ====================================================== compact: modal drawer
+ * The drawer sits off-canvas and slides over the content. Content behind it
+ * is made inert by the script, so a keyboard cannot walk into it.
+ */
+@media (max-width: 599px) {
+  .m3-nav-menu-button {
+    display: inline-flex;
+    position: relative;
+  }
+
+  .ethics-sidebar {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 100;
+    width: min(320px, 85vw);
+    max-width: 360px;
+    translate: -100% 0;
+    overflow-y: auto;
+    border-start-end-radius: var(--md-sys-shape-corner-large);
+    border-end-end-radius: var(--md-sys-shape-corner-large);
+    box-shadow: var(--md-sys-elevation-level1);
+    transition: translate var(--md-sys-motion-duration-medium2)
+                var(--md-sys-motion-easing-emphasized);
+  }
+
+  body.m3-nav-open .ethics-sidebar {
+    translate: 0 0;
+  }
+
+  /* The drawer is an overlay here, so the layout is a single column and the
+     rail's old grid track must not reserve space for it. */
+  .ethics-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The nav stacks. It previously became a horizontal scroller, which is what
+     put four of seven destinations off-screen with no affordance. */
+  .ethics-sidebar__nav {
+    flex-direction: column;
+    overflow-x: visible;
+  }
+
+  .ethics-sidebar__item {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+}
+
+/* ============================================ medium and expanded: a rail
+ * 80dp wide, icon above label, label-medium. The brand collapses to its mark:
+ * at 80dp there is no room for the wordmark, and Material 3's rail does not
+ * carry one.
+ */
+@media (min-width: 600px) and (max-width: 1199px) {
+  .ethics-layout {
+    grid-template-columns: var(--md-comp-navigation-rail-width) minmax(0, 1fr);
+  }
+
+  .ethics-sidebar {
+    width: var(--md-comp-navigation-rail-width);
+    padding-inline: var(--md-sys-spacing-1);
+    align-items: center;
+    overflow-x: hidden;
+  }
+
+  /* The rail stacks its destinations. Stated explicitly because the nav is a
+     flex container whose direction other rules have reached into before. */
+  .ethics-sidebar__nav {
+    flex-direction: column;
+    align-items: stretch;
+    overflow-x: visible;
+    gap: var(--md-sys-spacing-1);
+  }
+
+  .ethics-sidebar__item {
+    flex-direction: column;
+    gap: var(--md-sys-spacing-1);
+    width: 100%;
+    padding-inline: 0;
+    text-align: center;
+    /* The rail item is taller than a drawer item because the label sits under
+       the icon rather than beside it. */
+    min-height: 72px;
+    font-size: var(--md-sys-typescale-label-medium-size);
+    line-height: var(--md-sys-typescale-label-medium-line-height);
+    letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+  }
+
+  .ethics-sidebar__item > span {
+    display: block;
+    width: 100%;
+    /* These destination labels are longer than the one- and two-word labels a
+       Material 3 rail assumes ("MBA Workspace", "Student Dashboard"), so they
+       are allowed to wrap to two lines rather than being clipped. nowrap is
+       cleared explicitly: it is set on the item elsewhere for the wide
+       drawer, where it is right. */
+    white-space: normal;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  .ethics-sidebar__item {
+    white-space: normal;
+  }
+
+  /* The brand mark stays; the wordmark does not fit 80dp and the rail has no
+     slot for it. */
+  .ethics-sidebar__brand-text,
+  .ethics-sidebar__section-label {
+    display: none;
+  }
+
+  .ethics-sidebar__brand {
+    justify-content: center;
+    padding-inline: 0;
+  }
+}
+
+/* ==================================================== large: standard drawer
+ * The existing layout: a permanent drawer beside the content.
+ */
+@media (min-width: 1200px) {
+  .m3-nav-menu-button {
+    display: none;
+  }
+}
+
+/* Material 3's durations are a default, not an instruction to animate. */
+@media (prefers-reduced-motion: reduce) {
+  .ethics-sidebar,
+  .m3-nav-scrim {
+    transition-duration: 0.01ms;
+  }
+}
