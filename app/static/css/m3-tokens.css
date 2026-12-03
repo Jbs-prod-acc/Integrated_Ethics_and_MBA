@@ -73,12 +73,20 @@
   --md-extended-color-on-jbs-navy-container: #00164f;
   --md-extended-color-success: #006e2d;
   --md-extended-color-on-success: #ffffff;
-  --md-extended-color-success-container: #7ffc97;
+  --md-extended-color-success-container: #c9ecc8;
   --md-extended-color-on-success-container: #002109;
   --md-extended-color-warning: #904d00;
   --md-extended-color-on-warning: #ffffff;
   --md-extended-color-warning-container: #ffdcc3;
   --md-extended-color-on-warning-container: #2f1500;
+  --md-extended-color-violet: #832ad3;
+  --md-extended-color-on-violet: #ffffff;
+  --md-extended-color-violet-container: #f0dbff;
+  --md-extended-color-on-violet-container: #2c0051;
+  --md-extended-color-info: #0053db;
+  --md-extended-color-on-info: #ffffff;
+  --md-extended-color-info-container: #dbe1ff;
+  --md-extended-color-on-info-container: #00174b;
 }
 
 /* Dark scheme: authored, deliberately inert.
@@ -140,16 +148,24 @@
   /* Custom colours: Material 3 defines no success or warning role. */
   --md-extended-color-jbs-navy: #b6c4ff;
   --md-extended-color-on-jbs-navy: #102a71;
-  --md-extended-color-jbs-navy-container: #2c4289;
+  --md-extended-color-jbs-navy-container: #3d4565;
   --md-extended-color-on-jbs-navy-container: #dce1ff;
   --md-extended-color-success: #62df7d;
   --md-extended-color-on-success: #003914;
-  --md-extended-color-success-container: #005320;
+  --md-extended-color-success-container: #304d33;
   --md-extended-color-on-success-container: #7ffc97;
   --md-extended-color-warning: #ffb77d;
   --md-extended-color-on-warning: #4d2600;
-  --md-extended-color-warning-container: #6e3900;
+  --md-extended-color-warning-container: #623f21;
   --md-extended-color-on-warning-container: #ffdcc3;
+  --md-extended-color-violet: #ddb8ff;
+  --md-extended-color-on-violet: #490080;
+  --md-extended-color-violet-container: #514060;
+  --md-extended-color-on-violet-container: #f0dbff;
+  --md-extended-color-info: #b4c5ff;
+  --md-extended-color-on-info: #002a78;
+  --md-extended-color-info-container: #3c4665;
+  --md-extended-color-on-info-container: #dbe1ff;
 }
 
 :root {

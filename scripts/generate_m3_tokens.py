@@ -37,6 +37,16 @@ EXTENDED = {
     "jbs-navy": 0x022169,   # brand secondary, used across JBS material
     "success": 0x16A34A,
     "warning": 0xD97706,
+    # The KPI and quick-action cards colour-code by category. Material 3 has
+    # no violet role, and a categorical set needs hues that stay apart, so
+    # this is generated centrally rather than left as a literal in app.css.
+    "violet": 0x7E22CE,
+    # "info" is generated here rather than taken from the tertiary role.
+    # Under SchemeFidelity, tertiary-container stays close to the source and
+    # came out as #00a7fa -- a saturated blue that reads as a button, not as
+    # the pale status tint the pills need. The custom-colour path gives the
+    # tone-90 container that success, warning and error already use.
+    "info": 0x2563EB,
 }
 
 # Role name in CSS -> attribute on MaterialDynamicColors.
@@ -126,6 +136,24 @@ def core_colours(dark):
     return [(name, hex_of(role_attr(name).get_argb(scheme))) for name in CORE_ROLES]
 
 
+# Status tints are read as a set -- a green pill sits beside a blue one -- so
+# they have to carry comparable chroma or the loudest hue dominates. Taking the
+# container straight off the source palette does not give that: at tone 90 the
+# hues hold wildly different chroma, and #16A34A came out at 64 against 13-22
+# for every other status colour, a mint that shouted next to pale peach and
+# lilac. Capping the container (and only the container -- the tone-40 ink stays
+# at full strength) brings the family into line. 24 is just above the highest
+# chroma the other hues reach on their own, so only green is pulled back.
+CONTAINER_CHROMA_CAP = 24.0
+
+
+def _container(argb, tone):
+    """The container tone of a custom colour, with its chroma capped."""
+    source = Hct.from_int(argb)
+    chroma = min(source.chroma, CONTAINER_CHROMA_CAP)
+    return Hct.from_hct(source.hue, chroma, tone).to_int()
+
+
 def extended_colours(dark):
     """Four roles per custom colour, per the Material 3 custom-colour spec."""
     out = []
@@ -138,7 +166,7 @@ def extended_colours(dark):
         )
         out.append((f"{name}", hex_of(palette.tone(tones[""]))))
         out.append((f"on-{name}", hex_of(palette.tone(tones["on-"]))))
-        out.append((f"{name}-container", hex_of(palette.tone(tones["-container"]))))
+        out.append((f"{name}-container", hex_of(_container(argb, tones["-container"]))))
         out.append((f"on-{name}-container", hex_of(palette.tone(tones["on--container"]))))
     return out
 

@@ -147,10 +147,10 @@ asserted per-pair in `test_m3_tokens.py` rather than checked once by hand.
   smaller instance of the same pattern that makes the Ethics app expensive,
   and worth folding into Stage 2.
 
-## Stage 2 — MBA migration 🟡 in progress
+## Stage 2 — MBA migration ✅ done
 
-The token spine is done and Material 3 is visibly live on the MBA app. The
-component-by-component sweep is not finished — see [What remains](#what-remains).
+The token spine is done, the literal sweep is finished and Material 3 is
+visibly live across the MBA app.
 
 ### 2a — Tokens aliased onto Material 3 ✅
 
@@ -202,22 +202,95 @@ sign-in button (was 46.2px), sidebar nav items (were 42px) and admin filter
 inputs. Both `xfail(strict=True)` markers in `test_m3_readiness.py` started
 passing and were deleted, which is the mechanism working as designed.
 
-### What remains
+### 2d — The literal sweep ✅
 
-| Item | Count |
+| Item | Before | After |
+|---|---|---|
+| Hardcoded hex in `app.css` | 542 | **0** unaccounted |
+| Hardcoded hex in `ethics-shell.css` | 24 | **0** |
+| `!important` declarations | 45 | **32**, none of them colour |
+
+Two carve-outs are deliberate, not leftovers:
+
+- **77 literals in the document facsimiles.** `.mba-doc-*`, `.summary-doc-*`,
+  `.jbs5-/jbs10-doc-*`, `.affidavit-stamp-box` and the supervisor agreement
+  render printable official forms — `8pt` Arial, `0.5pt` hairlines, black ink.
+  Those colours are document fidelity, not theme. Re-tinting them warm would
+  corrupt the artefact.
+- **1 literal for a third-party sign-in button** (`.login-microsoft`), whose
+  colour is set by someone else's brand guidelines.
+
+The 32 remaining `!important` declarations are print geometry inside those
+same facsimile rules, plus the `prefers-reduced-motion` block, where it is the
+normal idiom.
+
+The mapping was property-aware, because `color: #fff` and `background: #fff`
+are different decisions, and pair-aware, because a white foreground on a
+status fill has to become that fill's own ink.
+
+### 2e — What the sweep uncovered
+
+Tokenising is mechanical; it was the verification around it that found bugs.
+
+**The brand fill cannot carry a hover that darkens it.** `--primary-fill` is
+at the contrast floor (4.56:1), so the old `#dc6905` hover measured **1.89:1**
+against the button label. Material 3's standard 8% ink state layer still lands
+at 4.11:1. The hover now lightens instead — an 8% `--on-fill` layer, 4.91:1 —
+and that exception is recorded at the rule.
+
+**The sidebar could not keep white text.** Nav labels, the brand lockup and
+the section headings ran white on brand orange at **2.25–2.67:1**. Applying
+the standing "keep brand orange, dark ink" decision fixes it. The rail is now
+flat rather than a gradient: a gradient means contrast varies down its length,
+and the dark stop put labels at 3.89:1. Flat tonal surfaces are M3's own
+treatment for navigation anyway.
+
+**`has-alert` used a dark overlay** that dropped its label to 3.19:1. Light
+state layers all measure 5.2–5.8:1 against the ink, so the row now uses one
+and the count badge carries the signal — status, risk and action reading
+differently, rather than by darkness.
+
+**A specificity bug had silently broken status colour-coding.** `.record-card
+span` is `(0,1,1)`; `.status-pill--admin_submitted` is `(0,1,0)`. Every status
+pill inside a record card was therefore rendering the muted body colour
+instead of its status colour. No one had noticed because the *background*
+still varied. Pills, badges and chips are now excluded from that rule.
+
+**`.portal-tab.is-active em`** was white-on-near-white — an invisible count.
+
+**`--info-fill` was a button, not a tint.** Under SchemeFidelity,
+`tertiary-container` stays near its source and resolved to `#00a7fa`. `info`
+is now generated through the custom-colour path like the other statuses.
+
+**The status tints did not read as one family.** At tone 90 different hues
+hold very different chroma, and success came out at **64** against 13–22 for
+every other status colour. The generator now caps container chroma at 24, so
+only green is pulled back. All five pairs now land within 4.98–5.03:1.
+
+### 2f — The contrast audit
+
+`tests/e2e/test_contrast_audit.py` walks the live DOM, resolves each text
+node's effective background by climbing to the first opaque ancestor, and
+measures. It exists because **static analysis of the CSS could not find any of
+the above.** Which declaration wins depends on the cascade across three
+stylesheets, and the background a label sits on usually comes from an
+ancestor. My own static contrast matrix was itself wrong about `--info-fill`;
+the browser caught it.
+
+It skips gradients and background images deliberately — the colour behind the
+text varies there, so a single ratio would be a fiction.
+
+### Still outstanding
+
+| Item | State |
 |---|---|
-| Hardcoded hex in `app.css` | **542** (46 of them brand orange) |
-| `!important` declarations | **45** (38 in `app.css`, 7 in `ethics-shell.css`) |
-| Type scale applied to components | not started |
-| Elevation / state layers applied | not started |
-
-The sidebar's orange gradient is still a hardcoded
-`linear-gradient(...) !important` in `ethics-shell.css`, which is why it did
-not change colour with the token swap.
+| Type scale applied to components | not started — **blocked on typography** |
+| Elevation / state layers applied to components | not started |
 
 **Typography is still unconfirmed.** `--md-ref-typeface-brand` / `-plain`
 default to Roboto and nothing consumes the type scale yet, so no font change
-has shipped. Confirm against JBS brand guidelines before applying it.
+has shipped. Confirm against JBS brand guidelines before applying it —
+applying the scale and then correcting the face means doing it twice.
 
 ### Verification
 

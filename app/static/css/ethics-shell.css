@@ -2,7 +2,12 @@
 .ethics-app-shell {
   min-height: 100vh;
   margin: 0;
-  background: linear-gradient(180deg, #fff8ef 0%, #ffffff 42%, #fffdf8 100%);
+  background: linear-gradient(
+    180deg,
+    var(--surface-alt) 0%,
+    var(--surface-lowest) 42%,
+    var(--surface) 100%
+  );
 }
 
 .ethics-layout {
@@ -19,8 +24,11 @@
   display: flex;
   flex-direction: column;
   gap: 22px;
-  background: linear-gradient(180deg, #ef820d 0%, #d96a07 100%) !important;
-  color: #fff;
+  /* Flat, not a gradient: the brand fill clears 4.5:1 against its ink by only
+     0.06, so a darker gradient stop would put the nav labels under the floor
+     at the bottom of the rail. Material 3 nav surfaces are flat tonal anyway. */
+  background: var(--primary-fill);
+  color: var(--on-primary-fill);
   box-shadow: 14px 0 30px rgba(15, 23, 42, 0.08);
 }
 
@@ -37,14 +45,14 @@
   height: 58px;
   flex: 0 0 auto;
   object-fit: contain;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--on-fill);
   border-radius: 16px;
   padding: 6px;
 }
 
 .ethics-sidebar__brand-text h2 {
   margin: 0;
-  color: #fff;
+  color: var(--on-primary-fill);
   font-size: 1.08rem;
   font-weight: 800;
   line-height: 1.2;
@@ -72,7 +80,7 @@
   width: 100%;
   padding: 14px 16px;
   border-radius: 16px;
-  color: rgba(255, 255, 255, 0.94) !important;
+  color: var(--on-primary-fill);
   text-decoration: none;
   font-weight: 600;
   box-sizing: border-box;
@@ -80,18 +88,21 @@
 }
 
 .ethics-sidebar__item:hover {
-  background: rgba(255, 255, 255, 0.14);
+  background: color-mix(in srgb, var(--on-fill) 14%, var(--primary-fill));
   transform: translateX(2px);
 }
 
 .ethics-sidebar__item.is-active {
-  background: rgba(255, 255, 255, 0.22);
-  color: #fff !important;
+  background: color-mix(in srgb, var(--on-fill) 24%, var(--primary-fill));
+  color: var(--on-primary-fill);
+  box-shadow: inset 3px 0 0 var(--on-primary-fill);
 }
 
-.ethics-sidebar__item.has-alert {
-  background: rgba(17, 24, 39, 0.2);
-  box-shadow: inset 4px 0 0 #fff;
+/* This used to be a dark overlay, which dropped the nav label to 3.19:1.
+   The row now carries the same light state layer as hover, and the count
+   badge is what marks it out -- risk reads as the badge, not the row. */
+.ethics-sidebar__item.has-alert:not(.is-active) {
+  background: color-mix(in srgb, var(--on-fill) 14%, var(--primary-fill));
 }
 
 .ethics-sidebar__item svg {
@@ -101,7 +112,7 @@
   min-height: 20px;
   display: block;
   flex: 0 0 auto;
-  color: currentColor !important;
+  color: currentColor;
 }
 
 .ethics-sidebar__item .nav-icon {
@@ -110,7 +121,7 @@
   text-align: center;
   font-size: 1rem;
   line-height: 1;
-  color: currentColor !important;
+  color: currentColor;
   flex: 0 0 auto;
 }
 
@@ -132,16 +143,16 @@
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
-  background: #fff;
-  color: #b45309;
+  background: var(--on-primary-fill);
+  color: var(--on-fill);
   font-size: 0.78rem;
   font-weight: 900;
   box-shadow: 0 6px 14px rgba(17, 24, 39, 0.18);
 }
 
 .nav-badge--muted {
-  background: rgba(255, 255, 255, 0.24);
-  color: #fff;
+  background: color-mix(in srgb, var(--on-fill) 24%, var(--primary-fill));
+  color: var(--on-primary-fill);
   box-shadow: none;
 }
 
@@ -151,7 +162,7 @@
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.82);
+  color: var(--on-primary-fill);
 }
 
 .ethics-sidebar__footer {
@@ -161,7 +172,7 @@
 }
 
 .ethics-sidebar__logout {
-  background: rgba(17, 24, 39, 0.16);
+  background: color-mix(in srgb, var(--on-fill) 14%, var(--primary-fill));
 }
 
 .ethics-main {
@@ -170,7 +181,7 @@
 }
 
 .ethics-topbar {
-  background: #fff;
+  background: var(--surface-lowest);
   border-radius: 24px;
   padding: 18px 22px;
   box-shadow: 0 16px 36px rgba(15, 23, 42, 0.08);
@@ -192,18 +203,18 @@
 }
 
 .ethics-topbar__user strong {
-  color: #111827;
+  color: var(--text);
 }
 
 .ethics-topbar__user-copy > span,
 .ethics-topbar__user > span:not(.ethics-topbar__avatar):not(.ethics-topbar__user-copy) {
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 0.88rem;
 }
 
 .ethics-welcome-banner {
-  background: linear-gradient(135deg, #ef820d 0%, #f97316 100%);
-  color: #fff;
+  background: var(--primary-fill);
+  color: var(--on-primary-fill);
   border-radius: 26px;
   box-shadow: 0 22px 45px rgba(239, 130, 13, 0.2);
   padding: 28px;
@@ -213,12 +224,12 @@
 .ethics-welcome-banner h1,
 .ethics-welcome-banner p,
 .ethics-welcome-banner span {
-  color: #fff !important;
+  color: var(--on-primary-fill);
   margin-top: 0;
 }
 
 .ethics-panel {
-  background: #fff;
+  background: var(--surface-lowest);
   border: 1px solid rgba(239, 130, 13, 0.08);
   border-radius: 26px;
   box-shadow: 0 16px 35px rgba(15, 23, 42, 0.08);

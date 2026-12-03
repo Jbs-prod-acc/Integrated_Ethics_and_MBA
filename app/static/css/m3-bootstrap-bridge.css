@@ -79,18 +79,18 @@
 }
 
 .btn-success {
-  --bs-btn-bg: #7ffc97;
+  --bs-btn-bg: #c9ecc8;
   --bs-btn-color: #002109;
-  --bs-btn-border-color: #7ffc97;
+  --bs-btn-border-color: #c9ecc8;
   --bs-btn-hover-bg: #002109;
   --bs-btn-hover-color: #002109;
   --bs-btn-hover-border-color: #002109;
   --bs-btn-active-bg: #002109;
   --bs-btn-active-color: #002109;
   --bs-btn-active-border-color: #002109;
-  --bs-btn-disabled-bg: #7ffc97;
+  --bs-btn-disabled-bg: #c9ecc8;
   --bs-btn-disabled-color: #002109;
-  --bs-btn-disabled-border-color: #7ffc97;
+  --bs-btn-disabled-border-color: #c9ecc8;
 }
 
 .btn-danger {
@@ -160,7 +160,7 @@
 
 /* Contextual surfaces. */
 .alert-success {
-  --bs-alert-bg: #7ffc97;
+  --bs-alert-bg: #c9ecc8;
   --bs-alert-color: #002109;
   --bs-alert-border-color: #006e2d;
 }
