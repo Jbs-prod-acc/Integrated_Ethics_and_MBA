@@ -457,7 +457,7 @@ textarea {
      label to 4.91:1 and still reads as a hover. Deliberate exception. */
   background: color-mix(
     in srgb,
-    var(--on-fill) var(--md-sys-state-hover-state-layer-opacity),
+    var(--on-fill) calc(var(--md-sys-state-hover-state-layer-opacity) * 100%),
     var(--primary-fill)
   );
   box-shadow: 0 6px 16px rgba(239, 130, 13, 0.35);

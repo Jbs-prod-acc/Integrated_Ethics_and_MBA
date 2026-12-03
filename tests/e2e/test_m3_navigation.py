@@ -21,16 +21,19 @@ MEDIUM = {"width": 700, "height": 900}
 EXPANDED = {"width": 1000, "height": 900}
 LARGE = {"width": 1440, "height": 900}
 
-ACCOUNT = "workflow.student@demo.test"
+# Both apps carry the layer now. They reach it differently -- the MBA app
+# through its shared base template, Ethics through 38 standalone templates that
+# each had the markup injected -- so both are measured.
+APPS = [
+    ("mba", "workflow.student@demo.test", "mba"),
+    ("ethics", "workflow.mainadmin@demo.test", "ethics"),
+]
 
 
-def _nav(page):
-    sign_in(page, page.context._base or "", ACCOUNT, system="mba")
-
-
-@pytest.fixture
-def signed_in(page, base_url):
-    sign_in(page, base_url, ACCOUNT, system="mba")
+@pytest.fixture(params=APPS, ids=[a[0] for a in APPS])
+def signed_in(request, page, base_url):
+    _, account, system = request.param
+    sign_in(page, base_url, account, system=system)
     return page
 
 
@@ -39,7 +42,8 @@ def _items_on_screen(page):
     return page.evaluate(
         """() => {
             const w = window.innerWidth;
-            return [...document.querySelectorAll('a.ethics-sidebar__item')]
+            return [...document.querySelectorAll(
+                    'a.ethics-sidebar__item, [data-m3-nav] a.sidebar-link')]
                 .map(el => el.getBoundingClientRect())
                 .filter(b => b.width > 0 && b.height > 0)
                 .filter(b => b.left >= -1 && b.right <= w + 1)
@@ -50,7 +54,8 @@ def _items_on_screen(page):
 
 def _total_items(page):
     return page.evaluate(
-        "() => document.querySelectorAll('a.ethics-sidebar__item').length"
+        "() => document.querySelectorAll("
+        "'a.ethics-sidebar__item, [data-m3-nav] a.sidebar-link').length"
     )
 
 
@@ -103,9 +108,19 @@ def test_content_behind_the_open_drawer_is_inert(signed_in):
     page.wait_for_timeout(200)
     page.locator("[data-m3-nav-toggle]").click()
     page.wait_for_timeout(350)
-    assert page.evaluate("() => document.getElementById('main-content').inert"), (
-        "main content is still reachable behind the modal drawer"
+    # The two apps name the main region differently, so this resolves it the
+    # same way the script does rather than assuming one id.
+    inert = page.evaluate(
+        """() => {
+            const main =
+                document.getElementById('main-content') ||
+                document.querySelector('main.admin-main') ||
+                document.querySelector('main');
+            return main ? main.inert : null;
+        }"""
     )
+    assert inert is not None, "no main region found to check"
+    assert inert, "main content is still reachable behind the modal drawer"
 
 
 @pytest.mark.parametrize("viewport,label", [(MEDIUM, "medium"), (EXPANDED, "expanded")])

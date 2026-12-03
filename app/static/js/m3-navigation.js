@@ -18,7 +18,13 @@
   var scrim = document.querySelector("[data-m3-nav-scrim]");
   if (!drawer || !toggle || !scrim) return;
 
-  var main = document.getElementById("main-content");
+  /* The region to make inert while the drawer is modal. The two apps name
+     it differently, so this takes the first that matches rather than
+     assuming one id. */
+  var main =
+    document.getElementById("main-content") ||
+    document.querySelector("main.admin-main") ||
+    document.querySelector("main");
   var compact = window.matchMedia("(max-width: 599px)");
   var FOCUSABLE =
     'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]),' +

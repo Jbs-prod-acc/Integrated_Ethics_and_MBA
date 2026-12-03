@@ -286,7 +286,7 @@ button:disabled {
 .btn-logout:hover {
   background-color: color-mix(
     in srgb,
-    var(--on-surface-inverse) var(--md-sys-state-hover-state-layer-opacity),
+    var(--on-surface-inverse) calc(var(--md-sys-state-hover-state-layer-opacity) * 100%),
     var(--surface-inverse)
   );
 }

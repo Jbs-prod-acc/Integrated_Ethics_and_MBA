@@ -42,7 +42,10 @@
   border: none;
   border-radius: var(--md-sys-shape-corner-full);
   background: transparent;
-  color: var(--on-primary-fill);
+  /* Inherits the app bar's own ink: the bar is brand orange in the MBA app
+     and a light surface on several Ethics pages, so a fixed colour would be
+     wrong on one of them. */
+  color: currentColor;
   font-size: 18px;
   cursor: pointer;
 }
@@ -50,7 +53,7 @@
 .m3-nav-menu-button:hover {
   background: color-mix(
     in srgb,
-    var(--on-fill) var(--md-sys-state-hover-state-layer-opacity),
+    var(--on-fill) calc(var(--md-sys-state-hover-state-layer-opacity) * 100%),
     transparent
   );
 }
@@ -92,7 +95,7 @@ body.m3-nav-open .m3-nav-scrim {
     position: relative;
   }
 
-  .ethics-sidebar {
+  [data-m3-nav] {
     position: fixed;
     inset-block: 0;
     inset-inline-start: 0;
@@ -108,24 +111,27 @@ body.m3-nav-open .m3-nav-scrim {
                 var(--md-sys-motion-easing-emphasized);
   }
 
-  body.m3-nav-open .ethics-sidebar {
+  body.m3-nav-open [data-m3-nav] {
     translate: 0 0;
   }
 
   /* The drawer is an overlay here, so the layout is a single column and the
      rail's old grid track must not reserve space for it. */
-  .ethics-layout {
+  .ethics-layout,
+  .admin-wrapper {
     grid-template-columns: minmax(0, 1fr);
   }
 
   /* The nav stacks. It previously became a horizontal scroller, which is what
      put four of seven destinations off-screen with no affordance. */
-  .ethics-sidebar__nav {
+  [data-m3-nav] .ethics-sidebar__nav,
+  [data-m3-nav] .sidebar-nav {
     flex-direction: column;
     overflow-x: visible;
   }
 
-  .ethics-sidebar__item {
+  [data-m3-nav] .ethics-sidebar__item,
+  [data-m3-nav] .sidebar-link {
     flex: 0 0 auto;
     width: 100%;
   }
@@ -137,11 +143,12 @@ body.m3-nav-open .m3-nav-scrim {
  * carry one.
  */
 @media (min-width: 600px) and (max-width: 1199px) {
-  .ethics-layout {
+  .ethics-layout,
+  .admin-wrapper {
     grid-template-columns: var(--md-comp-navigation-rail-width) minmax(0, 1fr);
   }
 
-  .ethics-sidebar {
+  [data-m3-nav] {
     width: var(--md-comp-navigation-rail-width);
     padding-inline: var(--md-sys-spacing-1);
     align-items: center;
@@ -150,14 +157,16 @@ body.m3-nav-open .m3-nav-scrim {
 
   /* The rail stacks its destinations. Stated explicitly because the nav is a
      flex container whose direction other rules have reached into before. */
-  .ethics-sidebar__nav {
+  [data-m3-nav] .ethics-sidebar__nav,
+  [data-m3-nav] .sidebar-nav {
     flex-direction: column;
     align-items: stretch;
     overflow-x: visible;
     gap: var(--md-sys-spacing-1);
   }
 
-  .ethics-sidebar__item {
+  [data-m3-nav] .ethics-sidebar__item,
+  [data-m3-nav] .sidebar-link {
     flex-direction: column;
     gap: var(--md-sys-spacing-1);
     width: 100%;
@@ -171,7 +180,8 @@ body.m3-nav-open .m3-nav-scrim {
     letter-spacing: var(--md-sys-typescale-label-medium-tracking);
   }
 
-  .ethics-sidebar__item > span {
+  [data-m3-nav] .ethics-sidebar__item > span,
+  [data-m3-nav] .sidebar-link > span {
     display: block;
     width: 100%;
     /* These destination labels are longer than the one- and two-word labels a
@@ -184,20 +194,41 @@ body.m3-nav-open .m3-nav-scrim {
     hyphens: auto;
   }
 
-  .ethics-sidebar__item {
+  [data-m3-nav] .ethics-sidebar__item,
+  [data-m3-nav] .sidebar-link {
     white-space: normal;
+    /* Ethics writes its links as `<i></i> Label` with no wrapping element, so
+       the label is a bare text node and becomes an anonymous flex item. It
+       still stacks under the icon; it just cannot be targeted directly.
+       overflow-wrap rather than word-break: the latter splits inside a word
+       whenever the line is tight, which turned "User Management" into
+       "Managemen / t". */
+    overflow-wrap: break-word;
+    hyphens: auto;
   }
 
   /* The brand mark stays; the wordmark does not fit 80dp and the rail has no
      slot for it. */
-  .ethics-sidebar__brand-text,
-  .ethics-sidebar__section-label {
+  /* The wordmark does not fit 80dp and a Material 3 rail has no slot for it;
+     the brand mark stays. Ethics keeps its wordmark in an <h3>. */
+  [data-m3-nav] .ethics-sidebar__brand-text,
+  [data-m3-nav] .sidebar-header h3,
+  [data-m3-nav] .ethics-sidebar__section-label {
     display: none;
   }
 
-  .ethics-sidebar__brand {
+  [data-m3-nav] .ethics-sidebar__brand,
+  [data-m3-nav] .sidebar-header {
     justify-content: center;
     padding-inline: 0;
+  }
+
+  /* The mark is scaled to the rail rather than clipped by it. */
+  [data-m3-nav] .sidebar-logo,
+  [data-m3-nav] .ethics-sidebar__logo {
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
   }
 }
 
@@ -212,8 +243,58 @@ body.m3-nav-open .m3-nav-scrim {
 
 /* Material 3's durations are a default, not an instruction to animate. */
 @media (prefers-reduced-motion: reduce) {
-  .ethics-sidebar,
+  [data-m3-nav],
   .m3-nav-scrim {
     transition-duration: 0.01ms;
   }
+}
+
+/* ------------------------------------------------- destination item and indicator
+ * These live here rather than in m3-components.css because several Ethics
+ * templates link their own stylesheet a second time further down the <head>,
+ * after the component layer. This file is last, so the shape holds.
+ */
+[data-m3-nav] .ethics-sidebar__item,
+[data-m3-nav] .sidebar-link,
+[data-m3-nav] .sidebar-nav > a {
+  border-radius: var(--md-sys-shape-corner-full);
+  min-height: var(--md-comp-list-item-one-line);
+  gap: var(--md-sys-spacing-3);
+  transition: background-color var(--md-sys-motion-duration-short4)
+              var(--md-sys-motion-easing-standard);
+}
+
+/* Material 3 marks the current destination with a full-rounded indicator
+   behind the whole item. The hover layer is the same shape at half strength,
+   so the two read as the same mechanism rather than two different ideas. */
+[data-m3-nav] .ethics-sidebar__item:hover,
+[data-m3-nav] .sidebar-link:hover,
+[data-m3-nav] .sidebar-nav > a:hover {
+  background: color-mix(
+    in srgb,
+    var(--on-fill) calc(var(--md-sys-state-hover-state-layer-opacity) * 100%),
+    transparent
+  );
+}
+
+[data-m3-nav] .ethics-sidebar__item.is-active,
+[data-m3-nav] .sidebar-link.active,
+[data-m3-nav] .sidebar-nav > a.active {
+  border-radius: var(--md-sys-shape-corner-full);
+  background: color-mix(in srgb, var(--on-fill) 24%, var(--primary-fill));
+  color: var(--on-primary-fill);
+  border: none;
+  box-shadow: none;
+}
+
+[data-m3-nav] .ethics-sidebar__item > i,
+[data-m3-nav] .sidebar-link > i,
+[data-m3-nav] .sidebar-nav > a > i {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }

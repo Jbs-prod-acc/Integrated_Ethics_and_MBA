@@ -4217,6 +4217,7 @@
             background: hsl(var(--series-hue), 68%, 42%)
         }
     </style>
+  <link rel="stylesheet" href="/static/css/m3-navigation.css">
 </head>
 
 <body>
@@ -4230,7 +4231,7 @@
 
     <div class="admin-wrapper">
 
-        <aside class="sidebar">
+        <aside class="sidebar" id="ethics-primary-nav" data-m3-nav>
 
             <div class="sidebar-header">
 
@@ -4390,10 +4391,16 @@
             </nav>
 
         </aside>
+    <div class="m3-nav-scrim" data-m3-nav-scrim hidden></div>
 
         <main class="admin-main">
 
             <header class="topbar">
+        <button type="button" class="m3-nav-menu-button" data-m3-nav-toggle
+          aria-controls="ethics-primary-nav" aria-expanded="false"
+          aria-label="Open navigation menu">
+          <i class="fas fa-bars" aria-hidden="true"></i>
+        </button>
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <h2>BI DASHBOARD AND REPORTING</h2>
@@ -11665,6 +11672,7 @@
 
 
 
+  <script src="/static/js/m3-navigation.js" defer></script>
 </body>
 
 </html>
