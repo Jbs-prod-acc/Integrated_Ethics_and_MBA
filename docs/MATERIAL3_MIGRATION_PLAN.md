@@ -5,10 +5,16 @@ Ethics app deferred until it can be consolidated.
 
 **Decisions taken up front** (2026-12-01):
 
+> **Where this ended up.** Two of the decisions below were overtaken by
+> measurement and are corrected in place at Stages 2b, 3 and 4: the Bootstrap
+> remap turned out to be an Ethics-only lever, and Stage 3 did not need the
+> template consolidation it was blocked on. Both corrections are kept rather
+> than tidied away, because the reasoning that was wrong is the useful part.
+
 | Decision | Choice | Why |
 |---|---|---|
-| Scope | MBA first, Ethics later | A token swap propagates through MBA and reaches almost nothing in Ethics. See [Why the two apps differ](#why-the-two-apps-differ). |
-| Depth | Token layer + Bootstrap remap | No build pipeline exists, and 1,367 Bootstrap-classed elements can inherit M3 without markup changes. |
+| Scope | MBA first, then Ethics — both now done | A token swap propagates through MBA and reaches almost nothing in Ethics. See [Why the two apps differ](#why-the-two-apps-differ). |
+| Depth | Token layer + Bootstrap remap | No build pipeline exists. The "1,367 Bootstrap-classed elements" figure was wrong — see [2b](#2b--bootstrap-remap--does-not-apply-here). |
 | Dark mode | Author both palettes, ship light | Defining dark while we are in the colour system is cheap; QA'ing it is not. |
 
 ---
@@ -303,6 +309,89 @@ Stage 0's token contract caught this stage's changes and was updated
 deliberately rather than loosened — it now asserts the button uses the fill
 *pair*, since taking a fill without its paired foreground is exactly how the
 2.28:1 defect arose.
+
+## Stage 3 — Ethics onto the token spine ✅ done
+
+The plan had this as the expensive, blocking refactor: give Ethics a base
+layout, migrate 105 standalone templates, then hoist 11,512 lines of embedded
+`<style>`. That was the wrong order. The templates did not have to move for
+Ethics to come onto the design system; the colours did.
+
+### 3a — One spine for the platform
+
+The semantic tokens (`--text`, `--primary-fill`, `--border`, …) lived inside
+`app.css`, which only the MBA app loads, so Ethics could not reach them. They
+now live in `m3-semantic.css`, which imports the generated roles and is itself
+imported by both apps. One file defines what a colour is *for*; one generator
+decides what it *is*.
+
+Ethics reaches it through `ui-polish.css`, which eight of its stylesheets
+already imported. That is more robust than a `<link>` in each of 114
+templates, four of which are partials with no `<head>` of their own.
+
+### 3b — The JBS palette is generated now
+
+Ethics had its brand palette as raw literals behind hand-written `--jbs-*`
+variables, duplicated across five stylesheets **with drifted values**:
+`--jbs-orange` was `#ef820d` in four files and `#ed820e` in a fifth,
+`--jbs-grey` had two values. None of them had a tonal range or a defined
+foreground, which is why "white on brand" was applied by eye and measured
+2.67:1 on every Ethics dashboard.
+
+Navy, teal, purple, yellow, crimson and grey now go through the generator. Each
+gets a strong role that white clears at ≥6.4:1 and a container whose ink clears
+13.2:1. The five duplicate palettes are gone.
+
+The names were also wrong, in three separate places: `--jbs-teal` held navy,
+`--bi-orange` held a blue, `--highveld-brand-navy` held purple. They are mapped
+by what they are rather than what they were called.
+
+### 3c — The literal sweep
+
+| | Before | After |
+|---|---|---|
+| Hex in Ethics stylesheets | 345 | **0** |
+| Hex in embedded `<style>` (11,512 lines) | 1,087 | **0** |
+| Bare `color: white` declarations | 33 | **0** |
+| Duplicated `:root` palettes | 5 | **0** |
+
+Unreferenced duplicate stylesheets (`static/css/css/`, ten files) were deleted
+after confirming nothing in the repository referenced them.
+
+Where an explicit mapping ran out, the remainder was matched in HCT rather than
+RGB: neutrals to the tone ladder, anything with chroma to the nearest hue in
+the palette at the matching tone band, so a green stays green. That tail was
+near-duplicates — nine greys, four oranges a few degrees apart — that were
+never distinct decisions.
+
+### 3d — What the audit caught
+
+Contrast across the five Ethics role dashboards went from **42 failures to 0**.
+Three of those needed more than a token swap:
+
+- **`.text-white` on 58 buttons.** The utility was paired with Bootstrap's dark
+  green `.btn-success`. The bridge gives that button a light container fill
+  with its own dark ink, so the utility forced white onto a pale background at
+  2.42:1. Removed only where it sits on a button the bridge inks; the
+  `.bg-danger` and `.bg-dark` headers keep it.
+- **Bootstrap's `.badge` outranked `.status-pending`** at equal specificity by
+  loading later, so the pending badge rendered white on orange. The status
+  rules are now qualified with `.badge`.
+- **Bare `<a>` inside a status badge** took the default link colour on the
+  badge's fill, 2.42:1. Links in a badge now inherit the badge's ink and are
+  underlined, so they still read as links without relying on colour.
+
+### Why this did not need the template refactor
+
+The embedded `<style>` blocks beat the bridge on load order and specificity, so
+the bridge alone could never have reached them — the earlier measurement of
+0.5% movement on `ethics_student_desktop` was that limit showing. But those
+blocks are still just CSS, and sweeping their colours onto the spine brings
+them onto the design system without moving a single template.
+
+Consolidating the 105 standalone templates is still worth doing, for the
+duplicated `<head>` blocks and the one template left on Bootstrap 4.5.2. It is
+now a maintainability cleanup rather than a prerequisite for anything.
 
 ## Stage 4 — Ethics via the Bootstrap bridge 🟡 partially done
 

@@ -52,7 +52,7 @@
       right: 0;
       width: min(1500px, calc(100vw - 220px));
       height: 100vh;
-      background: #ffffff;
+      background: var(--surface-lowest);
       z-index: 9991;
       box-shadow: -20px 0 55px rgba(15, 23, 42, 0.30);
 
@@ -96,7 +96,7 @@
       background: linear-gradient(135deg,
           var(--bi-brand-purple),
           var(--bi-brand-orange));
-      color: #ffffff;
+      color: var(--on-fill);
       display: flex;
       justify-content: space-between;
       gap: 16px;
@@ -108,7 +108,7 @@
       font-size: 19px;
       font-weight: 950;
       text-transform: uppercase;
-      color: #ffffff;
+      color: var(--on-fill);
     }
 
     .bi-side-header p {
@@ -125,7 +125,7 @@
       border: none;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
+      color: var(--on-fill);
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -142,7 +142,7 @@
       flex: 1;
       overflow: auto;
       padding: 18px 22px 24px;
-      background: #ffffff;
+      background: var(--surface-lowest);
     }
 
     .bi-side-panel.is-open .bi-side-body,
@@ -166,8 +166,8 @@
     .bi-side-footer {
       flex-shrink: 0;
       padding: 14px 18px;
-      border-top: 1px solid #d8e1ee;
-      background: #ffffff;
+      border-top: 1px solid var(--border);
+      background: var(--surface-lowest);
       display: flex;
       justify-content: flex-end;
       gap: 10px;
@@ -187,12 +187,12 @@
        * BI branding colours.
        * These match the orange sidebar and purple active navigation.
        */
-      --bi-brand-orange: #f5820b;
-      --bi-brand-orange-dark: #d96d00;
-      --bi-brand-orange-soft: #fff4e8;
-      --bi-brand-purple: #4f2365;
-      --bi-brand-purple-dark: #3c174f;
-      --bi-brand-white: #ffffff;
+      --bi-brand-orange: var(--jbs-orange);
+      --bi-brand-orange-dark: var(--primary);
+      --bi-brand-orange-soft: var(--warning-fill);
+      --bi-brand-purple: var(--jbs-purple);
+      --bi-brand-purple-dark: var(--on-jbs-purple-fill);
+      --bi-brand-white: var(--surface-lowest);
     }
 
     .folder-grid {
@@ -205,7 +205,7 @@
     .folder-card {
       text-align: center;
       padding: 2rem;
-      background-color: #f7f7f7;
+      background-color: var(--surface-lowest);
       border-radius: 10px;
       box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
       cursor: pointer;
@@ -214,23 +214,23 @@
 
     .folder-card:hover {
       transform: scale(1.05);
-      background-color: #e9f3ff;
+      background-color: var(--info-fill);
     }
 
     .folder-icon {
       font-size: 3rem;
-      color: #4F2365;
+      color: var(--jbs-purple);
     }
 
     .folder-label {
       margin-top: 0.5rem;
       font-weight: bold;
-      color: #022169;
+      color: var(--jbs-navy);
     }
 
     .navbar {
-      background: #022169;
-      color: white;
+      background: var(--jbs-navy);
+      color: var(--on-jbs-navy);
       padding: 1rem 2rem;
     }
 
@@ -241,14 +241,14 @@
     .footer {
       text-align: center;
       padding: 1rem;
-      background: #939598;
-      color: white;
+      background: var(--jbs-grey);
+      color: var(--on-jbs-grey);
       margin-top: 2rem;
     }
 
     .btn {
-      background-color: #022169;
-      color: white;
+      background-color: var(--jbs-navy);
+      color: var(--on-jbs-navy);
       border: none;
       padding: 0.5rem 1rem;
       border-radius: 5px;
@@ -258,16 +258,16 @@
     }
 
     .btn:hover {
-      background-color: #4F2365;
-      color: white;
+      background-color: var(--jbs-purple);
+      color: var(--on-jbs-purple);
     }
 
     .btn-success {
-      background-color: #28a745;
+      background-color: var(--success);
     }
 
     .btn-success:hover {
-      background-color: #218838;
+      background-color: var(--success);
     }
 
     .year-section {
@@ -276,7 +276,7 @@
 
     .month-header {
       font-weight: bold;
-      color: #022169;
+      color: var(--jbs-navy);
       margin-top: 1rem;
     }
 
@@ -289,7 +289,7 @@
       display: none;
       text-align: center;
       font-weight: bold;
-      color: #cc0000;
+      color: var(--danger);
       margin-top: 2rem;
     }
 
@@ -315,8 +315,8 @@
     ========================================================= */
 
     .bi-filter-card {
-      background: #ffffff;
-      border: 1px solid #dcdcdc;
+      background: var(--surface-lowest);
+      border: 1px solid var(--border);
       border-top: 3px solid var(--bi-brand-orange);
       border-radius: 7px;
       padding: 16px;
@@ -325,7 +325,7 @@
 
     .bi-filter-card-title {
       margin: 0 0 14px;
-      color: #1d2f3d;
+      color: var(--info);
       font-size: 16px;
       font-weight: 700;
       text-transform: uppercase;
@@ -346,7 +346,7 @@
     .bi-filter-label {
       display: block;
       margin-bottom: 6px;
-      color: #333333;
+      color: var(--text);
       font-size: 12px;
       font-weight: 700;
     }
@@ -354,11 +354,11 @@
     .bi-filter-control {
       width: 100%;
       min-height: 38px;
-      border: 1px solid #cfd4da;
+      border: 1px solid var(--border);
       border-radius: 5px;
       padding: 8px 10px;
-      background: #ffffff;
-      color: #333333;
+      background: var(--surface-lowest);
+      color: var(--text);
       font-size: 13px;
       outline: none;
       transition:
@@ -398,7 +398,7 @@
       position: absolute;
       top: 50%;
       right: 11px;
-      color: #777777;
+      color: var(--text-muted);
       font-size: 11px;
       pointer-events: none;
       transform: translateY(-50%);
@@ -420,7 +420,7 @@
       border-radius: 4px;
       padding: 8px 14px;
       background: var(--bi-brand-orange);
-      color: var(--bi-brand-white);
+      color: var(--bi-brand-var(--on-fill));
       font-size: 12px;
       font-weight: 700;
       text-decoration: none;
@@ -436,26 +436,26 @@
     .bi-filter-button:hover {
       border-color: var(--bi-brand-purple);
       background: var(--bi-brand-purple);
-      color: var(--bi-brand-white);
+      color: var(--bi-brand-var(--on-fill));
       box-shadow: 0 3px 8px rgba(79, 35, 101, 0.22);
       transform: translateY(-1px);
     }
 
     .bi-filter-button:focus {
-      color: var(--bi-brand-white);
+      color: var(--bi-brand-var(--on-fill));
       outline: none;
       box-shadow: 0 0 0 3px rgba(245, 130, 11, 0.24);
     }
 
     .bi-filter-button.bi-reset-button {
-      border-color: #777777;
-      background: #777777;
+      border-color: var(--border-strong);
+      background: var(--jbs-grey);
     }
 
     .bi-filter-button.bi-reset-button:hover {
       border-color: var(--bi-brand-purple);
       background: var(--bi-brand-purple);
-      color: var(--bi-brand-white);
+      color: var(--bi-brand-var(--on-fill));
     }
 
     /* =========================================================
@@ -463,8 +463,8 @@
     ========================================================= */
 
     .bi-table-card {
-      background: #ffffff;
-      border: 1px solid #dcdcdc;
+      background: var(--surface-lowest);
+      border: 1px solid var(--border);
       border-radius: 7px;
       overflow: hidden;
     }
@@ -475,13 +475,13 @@
       align-items: center;
       gap: 12px;
       padding: 14px;
-      border-bottom: 1px solid #dcdcdc;
-      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-lowest);
     }
 
     .bi-table-heading h3 {
       margin: 0;
-      color: #1d2f3d;
+      color: var(--info);
       font-size: 17px;
       font-weight: 700;
       text-transform: uppercase;
@@ -507,14 +507,14 @@
       width: 100%;
       margin: 0;
       border-collapse: collapse;
-      background: #ffffff;
+      background: var(--surface-lowest);
     }
 
     .configured-bi-table thead th {
       padding: 12px 10px;
-      background: #eeeeee;
-      border-bottom: 1px solid #d2d2d2;
-      color: #3a3029;
+      background: var(--surface-tint);
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
       font-size: 12px;
       font-weight: 700;
       text-align: left;
@@ -525,8 +525,8 @@
 
     .configured-bi-table tbody td {
       padding: 14px 10px;
-      border-bottom: 1px solid #e1e1e1;
-      color: #333333;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
       font-size: 12px;
       vertical-align: middle;
     }
@@ -538,7 +538,7 @@
     }
 
     .configured-bi-table tbody tr:hover {
-      background: #fffaf4;
+      background: var(--surface-lowest);
       box-shadow: inset 4px 0 0 var(--bi-brand-orange);
     }
 
@@ -579,7 +579,7 @@
       border-radius: 4px;
       padding: 7px 10px;
       background: var(--bi-brand-orange);
-      color: var(--bi-brand-white);
+      color: var(--bi-brand-var(--on-fill));
       text-decoration: none;
       font-size: 10px;
       font-weight: 700;
@@ -596,13 +596,13 @@
     .bi-action-button:hover {
       border-color: var(--bi-brand-purple);
       background: var(--bi-brand-purple);
-      color: var(--bi-brand-white);
+      color: var(--bi-brand-var(--on-fill));
       box-shadow: 0 3px 8px rgba(79, 35, 101, 0.22);
       transform: translateY(-1px);
     }
 
     .bi-action-button:focus {
-      color: var(--bi-brand-white);
+      color: var(--bi-brand-var(--on-fill));
       outline: none;
       box-shadow: 0 0 0 3px rgba(245, 130, 11, 0.24);
     }
@@ -647,21 +647,21 @@
     }
 
     .bi-status-not-configured {
-      background: #fff1e5;
-      color: #c13f00;
+      background: var(--surface-alt);
+      color: var(--danger);
     }
 
     .bi-status-inactive {
-      background: #fdecec;
-      color: #a61b1b;
+      background: var(--surface-alt);
+      color: var(--danger);
     }
 
     .bi-status-inactive .bi-status-dot {
-      background: #b42318;
+      background: var(--danger);
     }
 
     .bi-status-draft {
-      background: #f3eaf7;
+      background: var(--surface-alt);
       color: var(--bi-brand-purple);
     }
 
@@ -672,7 +672,7 @@
     .bi-empty-results {
       padding: 35px !important;
       text-align: center;
-      color: #777777 !important;
+      color: var(--text-muted) !important;
       font-weight: 700;
     }
 
@@ -686,12 +686,12 @@
       align-items: center;
       gap: 15px;
       padding: 12px 10px;
-      background: #f4f4f4;
-      border-top: 1px solid #d7d7d7;
+      background: var(--surface-alt);
+      border-top: 1px solid var(--border);
     }
 
     .bi-record-summary {
-      color: #3b3b3b;
+      color: var(--text);
       font-size: 12px;
       font-weight: 700;
     }
@@ -709,11 +709,11 @@
       min-height: 32px;
       align-items: center;
       justify-content: center;
-      border: 1px solid #cfd4da;
+      border: 1px solid var(--border);
       border-radius: 5px;
       padding: 6px 12px;
-      background: #ffffff;
-      color: #333333;
+      background: var(--surface-lowest);
+      color: var(--text);
       text-decoration: none;
       font-size: 11px;
       font-weight: 700;
@@ -733,18 +733,18 @@
     .bi-page-button.active {
       border-color: var(--bi-brand-orange);
       background: var(--bi-brand-orange);
-      color: var(--bi-brand-white);
+      color: var(--bi-brand-var(--on-fill));
     }
 
     .bi-page-button.active:hover {
       border-color: var(--bi-brand-purple);
       background: var(--bi-brand-purple);
-      color: var(--bi-brand-white);
+      color: var(--bi-brand-var(--on-fill));
     }
 
     .bi-page-button.disabled {
-      background: #eeeeee;
-      color: #999999;
+      background: var(--surface-tint);
+      color: var(--text-muted);
       pointer-events: none;
     }
 
@@ -754,7 +754,7 @@
       align-items: center;
       justify-content: center;
       padding: 6px 5px;
-      color: #555555;
+      color: var(--text);
       font-size: 12px;
       font-weight: 700;
     }

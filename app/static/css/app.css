@@ -1,3 +1,5 @@
+@import url("/static/css/m3-semantic.css");
+
 .admin-project-card {
   box-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
   border-radius: 18px;
@@ -6093,76 +6095,6 @@ input[type="file"] {
    requirements: #ef820d on white is 2.67:1 and cannot carry text, while
    Material 3's `primary` (#924c00) is 6.45:1. Fills use the --*-fill pair
    below, which carries the brand orange on primary-container. */
-:root {
-  --primary: var(--md-sys-color-primary);
-  --primary-strong: var(--md-sys-color-on-primary-container);
-  --primary-soft: var(--md-sys-color-primary-container);
-
-  /* Brand-orange fills, paired with the foreground Material 3 guarantees
-     against them. Use these together or contrast is not assured. */
-  --primary-fill: var(--md-sys-color-primary-container);
-  --on-primary-fill: var(--md-sys-color-on-primary-container);
-
-  --surface: var(--md-sys-color-surface);
-  --surface-alt: var(--md-sys-color-surface-container-low);
-  --surface-tint: var(--md-sys-color-surface-container);
-  --border: var(--md-sys-color-outline-variant);
-  --border-strong: var(--md-sys-color-outline);
-  --text: var(--md-sys-color-on-surface);
-  --text-muted: var(--md-sys-color-on-surface-variant);
-
-  /* Material 3 has no success or warning role; these are its custom colours. */
-  --success: var(--md-extended-color-success);
-  --danger: var(--md-sys-color-error);
-  --warning: var(--md-extended-color-warning);
-  --info: var(--md-extended-color-info);
-  --violet: var(--md-extended-color-violet);
-
-  /* Status tints, each with the foreground Material 3 guarantees against it.
-     The app already used a tint/ink pair per status before the migration --
-     these are the same idea on Material 3's container roles. Use them in
-     pairs: the ink is only contrast-safe on its own tint. */
-  --success-fill: var(--md-extended-color-success-container);
-  --on-success-fill: var(--md-extended-color-on-success-container);
-  --danger-fill: var(--md-sys-color-error-container);
-  --on-danger-fill: var(--md-sys-color-on-error-container);
-  --warning-fill: var(--md-extended-color-warning-container);
-  --on-warning-fill: var(--md-extended-color-on-warning-container);
-  --info-fill: var(--md-extended-color-info-container);
-  --on-info-fill: var(--md-extended-color-on-info-container);
-  --violet-fill: var(--md-extended-color-violet-container);
-  --on-violet-fill: var(--md-extended-color-on-violet-container);
-
-  /* Dark inverse surface, for the few controls that invert (secondary button,
-     skip link, hover cards). Material 3 pairs these two; do not mix them with
-     --text, which is for light surfaces. */
-  --surface-inverse: var(--md-sys-color-inverse-surface);
-  --on-surface-inverse: var(--md-sys-color-inverse-on-surface);
-
-  /* Pure white, distinct from --surface (#fff8f5): the page tint is warm, but
-     a card that must read as "paper" and the facsimile documents are not. */
-  --surface-lowest: var(--md-sys-color-surface-container-lowest);
-
-  /* White foreground for a filled surface. Every Material 3 on-* role is
-     #ffffff in the light scheme, so this is one token rather than false
-     precision about which fill is underneath. NOTE for Stage 5: in the dark
-     scheme those roles diverge, so each site needs its real role before dark
-     mode ships. Not valid on --primary-fill -- see --on-primary-fill. */
-  --on-fill: var(--md-sys-color-on-primary);
-  --scrim: var(--md-sys-color-scrim);
-
-  --shadow-xs: var(--md-sys-elevation-level1);
-  --shadow-sm: var(--md-sys-elevation-level1);
-  --shadow-md: var(--md-sys-elevation-level2);
-
-  /* Material 3 specifies a 48dp minimum touch target; WCAG's floor is 44. */
-  --touch-target-min: 48px;
-
-  /* Material 3 shape scale. */
-  --radius-sm: var(--md-sys-shape-corner-extra-small);
-  --radius-md: var(--md-sys-shape-corner-small);
-  --radius-lg: var(--md-sys-shape-corner-medium);
-}
 
 body,
 .ethics-app-shell {

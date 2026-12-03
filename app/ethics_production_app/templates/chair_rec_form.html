@@ -141,7 +141,7 @@
         {% endif %}
         {% endfor %}
         {% if all_reviewers_counter > 0 and (counter.total / all_reviewers_counter * 100) > 50 %}
-        <a href="{{url_for('certificate',id=form.form_id)}}" class="btn btn-sm btn-success text-white">Issue
+        <a href="{{url_for('certificate',id=form.form_id)}}" class="btn btn-sm btn-success">Issue
           Certificates</a>
         {% endif %}
 

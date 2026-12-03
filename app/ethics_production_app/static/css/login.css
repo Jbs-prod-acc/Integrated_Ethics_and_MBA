@@ -1,17 +1,4 @@
 @import url("/static/css/ui-polish.css?v=2");
-:root {
-  /* --jbs-orange: #F26522; */
-  --jbs-orange: #ed820e;
-  --jbs-teal: #022169;
-  --jbs-purple: #4F2365;
-  --jbs-yellow: #FFCB05;
-  --jbs-grey: #939598;
-  --jbs-lightgrey: #DCDDDE;
-  --white: #ffffff;
-  --black: #000000;
-  --accent: #F26522;
-
-}
 
 
 body {
@@ -33,7 +20,7 @@ body {
 
 .navbar {
   background-color: var(--jbs-orange);
-  color: var(--white);
+  color: var(--var(--on-jbs-orange));
   padding: 1rem;
 }
 
@@ -76,7 +63,7 @@ select {
 
 button {
   background-color: var(--jbs-orange);
-  color: var(--white);
+  color: var(--var(--on-jbs-orange));
   padding: 1rem 1.5rem;
   border: none;
   border-radius: 6px;
@@ -95,7 +82,7 @@ button:hover {
   /* margin-top: 2rem; */
   padding: 1rem;
   background-color: var(--jbs-orange);
-  color: var(--white);
+  color: var(--var(--on-jbs-orange));
 }
 
 .main-content .container {
@@ -141,8 +128,8 @@ button:hover {
 
 .input-tooltip {
   display: none;
-  background: #eee;
-  color: #333;
+  background: var(--surface-tint);
+  color: var(--text);
   padding-left: 10px;
   border-radius: 4px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
@@ -224,7 +211,7 @@ button:hover {
 .auth-side-overlay {
   position: relative;
   z-index: 1;
-  color: #fff;
+  color: var(--on-fill);
   height: 100%;
   display: flex;
   flex-direction: column;

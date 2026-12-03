@@ -1,0 +1,135 @@
+/* The platform's semantic colour spine.
+ *
+ * Material 3's generated roles (m3-tokens.css) say what a colour *is*; these
+ * say what it is *for*. Both apps read from this one file, so a brand change
+ * is a change to the generator and nothing else.
+ *
+ * Generated roles are imported here rather than linked separately, so a
+ * stylesheet only has to pull in this file to have the whole spine.
+ */
+@import url("/static/css/m3-tokens.css");
+
+:root {
+  --primary: var(--md-sys-color-primary);
+  --primary-strong: var(--md-sys-color-on-primary-container);
+  --primary-soft: var(--md-sys-color-primary-container);
+
+  /* Brand-orange fills, paired with the foreground Material 3 guarantees
+     against them. Use these together or contrast is not assured. */
+  --primary-fill: var(--md-sys-color-primary-container);
+  --on-primary-fill: var(--md-sys-color-on-primary-container);
+
+  --surface: var(--md-sys-color-surface);
+  --surface-alt: var(--md-sys-color-surface-container-low);
+  --surface-tint: var(--md-sys-color-surface-container);
+  --border: var(--md-sys-color-outline-variant);
+  --border-strong: var(--md-sys-color-outline);
+  --text: var(--md-sys-color-on-surface);
+  --text-muted: var(--md-sys-color-on-surface-variant);
+
+  /* Material 3 has no success or warning role; these are its custom colours. */
+  --success: var(--md-extended-color-success);
+  --danger: var(--md-sys-color-error);
+  --warning: var(--md-extended-color-warning);
+  --info: var(--md-extended-color-info);
+  --violet: var(--md-extended-color-violet);
+
+  /* Status tints, each with the foreground Material 3 guarantees against it.
+     The app already used a tint/ink pair per status before the migration --
+     these are the same idea on Material 3's container roles. Use them in
+     pairs: the ink is only contrast-safe on its own tint. */
+  --success-fill: var(--md-extended-color-success-container);
+  --on-success-fill: var(--md-extended-color-on-success-container);
+  --danger-fill: var(--md-sys-color-error-container);
+  --on-danger-fill: var(--md-sys-color-on-error-container);
+  --warning-fill: var(--md-extended-color-warning-container);
+  --on-warning-fill: var(--md-extended-color-on-warning-container);
+  --info-fill: var(--md-extended-color-info-container);
+  --on-info-fill: var(--md-extended-color-on-info-container);
+  --violet-fill: var(--md-extended-color-violet-container);
+  --on-violet-fill: var(--md-extended-color-on-violet-container);
+
+  /* Dark inverse surface, for the few controls that invert (secondary button,
+     skip link, hover cards). Material 3 pairs these two; do not mix them with
+     --text, which is for light surfaces. */
+  --surface-inverse: var(--md-sys-color-inverse-surface);
+  --on-surface-inverse: var(--md-sys-color-inverse-on-surface);
+
+  /* Pure white, distinct from --surface (#fff8f5): the page tint is warm, but
+     a card that must read as "paper" and the facsimile documents are not. */
+  --surface-lowest: var(--md-sys-color-surface-container-lowest);
+
+  /* White foreground for a filled surface. Every Material 3 on-* role is
+     #ffffff in the light scheme, so this is one token rather than false
+     precision about which fill is underneath. NOTE for Stage 5: in the dark
+     scheme those roles diverge, so each site needs its real role before dark
+     mode ships. Not valid on --primary-fill -- see --on-primary-fill. */
+  --on-fill: var(--md-sys-color-on-primary);
+  --scrim: var(--md-sys-color-scrim);
+
+  --shadow-xs: var(--md-sys-elevation-level1);
+  --shadow-sm: var(--md-sys-elevation-level1);
+  --shadow-md: var(--md-sys-elevation-level2);
+
+  /* Material 3 specifies a 48dp minimum touch target; WCAG's floor is 44. */
+  --touch-target-min: 48px;
+
+  /* Material 3 shape scale. */
+  --radius-sm: var(--md-sys-shape-corner-extra-small);
+  --radius-md: var(--md-sys-shape-corner-small);
+  --radius-lg: var(--md-sys-shape-corner-medium);
+
+  /* ---- JBS institutional palette ----------------------------------------
+     The Ethics app carried these as raw literals behind hand-written --jbs-*
+     variables. They are generated now, so each one has a tonal range and a
+     foreground Material 3 vouches for.
+
+     Each colour comes as a pair. The plain name is the strong role and takes
+     --on-<name> (white, >=6.4:1). The -fill name is the pale container and
+     takes --on-<name>-fill (>=13.2:1). Taking a fill without its ink is how
+     the Ethics dashboards ended up with white nav labels at 2.67:1. */
+
+  /* Orange keeps the brand fill rather than the darker role, which is the
+     same decision already taken for the MBA buttons and sidebar. */
+  --jbs-orange: var(--primary-fill);
+  --on-jbs-orange: var(--on-primary-fill);
+
+  --jbs-navy: var(--md-extended-color-jbs-navy);
+  --on-jbs-navy: var(--md-extended-color-on-jbs-navy);
+  --jbs-navy-fill: var(--md-extended-color-jbs-navy-container);
+  --on-jbs-navy-fill: var(--md-extended-color-on-jbs-navy-container);
+
+  --jbs-teal: var(--md-extended-color-jbs-teal);
+  --on-jbs-teal: var(--md-extended-color-on-jbs-teal);
+  --jbs-teal-fill: var(--md-extended-color-jbs-teal-container);
+  --on-jbs-teal-fill: var(--md-extended-color-on-jbs-teal-container);
+
+  --jbs-purple: var(--md-extended-color-jbs-purple);
+  --on-jbs-purple: var(--md-extended-color-on-jbs-purple);
+  --jbs-purple-fill: var(--md-extended-color-jbs-purple-container);
+  --on-jbs-purple-fill: var(--md-extended-color-on-jbs-purple-container);
+
+  --jbs-yellow: var(--md-extended-color-jbs-yellow);
+  --on-jbs-yellow: var(--md-extended-color-on-jbs-yellow);
+  --jbs-yellow-fill: var(--md-extended-color-jbs-yellow-container);
+  --on-jbs-yellow-fill: var(--md-extended-color-on-jbs-yellow-container);
+
+  --jbs-crimson: var(--md-extended-color-jbs-crimson);
+  --on-jbs-crimson: var(--md-extended-color-on-jbs-crimson);
+  --jbs-crimson-fill: var(--md-extended-color-jbs-crimson-container);
+  --on-jbs-crimson-fill: var(--md-extended-color-on-jbs-crimson-container);
+
+  --jbs-grey: var(--md-extended-color-jbs-grey);
+  --on-jbs-grey: var(--md-extended-color-on-jbs-grey);
+  --jbs-grey-fill: var(--md-extended-color-jbs-grey-container);
+  --on-jbs-grey-fill: var(--md-extended-color-on-jbs-grey-container);
+
+  /* Names the Ethics stylesheets already use. Kept so those files keep
+     reading, pointed here so there is one definition instead of five that had
+     drifted apart (--jbs-orange was #ef820d in four files and #ed820e in a
+     fifth; --jbs-grey had two different values). */
+  --accent: var(--jbs-orange);
+  --jbs-lightgrey: var(--border);
+  --white: var(--surface-lowest);
+  --black: var(--scrim);
+}

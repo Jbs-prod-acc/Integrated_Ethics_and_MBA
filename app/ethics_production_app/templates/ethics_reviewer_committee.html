@@ -18,7 +18,7 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button type="submit" class="btn btn-sm btn-primary">Send to REC</button>
     </form>
-    <a href="{{ url_for('certificate', id=form.form_id) }}" class="btn btn-sm btn-success text-white">
+    <a href="{{ url_for('certificate', id=form.form_id) }}" class="btn btn-sm btn-success">
       Generate Certificate
     </a>
   {% elif outcome == 'approved_with_minor_changes' %}
@@ -35,7 +35,7 @@
         <button type="submit" class="btn btn-sm btn-primary">Send to REC</button>
       </form>
     {% endif %}
-    <a href="{{ url_for('certificate', id=form.form_id) }}" class="btn btn-sm btn-success text-white">
+    <a href="{{ url_for('certificate', id=form.form_id) }}" class="btn btn-sm btn-success">
       Generate Certificate
     </a>
   {% elif outcome == 'other' %}
@@ -57,17 +57,17 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/review.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/supervisor.css') }}">
   <style>
-    .approved { background-color: #198754; color: white; padding: 0.3rem 0.3rem; border-radius: 3px; }
-    .minor-changes { background-color: #f1c40f; color: black; padding: 0.3rem 0.3rem; border-radius: 3px; }
-    .resubmission { background-color: #e67e22; color: white; padding: 0.3rem 0.3rem; border-radius: 3px; }
-    .rejected { background-color: #e74c3c; color: white; padding: 0.3rem 0.3rem; border-radius: 3px; }
+    .approved { background-color: var(--success); color: var(--on-fill); padding: 0.3rem 0.3rem; border-radius: 3px; }
+    .minor-changes { background-color: var(--jbs-yellow-fill); color: black; padding: 0.3rem 0.3rem; border-radius: 3px; }
+    .resubmission { background-color: var(--jbs-orange); color: var(--on-jbs-orange); padding: 0.3rem 0.3rem; border-radius: 3px; }
+    .rejected { background-color: var(--danger); color: var(--on-fill); padding: 0.3rem 0.3rem; border-radius: 3px; }
 
     .p {
       padding: -0.5;
       font-size: 0.875rem;
       font-weight: 600;
-      background-color: #198754;
-      color: white;
+      background-color: var(--success);
+      color: var(--on-fill);
     }
   </style>
 </head>
@@ -275,10 +275,10 @@
               <br>
               <p>Certificate issued but not sent</p>
               {% if forma.certificate_heading %}
-              <a href="{{ url_for('edited_certificate', id=forma.form_id) }}" class="btn btn-sm btn-success text-white">View Certificate</a>
+              <a href="{{ url_for('edited_certificate', id=forma.form_id) }}" class="btn btn-sm btn-success">View Certificate</a>
               <a href="{{ url_for('modify_certificate', id=forma.form_id) }}" class="btn btn-sm btn-warning mt-2">Edit Certificate</a>
               {% else %}
-              <a href="{{ url_for('view_certificate', id=forma.form_id) }}" class="btn btn-sm btn-success text-white">View Certificate</a>
+              <a href="{{ url_for('view_certificate', id=forma.form_id) }}" class="btn btn-sm btn-success">View Certificate</a>
               <a href="{{ url_for('modify_certificate', id=forma.form_id) }}" class="btn btn-sm btn-warning mt-2">Edit Certificate</a>
               {% endif %}
               {% elif 'Reject' in ['forma.form_review_comment', 'forma.form_review_comment1'] %}
@@ -286,11 +286,11 @@
               {% elif forma.certificate_issued and forma.certificate_received %}
             <br>
               {% if forma.certificate_heading %}
-              <a href="{{ url_for('edited_certificate', id=forma.form_id) }}" class="btn btn-sm btn-success text-white">View Certificate</a>
+              <a href="{{ url_for('edited_certificate', id=forma.form_id) }}" class="btn btn-sm btn-success">View Certificate</a>
               <a href="{{ url_for('modify_certificate', id=forma.form_id) }}" class="btn btn-sm btn-warning mt-2">Edit Certificate</a>
 
               {% else %}
-              <a href="{{ url_for('view_certificate', id=forma.form_id) }}" class="btn btn-sm btn-success text-white">View Certificate</a>
+              <a href="{{ url_for('view_certificate', id=forma.form_id) }}" class="btn btn-sm btn-success">View Certificate</a>
               <a href="{{ url_for('modify_certificate', id=forma.form_id) }}" class="btn btn-sm btn-warning mt-2">Edit Certificate</a>
 
               {% endif %}
@@ -298,11 +298,11 @@
               {% elif forma.certificate_issued and forma.certificate_received %}
             <br>
               {% if forma.certificate_heading %}
-              <a href="{{ url_for('edited_certificate', id=forma.form_id) }}" class="btn btn-sm btn-success text-white">View Certificate</a>
+              <a href="{{ url_for('edited_certificate', id=forma.form_id) }}" class="btn btn-sm btn-success">View Certificate</a>
               <a href="{{ url_for('modify_certificate', id=forma.form_id) }}" class="btn btn-sm btn-warning mt-2">Edit Certificate</a>
 
               {% else %}
-              <a href="{{ url_for('view_certificate', id=forma.form_id) }}" class="btn btn-sm btn-success text-white">View Certificate</a>
+              <a href="{{ url_for('view_certificate', id=forma.form_id) }}" class="btn btn-sm btn-success">View Certificate</a>
               <a href="{{ url_for('modify_certificate', id=forma.form_id) }}" class="btn btn-sm btn-warning mt-2">Edit Certificate</a>
 
               {% endif %}
@@ -312,7 +312,7 @@
             </div>
             <br>
           
-            <a href="{{url_for('ethics_view_feedback',id=forma.form_id)}}" class="btn btn-sm btn-success text-white mt-2">View Feedback</a>
+            <a href="{{url_for('ethics_view_feedback',id=forma.form_id)}}" class="btn btn-sm btn-success mt-2">View Feedback</a>
             </td>
             <td>{{forma.risk_rating}}</td>
             <td>
@@ -353,7 +353,7 @@
             
             <td>
               
-              <a href="{{url_for('chair_forma_view',id=forma.user_id)}}" class="btn btn-sm btn-success text-white" >Review</a>
+              <a href="{{url_for('chair_forma_view',id=forma.user_id)}}" class="btn btn-sm btn-success" >Review</a>
               <br>
               <br>
               {{ admin_decision_actions(forma, 'Form A', 'send_back_for_corrections_a') }}
@@ -465,10 +465,10 @@
              {% elif formb.certificate_issued and not formb.certificate_received%}
               <p>Certificate issued but not sent</p>
               {% if formb.certificate_heading %}
-              <a href="{{ url_for('edited_certificate', id=formb.form_id) }}" class="btn btn-sm btn-success text-white">View Certificate</a>
+              <a href="{{ url_for('edited_certificate', id=formb.form_id) }}" class="btn btn-sm btn-success">View Certificate</a>
               <a href="{{ url_for('modify_certificate', id=formb.form_id) }}" class="btn btn-sm btn-warning mt-2">Edit Certificate</a>
               {% else %}
-              <a href="{{ url_for('view_certificate', id=formb.form_id) }}" class="btn btn-sm btn-success text-white">View Certificate</a>
+              <a href="{{ url_for('view_certificate', id=formb.form_id) }}" class="btn btn-sm btn-success">View Certificate</a>
               <a href="{{ url_for('modify_certificate', id=formb.form_id) }}" class="btn btn-sm btn-warning mt-2">Edit Certificate</a>
               {% endif %}
               {% elif is_waiting_for_additional_reviewer(formb) %}
@@ -489,19 +489,19 @@
               {% elif formb.certificate_issued and formb.certificate_received %}
               <br>
                 {% if formb.certificate_heading %}
-                <a href="{{ url_for('edited_certificate', id=formb.form_id) }}" class="btn btn-sm btn-success text-white">View Certificate</a>
+                <a href="{{ url_for('edited_certificate', id=formb.form_id) }}" class="btn btn-sm btn-success">View Certificate</a>
                 <a href="{{ url_for('modify_certificate', id=formb.form_id) }}" class="btn btn-sm btn-warning mt-2">Edit Certificate</a>
                 {% else %}
-                <a href="{{ url_for('view_certificate', id=formb.form_id) }}" class="btn btn-sm btn-success text-white">View Certificate</a>
+                <a href="{{ url_for('view_certificate', id=formb.form_id) }}" class="btn btn-sm btn-success">View Certificate</a>
                 <a href="{{ url_for('modify_certificate', id=formb.form_id) }}" class="btn btn-sm btn-warning mt-2">Edit Certificate</a>
                 {% endif %}
              {% elif formb.certificate_issued and formb.certificate_received %}
               <br>
                 {% if formb.certificate_heading %}
-                <a href="{{ url_for('edited_certificate', id=formb.form_id) }}" class="btn btn-sm btn-success text-white">View Certificate</a>
+                <a href="{{ url_for('edited_certificate', id=formb.form_id) }}" class="btn btn-sm btn-success">View Certificate</a>
                 <a href="{{ url_for('modify_certificate', id=formb.form_id) }}" class="btn btn-sm btn-warning mt-2">Edit Certificate</a>
                 {% else %}
-                <a href="{{ url_for('view_certificate', id=formb.form_id) }}" class="btn btn-sm btn-success text-white">View Certificate</a>
+                <a href="{{ url_for('view_certificate', id=formb.form_id) }}" class="btn btn-sm btn-success">View Certificate</a>
                 <a href="{{ url_for('modify_certificate', id=formb.form_id) }}" class="btn btn-sm btn-warning mt-2">Edit Certificate</a>
                 {% endif %}
           
@@ -510,7 +510,7 @@
             </div>
         
             <br>
-            <a href="{{url_for('ethics_view_feedback',id=formb.form_id)}}" class="btn btn-sm btn-success text-white mt-2">View Feedback</a>
+            <a href="{{url_for('ethics_view_feedback',id=formb.form_id)}}" class="btn btn-sm btn-success mt-2">View Feedback</a>
             
             </td>
             <td>{{formb.risk_level}}</td>
@@ -542,7 +542,7 @@
             </td>
             
             <td>
-              <a href="{{url_for('chair_formb_view',id=formb.user_id)}}" class="btn btn-sm btn-success text-white" >Review</a>
+              <a href="{{url_for('chair_formb_view',id=formb.user_id)}}" class="btn btn-sm btn-success" >Review</a>
             <br>
               <br>
               {{ admin_decision_actions(formb, 'Form B', 'send_back_for_corrections_b') }}
@@ -669,29 +669,29 @@
               {% elif formc.certificate_issued and not formc.certificate_received %}
               <br>
                 {% if formc.certificate_heading %}
-                <a href="{{ url_for('edited_certificate', id=formc.form_id) }}" class="btn btn-sm btn-success text-white">View Certificate</a>
+                <a href="{{ url_for('edited_certificate', id=formc.form_id) }}" class="btn btn-sm btn-success">View Certificate</a>
                 <a href="{{ url_for('modify_certificate', id=formc.form_id) }}" class="btn btn-sm btn-warning ml-2">Edit Certificate</a>
                 {% else %}
-                <a href="{{ url_for('view_certificate', id=formc.form_id) }}" class="btn btn-sm btn-success text-white">View Certificate</a>
+                <a href="{{ url_for('view_certificate', id=formc.form_id) }}" class="btn btn-sm btn-success">View Certificate</a>
                 <a href="{{ url_for('modify_certificate', id=formc.form_id) }}" class="btn btn-sm btn-warning ml-2">Edit Certificate</a>
                 {% endif %}
               {% elif formc.certificate_issued and formc.certificate_received %}
               <br>
                 {% if formc.certificate_heading %}
-                <a href="{{ url_for('edited_certificate', id=formc.form_id) }}" class="btn btn-sm btn-success text-white">View Certificate</a>
+                <a href="{{ url_for('edited_certificate', id=formc.form_id) }}" class="btn btn-sm btn-success">View Certificate</a>
                 <a href="{{ url_for('modify_certificate', id=formc.form_id) }}" class="btn btn-sm btn-warning ml-2">Edit Certificate</a>
                 {% else %}
-                <a href="{{ url_for('view_certificate', id=formc.form_id) }}" class="btn btn-sm btn-success text-white">View Certificate</a>
+                <a href="{{ url_for('view_certificate', id=formc.form_id) }}" class="btn btn-sm btn-success">View Certificate</a>
                 <a href="{{ url_for('modify_certificate', id=formc.form_id) }}" class="btn btn-sm btn-warning ml-2">Edit Certificate</a>
                 {% endif %}
           
               {% elif formc.certificate_issued and formc.certificate_received %}
               <br>
                 {% if formc.certificate_heading %}
-                <a href="{{ url_for('edited_certificate', id=formc.form_id) }}" class="btn btn-sm btn-success text-white">View Certificate</a>
+                <a href="{{ url_for('edited_certificate', id=formc.form_id) }}" class="btn btn-sm btn-success">View Certificate</a>
                 <a href="{{ url_for('modify_certificate', id=formc.form_id) }}" class="btn btn-sm btn-warning ml-2">Edit Certificate</a>
                 {% else %}
-                <a href="{{ url_for('view_certificate', id=formc.form_id) }}" class="btn btn-sm btn-success text-white">View Certificate</a>
+                <a href="{{ url_for('view_certificate', id=formc.form_id) }}" class="btn btn-sm btn-success">View Certificate</a>
                 <a href="{{ url_for('modify_certificate', id=formc.form_id) }}" class="btn btn-sm btn-warning ml-2">Edit Certificate</a>
                 {% endif %}
           
@@ -701,7 +701,7 @@
             <br>
         
         
-            <a href="{{url_for('ethics_view_feedback',id=formc.form_id)}}" class="btn btn-sm btn-success text-white mt-2">View Feedback</a>
+            <a href="{{url_for('ethics_view_feedback',id=formc.form_id)}}" class="btn btn-sm btn-success mt-2">View Feedback</a>
             </td>
             <td>{{formc.risk_level}}</td>
             <td>
@@ -715,7 +715,7 @@
             </td>
             <td>
              
-              <a href="{{url_for('chair_formc_view',id=formc.user_id)}}" class="btn btn-sm btn-success text-white">Review</a>
+              <a href="{{url_for('chair_formc_view',id=formc.user_id)}}" class="btn btn-sm btn-success">Review</a>
              <br>
               <br>
               {{ admin_decision_actions(formc, 'Form C', 'send_back_for_corrections_c') }}

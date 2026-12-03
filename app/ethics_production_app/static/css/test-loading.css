@@ -10,7 +10,7 @@
 }
 
 .test-form-container h2 {
-    color: #022169;
+    color: var(--jbs-navy);
     margin-bottom: 20px;
 }
 
@@ -24,13 +24,13 @@
 .test-form-container textarea {
     width: 100%;
     padding: 10px;
-    border: 1px solid #ddd;
+    border: 1px solid var(--border);
     border-radius: 5px;
 }
 
 .test-form-container button {
-    background: #022169;
-    color: white;
+    background: var(--jbs-navy);
+    color: var(--on-jbs-navy);
     padding: 12px 30px;
     border: none;
     border-radius: 5px;
@@ -40,13 +40,13 @@
 }
 
 .test-form-container button:hover {
-    background: #033080;
+    background: var(--jbs-navy);
 }
 
 .test-note {
-    background: #fffbcc;
+    background: var(--warning-fill);
     padding: 15px;
     border-radius: 5px;
     margin-bottom: 20px;
-    border-left: 4px solid #ffcc00;
+    border-left: 4px solid var(--jbs-yellow);
 }

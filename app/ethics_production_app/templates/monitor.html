@@ -20,7 +20,7 @@
       height: 100%;
       margin: 0;
       font-family: 'Segoe UI', sans-serif;
-      background-color: #f8f9fa;
+      background-color: var(--surface-alt);
     }
 
     body {
@@ -29,8 +29,8 @@
     }
 
     .navbar {
-      background-color: #ef820d;
-      color: white;
+      background-color: var(--jbs-orange);
+      color: var(--on-jbs-orange);
       padding: 10px 20px;
       display: flex;
       justify-content: space-between;
@@ -48,7 +48,7 @@
     }
 
     .btn-logout {
-      color: white;
+      color: var(--on-fill);
       margin-left: 10px;
       text-decoration: none;
     }
@@ -58,31 +58,31 @@
     }
 
     .btn-primary {
-      background-color: #ef820d;
-      border-color: #ef820d;
+      background-color: var(--jbs-orange);
+      border-color: var(--jbs-orange);
     }
 
     .btn-primary:hover,
     .btn-primary:focus {
-      background-color: #022169;
-      border-color: #022169;
+      background-color: var(--jbs-navy);
+      border-color: var(--jbs-navy);
     }
 
     .btn-outline-secondary {
-      color: #ef820d;
-      border-color: #ef820d;
+      color: var(--primary);
+      border-color: var(--jbs-orange);
     }
 
     .btn-outline-secondary:hover,
     .btn-outline-secondary:focus {
-      background-color: #022169;
-      border-color: #022169;
-      color: #fff;
+      background-color: var(--jbs-navy);
+      border-color: var(--jbs-navy);
+      color: var(--on-jbs-navy);
     }
 
     .table-dark th {
-      background-color: #ef820d !important;
-      border-color: #ef820d !important;
+      background-color: var(--jbs-orange) !important;
+      border-color: var(--jbs-orange) !important;
     }
 
     .admin-wrapper {
@@ -93,8 +93,8 @@
 
     .sidebar {
       width: 250px;
-      background-color: #ef820d;
-      color: #fff;
+      background-color: var(--jbs-orange);
+      color: var(--on-jbs-orange);
       display: flex;
       flex-direction: column;
       padding: 20px 0;
@@ -124,7 +124,7 @@
 
     .sidebar-link,
     .dropdown-toggle {
-      color: #fff;
+      color: var(--on-fill);
       text-decoration: none;
       padding: 12px 20px;
       display: flex;
@@ -135,7 +135,7 @@
     }
 
     .dropdown-item {
-      color: #fff;
+      color: var(--on-fill);
       text-decoration: none;
       padding: 10px 40px;
       display: block;
@@ -145,8 +145,8 @@
     .sidebar-link:hover,
     .dropdown-item:hover,
     .dropdown-toggle:hover {
-      background-color: #022169;
-      color: #fff;
+      background-color: var(--jbs-navy);
+      color: var(--on-jbs-navy);
       text-decoration: none;
     }
 
@@ -161,14 +161,14 @@
     }
 
     table {
-      background: white;
+      background: var(--surface-lowest);
     }
 
     .footer {
       text-align: center;
       padding: 1rem 0;
       font-size: 0.9rem;
-      background-color: #f1f1f1;
+      background-color: var(--surface-alt);
       margin-top: auto;
     }
 

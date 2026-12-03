@@ -34,7 +34,19 @@ SOURCE = 0xEF820D
 # role, so these are "custom colours": each gets its own tonal palette and the
 # standard four-role treatment.
 EXTENDED = {
-    "jbs-navy": 0x022169,   # brand secondary, used across JBS material
+    # The JBS institutional palette. The Ethics app had these as raw literals
+    # behind hand-written --jbs-* variables, with no tonal range and no
+    # guaranteed foreground, so "white on brand" was applied by eye and
+    # measured 2.67:1 on every Ethics dashboard. Generating them gives each
+    # brand colour a container and an "on" colour that Material 3 vouches for.
+    # Note: the Ethics CSS called #022169 "teal". It is navy; the real teal
+    # is #00b6b5 and had no variable at all.
+    "jbs-navy": 0x022169,
+    "jbs-teal": 0x00B6B5,
+    "jbs-purple": 0x4F2365,
+    "jbs-yellow": 0xFFCB05,
+    "jbs-crimson": 0xCE0F46,
+    "jbs-grey": 0x939598,
     "success": 0x16A34A,
     "warning": 0xD97706,
     # The KPI and quick-action cards colour-code by category. Material 3 has

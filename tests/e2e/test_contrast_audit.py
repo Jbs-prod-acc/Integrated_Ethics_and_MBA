@@ -109,10 +109,20 @@ AUDIT_JS = r"""
 """
 
 # (label, email, system, path-after-login or None to stay put)
+#
+# Both apps are covered. The Ethics dashboards are the reason this file earns
+# its keep: they were carrying 42 failures between them, every one of them a
+# variation on white text over the brand fill, and none of them visible in any
+# single stylesheet.
 SURFACES = [
     ("login", None, None, "/login"),
     ("mba_student", "workflow.student@demo.test", "mba", None),
     ("mba_admin", "workflow.mainadmin@demo.test", "mba", None),
+    ("ethics_student", "student.ethics@demo.test", "ethics", None),
+    ("ethics_chair", "workflow.mainadmin@demo.test", "ethics", None),
+    ("ethics_reviewer", "workflow.reviewer@demo.test", "ethics", None),
+    ("ethics_hdc", "workflow.hdc@demo.test", "ethics", None),
+    ("ethics_supervisor", "workflow.supervisor@demo.test", "ethics", None),
 ]
 
 

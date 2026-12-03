@@ -24,25 +24,25 @@
 
     <style>
         :root {
-            --highveld-brand-navy: #4f2365;
-            --highveld-brand-blue: #f5820b;
-            --highveld-brand-light-blue: #f6a23f;
-            --highveld-brand-sky: #fff4e8;
-            --highveld-brand-grey: #8b949b;
-            --highveld-brand-light-grey: #eef3f6;
-            --highveld-brand-dark: #3c174f;
-            --highveld-brand-white: #ffffff;
+            --highveld-brand-navy: var(--jbs-purple);
+            --highveld-brand-blue: var(--jbs-orange);
+            --highveld-brand-light-blue: var(--primary);
+            --highveld-brand-sky: var(--warning-fill);
+            --highveld-brand-grey: var(--jbs-grey);
+            --highveld-brand-light-grey: var(--surface-alt);
+            --highveld-brand-dark: var(--on-jbs-purple-fill);
+            --highveld-brand-white: var(--surface-lowest);
 
-            --bi-navy: #123f5d;
-            --bi-navy-2: #1f5d83;
-            --bi-purple: #123f5d;
-            --bi-purple-dark: #102f44;
-            --bi-accent: #5f91ad;
-            --bi-orange: #1f5d83;
-            --bi-border: var(--highveld-border, #d8e1ee);
-            --bi-muted: var(--highveld-muted, #64748b);
-            --bi-bg: #f8fafc;
-            --bi-text: var(--highveld-text, #0f172a);
+            --bi-navy: var(--jbs-navy);
+            --bi-navy-2: var(--jbs-navy);
+            --bi-purple: var(--jbs-navy);
+            --bi-purple-dark: var(--on-jbs-navy-fill);
+            --bi-accent: var(--jbs-teal);
+            --bi-orange: var(--jbs-navy);
+            --bi-border: var(--border);
+            --bi-muted: var(--highveld-muted);
+            --bi-bg: var(--surface-alt);
+            --bi-text: var(--highveld-text);
         }
 
         .bi-toolbar {
@@ -62,8 +62,8 @@
         }
 
         .bi-power-shell {
-            border: 1px solid var(--highveld-border, #d8e1ee);
-            background: #ffffff;
+            border: 1px solid var(--highveld-border, var(--border));
+            background: var(--surface-lowest);
             border-radius: 18px;
             overflow: hidden;
             box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
@@ -71,7 +71,7 @@
 
         .bi-power-header {
             background: linear-gradient(135deg, var(--highveld-brand-navy), var(--highveld-brand-blue));
-            color: #ffffff;
+            color: var(--on-fill);
             padding: 13px 16px;
             display: flex;
             align-items: center;
@@ -92,7 +92,7 @@
             height: 42px;
             border-radius: 14px;
             background: rgba(255, 255, 255, 0.14);
-            color: #ffffff;
+            color: var(--on-fill);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -106,7 +106,7 @@
             font-weight: 950;
             text-transform: uppercase;
             line-height: 1.2;
-            color: #ffffff;
+            color: var(--on-fill);
         }
 
         .bi-power-subtitle {
@@ -121,7 +121,7 @@
             min-height: 36px;
             border: 1px solid rgba(255, 255, 255, 0.22);
             background: rgba(255, 255, 255, 0.14);
-            color: #ffffff;
+            color: var(--on-fill);
             border-radius: 10px;
             padding: 0 12px;
             display: inline-flex;
@@ -135,13 +135,13 @@
 
         .bi-header-btn:hover {
             background: rgba(255, 255, 255, 0.22);
-            color: #ffffff;
+            color: var(--on-fill);
             text-decoration: none;
         }
 
         .bi-top-tabs {
-            background: #f8fafc;
-            border-bottom: 1px solid var(--highveld-border, #d8e1ee);
+            background: var(--surface-alt);
+            border-bottom: 1px solid var(--highveld-border, var(--border));
             display: flex;
             align-items: center;
             gap: 7px;
@@ -152,8 +152,8 @@
 
         .bi-report-tab {
             min-height: 38px;
-            border: 1px solid var(--highveld-border, #d8e1ee);
-            background: #ffffff;
+            border: 1px solid var(--highveld-border, var(--border));
+            background: var(--surface-lowest);
             color: var(--highveld-brand-dark);
             padding: 0 8px 0 14px;
             border-radius: 5px;
@@ -169,7 +169,7 @@
         .bi-report-tab.active {
             border-bottom: 4px solid var(--highveld-brand-blue);
             color: var(--highveld-brand-navy);
-            background: #ffffff;
+            background: var(--surface-lowest);
         }
 
         /*
@@ -204,7 +204,7 @@
         }
 
         .bi-report-tab-close {
-            color: #94a3b8;
+            color: var(--text-muted);
             margin-left: 10px;
         }
 
@@ -218,19 +218,19 @@
             top: 5px;
             width: 1px;
             height: 18px;
-            background: var(--highveld-border, #d8e1ee);
+            background: var(--highveld-border, var(--info-fill));
             pointer-events: none;
         }
 
         .bi-report-tab-edit:hover {
-            color: #ffffff;
+            color: var(--on-fill);
             background: var(--highveld-brand-blue);
             transform: translateY(-1px);
         }
 
         .bi-report-tab-close:hover {
-            color: #ffffff;
-            background: #ef4444;
+            color: var(--on-fill);
+            background: var(--danger);
             transform: translateY(-1px);
         }
 
@@ -280,7 +280,7 @@
             border-radius: 999px;
             border: none;
             background: var(--highveld-brand-blue);
-            color: #ffffff;
+            color: var(--on-fill);
             font-weight: 950;
             cursor: pointer;
             flex-shrink: 0;
@@ -290,14 +290,14 @@
             background:
                 radial-gradient(circle at 18% 82%, rgba(31, 93, 131, 0.10), transparent 28%),
                 radial-gradient(circle at 92% 20%, rgba(18, 63, 93, 0.10), transparent 30%),
-                #f8fafc;
+                var(--surface-alt);
             padding: 14px;
         }
 
         .bi-report-canvas {
             background:
                 repeating-radial-gradient(circle at 8% 96%, rgba(18, 63, 93, 0.16) 0 1px, transparent 1px 8px),
-                linear-gradient(135deg, #ffffff 0%, #f8fbff 52%, #ffffff 100%);
+                linear-gradient(135deg, var(--surface-lowest) 0%, var(--surface-lowest) 52%, var(--surface-lowest) 100%);
             border: 6px solid var(--highveld-brand-navy);
             min-height: 730px;
             position: relative;
@@ -332,7 +332,7 @@
         .bi-empty-card {
             max-width: 830px;
             background: rgba(255, 255, 255, 0.96);
-            border: 1px dashed #cbd5e1;
+            border: 1px dashed var(--border);
             border-radius: 20px;
             padding: 34px;
             box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
@@ -353,7 +353,7 @@
 
         .bi-empty-card h2 {
             margin: 0;
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 22px;
             font-weight: 950;
             text-transform: uppercase;
@@ -361,7 +361,7 @@
 
         .bi-empty-card p {
             margin: 10px auto 18px;
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 13px;
             font-weight: 750;
             line-height: 1.6;
@@ -378,8 +378,8 @@
         }
 
         .bi-kpi {
-            background: #ffffff;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            background: var(--surface-lowest);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 16px;
             padding: 18px;
             min-height: 86px;
@@ -414,7 +414,7 @@
         }
 
         .bi-kpi-label {
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 11px;
             font-weight: 900;
             text-transform: uppercase;
@@ -448,8 +448,8 @@
         }
 
         .bi-tile {
-            background: #ffffff;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            background: var(--surface-lowest);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 16px;
             min-height: 230px;
             overflow: hidden;
@@ -496,8 +496,8 @@
 
         .bi-tile-head {
             padding: 16px 18px;
-            border-bottom: 1px solid var(--highveld-border, #d8e1ee);
-            background: #f8fafc;
+            border-bottom: 1px solid var(--highveld-border, var(--border));
+            background: var(--surface-alt);
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
@@ -506,7 +506,7 @@
 
         .bi-tile-title {
             margin: 0;
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 15px;
             font-weight: 950;
             text-transform: uppercase;
@@ -515,7 +515,7 @@
 
         .bi-tile-sub {
             margin: 4px 0 0;
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 12px;
             font-weight: 700;
             line-height: 1.45;
@@ -544,7 +544,7 @@
         }
 
         .bi-hbar-label {
-            color: #334155;
+            color: var(--text);
             font-size: 10px;
             font-weight: 850;
             white-space: nowrap;
@@ -554,7 +554,7 @@
 
         .bi-hbar-track {
             height: 16px;
-            background: #e2e8f0;
+            background: var(--surface-tint);
             border-radius: 6px;
             overflow: hidden;
         }
@@ -566,7 +566,7 @@
         }
 
         .bi-hbar-value {
-            color: #334155;
+            color: var(--text);
             font-size: 10px;
             font-weight: 900;
             text-align: right;
@@ -579,9 +579,9 @@
             align-items: end;
             gap: 9px;
             padding: 10px 4px 24px;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 14px;
-            background: #ffffff;
+            background: var(--surface-lowest);
         }
 
         .bi-vbar {
@@ -597,7 +597,7 @@
             left: 50%;
             bottom: -20px;
             transform: translateX(-50%);
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 9px;
             font-weight: 850;
             white-space: nowrap;
@@ -610,9 +610,9 @@
             align-items: flex-end;
             gap: 14px;
             padding: 14px 10px 34px;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 14px;
-            background: #ffffff;
+            background: var(--surface-lowest);
             overflow-x: auto;
         }
 
@@ -645,7 +645,7 @@
             bottom: -27px;
             transform: translateX(-50%);
             max-width: 88px;
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 9px;
             font-weight: 850;
             white-space: nowrap;
@@ -657,9 +657,9 @@
             width: 100%;
             height: 210px;
             display: block;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 14px;
-            background: linear-gradient(to top, #f8fafc, #ffffff);
+            background: linear-gradient(to top, var(--surface-alt), var(--surface-lowest));
             padding: 12px;
         }
 
@@ -695,7 +695,7 @@
             content: "";
             position: absolute;
             inset: 46px;
-            background: #ffffff;
+            background: var(--surface-lowest);
             border-radius: 999px;
         }
 
@@ -709,7 +709,7 @@
             display: flex;
             align-items: center;
             gap: 7px;
-            color: #475569;
+            color: var(--text-muted);
             font-size: 10px;
             font-weight: 800;
         }
@@ -724,9 +724,9 @@
 
         .bi-table-wrap {
             overflow: auto;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 14px;
-            background: #ffffff;
+            background: var(--surface-lowest);
             flex: 1;
             min-height: 220px;
         }
@@ -740,27 +740,27 @@
         .bi-data-table th {
             position: sticky;
             top: 0;
-            background: #f1f5f9;
-            color: var(--highveld-text, #0f172a);
+            background: var(--surface-tint);
+            color: var(--highveld-text, var(--text));
             font-size: 10px;
             font-weight: 950;
             text-align: left;
             padding: 8px;
-            border-bottom: 1px solid #cbd5e1;
+            border-bottom: 1px solid var(--border);
             white-space: nowrap;
         }
 
         .bi-data-table td {
-            color: #334155;
+            color: var(--text);
             font-size: 10px;
             font-weight: 750;
             padding: 7px 8px;
-            border-bottom: 1px solid #edf2f7;
+            border-bottom: 1px solid var(--border);
             white-space: nowrap;
         }
 
         .bi-data-table tr:nth-child(even) td {
-            background: #f8fafc;
+            background: var(--surface-alt);
         }
 
         .bi-data-table th.bi-total-column,
@@ -776,9 +776,9 @@
         }
 
         .bi-split-table-section {
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 14px;
-            background: #ffffff;
+            background: var(--surface-lowest);
             overflow: hidden;
         }
 
@@ -787,7 +787,7 @@
             padding: 12px 14px;
             background: var(--highveld-brand-sky);
             color: var(--highveld-brand-navy);
-            border-bottom: 1px solid var(--highveld-border, #d8e1ee);
+            border-bottom: 1px solid var(--highveld-border, var(--border));
             font-size: 13px;
             font-weight: 950;
             text-transform: uppercase;
@@ -801,8 +801,8 @@
             background: conic-gradient(from 270deg,
                     var(--highveld-brand-navy) 0deg,
                     var(--highveld-brand-light-blue) 145deg,
-                    #e2e8f0 145deg,
-                    #e2e8f0 180deg);
+                    var(--surface-tint) 145deg,
+                    var(--surface-tint) 180deg);
             position: relative;
             overflow: hidden;
         }
@@ -815,7 +815,7 @@
             bottom: 0;
             height: 70px;
             border-radius: 110px 110px 0 0;
-            background: #ffffff;
+            background: var(--surface-lowest);
         }
 
         .bi-gauge-value {
@@ -837,7 +837,7 @@
         }
 
         .bi-tree-cell {
-            color: #ffffff;
+            color: var(--on-fill);
             padding: 10px;
             font-size: 11px;
             font-weight: 950;
@@ -869,7 +869,7 @@
         }
 
         .bi-tree-cell:nth-child(6) {
-            background: #475569;
+            background: var(--info);
             grid-column: span 2;
         }
 
@@ -884,7 +884,7 @@
         .bi-funnel-step {
             height: 36px;
             background: linear-gradient(90deg, var(--highveld-brand-navy), var(--highveld-brand-light-blue));
-            color: #ffffff;
+            color: var(--on-fill);
             font-size: 12px;
             font-weight: 950;
             display: flex;
@@ -922,7 +922,7 @@
             align-items: end;
             gap: 10px;
             padding-bottom: 22px;
-            border-bottom: 1px solid #cbd5e1;
+            border-bottom: 1px solid var(--border);
         }
 
         .bi-water {
@@ -942,7 +942,7 @@
             left: 50%;
             bottom: -20px;
             transform: translateX(-50%);
-            color: #475569;
+            color: var(--text-muted);
             font-size: 9px;
             font-weight: 850;
         }
@@ -976,7 +976,7 @@
             right: 0;
             width: min(1500px, calc(100vw - 220px));
             height: 100vh;
-            background: #ffffff;
+            background: var(--surface-lowest);
             z-index: 9991;
             box-shadow: -20px 0 55px rgba(15, 23, 42, 0.30);
             transform: translateX(102%);
@@ -994,7 +994,7 @@
             flex-shrink: 0;
             padding: 18px 22px;
             background: linear-gradient(135deg, var(--highveld-brand-navy), var(--highveld-brand-blue));
-            color: #ffffff;
+            color: var(--on-fill);
             display: flex;
             justify-content: space-between;
             gap: 16px;
@@ -1006,7 +1006,7 @@
             font-size: 19px;
             font-weight: 950;
             text-transform: uppercase;
-            color: #ffffff;
+            color: var(--on-fill);
         }
 
         .bi-side-header p {
@@ -1023,7 +1023,7 @@
             border: none;
             border-radius: 12px;
             background: rgba(255, 255, 255, 0.14);
-            color: #ffffff;
+            color: var(--on-fill);
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -1040,14 +1040,14 @@
             flex: 1;
             overflow: auto;
             padding: 18px 22px 24px;
-            background: #ffffff;
+            background: var(--surface-lowest);
         }
 
         .bi-side-footer {
             flex-shrink: 0;
             padding: 14px 18px;
-            border-top: 1px solid var(--highveld-border, #d8e1ee);
-            background: #ffffff;
+            border-top: 1px solid var(--highveld-border, var(--border));
+            background: var(--surface-lowest);
             display: flex;
             justify-content: flex-end;
             gap: 10px;
@@ -1063,9 +1063,9 @@
         }
 
         .bi-config-card {
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 14px;
-            background: #ffffff;
+            background: var(--surface-lowest);
             box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
             overflow: hidden;
             margin-bottom: 16px;
@@ -1073,8 +1073,8 @@
 
         .bi-config-card-header {
             padding: 14px 16px;
-            border-bottom: 1px solid var(--highveld-border, #d8e1ee);
-            background: #f8fafc;
+            border-bottom: 1px solid var(--highveld-border, var(--border));
+            background: var(--surface-alt);
             display: flex;
             justify-content: space-between;
             gap: 12px;
@@ -1084,7 +1084,7 @@
 
         .bi-config-card-title {
             margin: 0;
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 15px;
             font-weight: 950;
             text-transform: uppercase;
@@ -1092,7 +1092,7 @@
 
         .bi-config-card-note {
             margin: 5px 0 0;
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 12px;
             font-weight: 700;
             line-height: 1.45;
@@ -1105,10 +1105,10 @@
         .bi-note {
             margin-bottom: 16px;
             padding: 12px 14px;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 12px;
-            background: #f8fafc;
-            color: var(--highveld-muted, #64748b);
+            background: var(--surface-alt);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 13px;
             font-weight: 700;
             line-height: 1.45;
@@ -1127,14 +1127,14 @@
         }
 
         .bi-form-label {
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 12px;
             font-weight: 950;
             padding-top: 10px;
         }
 
         .bi-form-required {
-            color: #ef4444;
+            color: var(--danger);
             font-size: 13px;
             font-weight: 950;
             padding-top: 10px;
@@ -1145,10 +1145,10 @@
         .bi-form-field textarea {
             width: 100%;
             min-height: 40px;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 10px;
-            background: #ffffff;
-            color: var(--highveld-text, #0f172a);
+            background: var(--surface-lowest);
+            color: var(--highveld-text, var(--text));
             padding: 0 11px;
             font-size: 12px;
             font-weight: 750;
@@ -1177,15 +1177,15 @@
 
         .bi-check-card {
             min-height: 46px;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 12px;
-            background: #ffffff;
+            background: var(--surface-lowest);
             padding: 9px 10px;
             display: flex;
             align-items: flex-start;
             gap: 9px;
             cursor: pointer;
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 12px;
             font-weight: 850;
             line-height: 1.3;
@@ -1207,7 +1207,7 @@
         .bi-check-card small {
             display: block;
             margin-top: 3px;
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 10px;
             font-weight: 750;
         }
@@ -1226,9 +1226,9 @@
         }
 
         .bi-suggestion-card {
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 13px;
-            background: #ffffff;
+            background: var(--surface-lowest);
             padding: 12px;
             display: grid;
             gap: 8px;
@@ -1240,14 +1240,14 @@
         }
 
         .bi-suggestion-card strong {
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 12px;
             font-weight: 950;
             text-transform: uppercase;
         }
 
         .bi-suggestion-card span {
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 11px;
             font-weight: 700;
             line-height: 1.35;
@@ -1255,9 +1255,9 @@
 
         .bi-mini-btn {
             min-height: 32px;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 9px;
-            background: #ffffff;
+            background: var(--surface-lowest);
             color: var(--highveld-brand-dark);
             padding: 0 10px;
             font-size: 11px;
@@ -1289,8 +1289,8 @@
         }
 
         .bi-visual-list-card {
-            border: 1px solid var(--highveld-border, #d8e1ee);
-            background: #ffffff;
+            border: 1px solid var(--highveld-border, var(--border));
+            background: var(--surface-lowest);
             border-radius: 14px;
             padding: 12px;
             display: flex;
@@ -1301,7 +1301,7 @@
 
         .bi-visual-list-card strong {
             display: block;
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 12px;
             font-weight: 950;
             margin-bottom: 4px;
@@ -1309,16 +1309,16 @@
 
         .bi-visual-list-card span {
             display: block;
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 11px;
             font-weight: 750;
             line-height: 1.4;
         }
 
         .bi-preview-card {
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 14px;
-            background: #ffffff;
+            background: var(--surface-lowest);
             overflow: hidden;
             position: sticky;
             top: 0;
@@ -1327,8 +1327,8 @@
 
         .bi-preview-head {
             padding: 16px;
-            border-bottom: 1px solid var(--highveld-border, #d8e1ee);
-            background: #f8fafc;
+            border-bottom: 1px solid var(--highveld-border, var(--border));
+            background: var(--surface-alt);
         }
 
         .bi-preview-pill {
@@ -1345,7 +1345,7 @@
 
         .bi-preview-title {
             margin: 10px 0 0;
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 18px;
             font-weight: 950;
             line-height: 1.25;
@@ -1358,15 +1358,15 @@
         }
 
         .bi-preview-item {
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 10px;
-            background: #ffffff;
+            background: var(--surface-lowest);
             padding: 11px 12px;
         }
 
         .bi-preview-item strong {
             display: block;
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 12px;
             font-weight: 950;
             margin-bottom: 4px;
@@ -1374,7 +1374,7 @@
 
         .bi-preview-item span {
             display: block;
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 11px;
             font-weight: 700;
             line-height: 1.45;
@@ -1410,7 +1410,7 @@
             right: 0;
             width: min(1440px, calc(100vw - 260px));
             height: 100vh;
-            background: #ffffff;
+            background: var(--surface-lowest);
             z-index: 9991;
             box-shadow: -20px 0 55px rgba(15, 23, 42, 0.30);
             transform: translateX(102%);
@@ -1428,7 +1428,7 @@
             flex-shrink: 0;
             padding: 18px 22px;
             background: linear-gradient(135deg, var(--highveld-brand-navy), var(--highveld-brand-blue));
-            color: #ffffff;
+            color: var(--on-fill);
             display: flex;
             justify-content: space-between;
             gap: 16px;
@@ -1440,7 +1440,7 @@
             font-size: 19px;
             font-weight: 950;
             text-transform: uppercase;
-            color: #ffffff;
+            color: var(--on-fill);
         }
 
         .bi-template-panel-header p {
@@ -1457,7 +1457,7 @@
             border: none;
             border-radius: 12px;
             background: rgba(255, 255, 255, 0.14);
-            color: #ffffff;
+            color: var(--on-fill);
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -1484,14 +1484,14 @@
             overflow-y: auto;
             overflow-x: hidden;
             padding: 18px 22px 24px;
-            background: #ffffff;
+            background: var(--surface-lowest);
         }
 
         .bi-template-panel-footer {
             flex-shrink: 0;
             padding: 14px 18px;
-            border-top: 1px solid var(--highveld-border, #d8e1ee);
-            background: #ffffff;
+            border-top: 1px solid var(--highveld-border, var(--border));
+            background: var(--surface-lowest);
             display: flex;
             justify-content: flex-end;
             gap: 10px;
@@ -1509,10 +1509,10 @@
         .bi-template-note {
             margin-bottom: 16px;
             padding: 12px 14px;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 12px;
-            background: #f8fafc;
-            color: var(--highveld-muted, #64748b);
+            background: var(--surface-alt);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 13px;
             font-weight: 700;
             line-height: 1.45;
@@ -1520,14 +1520,14 @@
 
         .bi-column-check {
             min-height: 42px;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 10px;
-            background: #ffffff;
+            background: var(--surface-lowest);
             padding: 9px 11px;
             display: flex;
             align-items: flex-start;
             gap: 9px;
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 12px;
             font-weight: 850;
             cursor: pointer;
@@ -1551,7 +1551,7 @@
         .bi-column-check small {
             display: block;
             margin-top: 4px;
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 10px;
             font-weight: 800;
         }
@@ -1568,7 +1568,7 @@
             border: 1px solid rgba(31, 93, 131, 0.22);
             border-radius: 16px;
             padding: 13px 12px;
-            background: #ffffff;
+            background: var(--surface-lowest);
             cursor: pointer;
             display: grid;
             gap: 8px;
@@ -1617,7 +1617,7 @@
         .bi-visual-option strong,
         .bi-visual-card strong,
         .bi-option strong {
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 12px;
             font-weight: 950;
             line-height: 1.25;
@@ -1626,7 +1626,7 @@
         .bi-visual-option span,
         .bi-visual-card span,
         .bi-option span {
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 11px;
             font-weight: 700;
             line-height: 1.4;
@@ -1634,10 +1634,10 @@
 
         .bi-mini-action-btn {
             min-height: 32px;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 9px;
-            background: #ffffff;
-            color: var(--highveld-text, #0f172a);
+            background: var(--surface-lowest);
+            color: var(--highveld-text, var(--text));
             padding: 0 10px;
             font-size: 11px;
             font-weight: 950;
@@ -1660,10 +1660,10 @@
         }
 
         .bi-visual-config-empty {
-            border: 1px dashed #cbd5e1;
+            border: 1px dashed var(--border);
             border-radius: 14px;
             padding: 22px;
-            background: #f8fafc;
+            background: var(--surface-alt);
             text-align: center;
         }
 
@@ -1682,7 +1682,7 @@
 
         .bi-visual-config-empty h4 {
             margin: 0;
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 15px;
             font-weight: 950;
             text-transform: uppercase;
@@ -1690,7 +1690,7 @@
 
         .bi-visual-config-empty p {
             margin: 8px auto 0;
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 12px;
             font-weight: 700;
             line-height: 1.55;
@@ -1698,17 +1698,17 @@
         }
 
         .bi-visual-config-card {
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 14px;
-            background: #ffffff;
+            background: var(--surface-lowest);
             overflow: hidden;
             margin-bottom: 12px;
         }
 
         .bi-visual-config-head {
             padding: 12px 14px;
-            border-bottom: 1px solid var(--highveld-border, #d8e1ee);
-            background: #f8fafc;
+            border-bottom: 1px solid var(--highveld-border, var(--border));
+            background: var(--surface-alt);
             display: flex;
             justify-content: space-between;
             gap: 10px;
@@ -1717,7 +1717,7 @@
 
         .bi-visual-config-head h4 {
             margin: 0;
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 14px;
             font-weight: 950;
             text-transform: uppercase;
@@ -1725,7 +1725,7 @@
 
         .bi-visual-config-head p {
             margin: 4px 0 0;
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 11px;
             font-weight: 700;
             line-height: 1.4;
@@ -1747,7 +1747,7 @@
         }
 
         .bi-config-field label {
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 12px;
             font-weight: 950;
         }
@@ -1757,10 +1757,10 @@
         .bi-config-field textarea {
             width: 100%;
             min-height: 38px;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 10px;
-            background: #ffffff;
-            color: var(--highveld-text, #0f172a);
+            background: var(--surface-lowest);
+            color: var(--highveld-text, var(--text));
             padding: 0 10px;
             font-size: 12px;
             font-weight: 750;
@@ -1775,7 +1775,7 @@
         }
 
         .bi-config-field-note {
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 11px;
             font-weight: 700;
             line-height: 1.4;
@@ -1784,13 +1784,13 @@
         .bi-table-column-box {
             margin-top: 12px;
             padding: 12px;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 12px;
-            background: #ffffff;
+            background: var(--surface-lowest);
         }
 
         .bi-table-column-box-title {
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 12px;
             font-weight: 950;
             margin-bottom: 10px;
@@ -1798,9 +1798,9 @@
         }
 
         .bi-mini-preview-card {
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 14px;
-            background: #ffffff;
+            background: var(--surface-lowest);
             overflow: hidden;
             position: sticky;
             top: 0;
@@ -1808,8 +1808,8 @@
 
         .bi-mini-preview-head {
             padding: 16px;
-            border-bottom: 1px solid var(--highveld-border, #d8e1ee);
-            background: #f8fafc;
+            border-bottom: 1px solid var(--highveld-border, var(--border));
+            background: var(--surface-alt);
         }
 
         .bi-mini-pill,
@@ -1828,7 +1828,7 @@
 
         .bi-mini-preview-title {
             margin: 10px 0 0;
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 18px;
             font-weight: 950;
             line-height: 1.25;
@@ -1841,15 +1841,15 @@
         }
 
         .bi-mini-preview-item {
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 10px;
-            background: #ffffff;
+            background: var(--surface-lowest);
             padding: 11px 12px;
         }
 
         .bi-mini-preview-item strong {
             display: block;
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 12px;
             font-weight: 950;
             margin-bottom: 4px;
@@ -1857,7 +1857,7 @@
 
         .bi-mini-preview-item span {
             display: block;
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 11px;
             font-weight: 700;
             line-height: 1.45;
@@ -1867,9 +1867,9 @@
         }
 
         .bi-simulation-banner {
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 14px;
-            background: #f8fafc;
+            background: var(--surface-alt);
             padding: 14px 16px;
             display: flex;
             justify-content: space-between;
@@ -1880,7 +1880,7 @@
 
         .bi-simulation-banner strong {
             display: block;
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 14px;
             font-weight: 950;
             text-transform: uppercase;
@@ -1889,7 +1889,7 @@
 
         .bi-simulation-banner span {
             display: block;
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 12px;
             font-weight: 700;
             line-height: 1.45;
@@ -1897,9 +1897,9 @@
 
         .bi-empty-simulation-state {
             min-height: 520px;
-            border: 1px dashed #cbd5e1;
+            border: 1px dashed var(--border);
             border-radius: 18px;
-            background: linear-gradient(135deg, #ffffff, #f8fafc);
+            background: linear-gradient(135deg, var(--surface-lowest), var(--surface-alt));
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1928,7 +1928,7 @@
 
         .bi-empty-simulation-title {
             margin: 0;
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 24px;
             font-weight: 950;
             text-transform: uppercase;
@@ -1937,7 +1937,7 @@
 
         .bi-empty-simulation-text {
             margin: 12px auto 0;
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 14px;
             font-weight: 700;
             line-height: 1.65;
@@ -1960,16 +1960,16 @@
         }
 
         .bi-empty-step {
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 14px;
-            background: #ffffff;
+            background: var(--surface-lowest);
             padding: 14px;
             text-align: left;
         }
 
         .bi-empty-step strong {
             display: block;
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 12px;
             font-weight: 950;
             text-transform: uppercase;
@@ -1978,7 +1978,7 @@
 
         .bi-empty-step span {
             display: block;
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 12px;
             font-weight: 700;
             line-height: 1.5;
@@ -1998,8 +1998,8 @@
             gap: 7px;
             padding: 7px 10px;
             border-radius: 999px;
-            background: #f1f5f9;
-            color: #475569;
+            background: var(--surface-tint);
+            color: var(--text-muted);
             font-size: 11px;
             font-weight: 900;
             white-space: nowrap;
@@ -2019,7 +2019,7 @@
             gap: 6px;
             font-size: 11px;
             font-weight: 900;
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
         }
 
         .bi-brand-legend-dot {
@@ -2036,17 +2036,17 @@
    ========================================================= */
 
         .kpi-batch-card {
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 14px;
-            background: #ffffff;
+            background: var(--surface-lowest);
             margin-bottom: 12px;
             overflow: hidden;
         }
 
         .kpi-batch-card-header {
             padding: 11px 13px;
-            background: #f8fafc;
-            border-bottom: 1px solid var(--highveld-border, #d8e1ee);
+            background: var(--surface-alt);
+            border-bottom: 1px solid var(--highveld-border, var(--border));
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -2054,7 +2054,7 @@
         }
 
         .kpi-batch-card-header strong {
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 12px;
             font-weight: 950;
             text-transform: uppercase;
@@ -2091,7 +2091,7 @@
         }
 
         .kpi-batch-field label {
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 11px;
             font-weight: 950;
         }
@@ -2101,10 +2101,10 @@
         .kpi-batch-field textarea {
             width: 100%;
             min-height: 38px;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 10px;
-            background: #ffffff;
-            color: var(--highveld-text, #0f172a);
+            background: var(--surface-lowest);
+            color: var(--highveld-text, var(--text));
             padding: 0 10px;
             font-size: 12px;
             font-weight: 750;
@@ -2141,9 +2141,9 @@
 
         .bi-column-transformation {
             margin-top: 14px;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 13px;
-            background: #ffffff;
+            background: var(--surface-lowest);
             padding: 12px;
             display: none;
         }
@@ -2158,7 +2158,7 @@
 
         .bi-column-transformation-head strong {
             display: block;
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 12px;
             font-weight: 950;
             text-transform: uppercase;
@@ -2167,7 +2167,7 @@
         .bi-column-transformation-head span {
             display: block;
             margin-top: 4px;
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 11px;
             font-weight: 700;
             line-height: 1.45;
@@ -2187,10 +2187,10 @@
 
         .bi-column-transformation-source {
             min-height: 38px;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 10px;
-            background: #f8fafc;
-            color: var(--highveld-text, #0f172a);
+            background: var(--surface-alt);
+            color: var(--highveld-text, var(--text));
             padding: 9px 10px;
             font-size: 12px;
             font-weight: 850;
@@ -2201,17 +2201,17 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 12px;
         }
 
         .bi-column-transformation-input {
             width: 100%;
             min-height: 38px;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 10px;
-            background: #ffffff;
-            color: var(--highveld-text, #0f172a);
+            background: var(--surface-lowest);
+            color: var(--highveld-text, var(--text));
             padding: 0 10px;
             font-size: 12px;
             font-weight: 750;
@@ -2226,10 +2226,10 @@
 
         .bi-column-transformation-empty {
             padding: 12px;
-            border: 1px dashed var(--highveld-border, #d8e1ee);
+            border: 1px dashed var(--highveld-border, var(--border));
             border-radius: 10px;
-            background: #f8fafc;
-            color: var(--highveld-muted, #64748b);
+            background: var(--surface-alt);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 11px;
             font-weight: 750;
             line-height: 1.45;
@@ -2260,9 +2260,9 @@
             gap: 9px;
             align-items: center;
             padding: 9px;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 11px;
-            background: #ffffff;
+            background: var(--surface-lowest);
         }
 
         .bi-tracking-order-number {
@@ -2279,7 +2279,7 @@
         }
 
         .bi-tracking-order-name {
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 12px;
             font-weight: 900;
             word-break: break-word;
@@ -2293,9 +2293,9 @@
         .bi-tracking-order-actions button {
             width: 32px;
             height: 32px;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 9px;
-            background: #ffffff;
+            background: var(--surface-lowest);
             color: var(--highveld-brand-navy);
             cursor: pointer;
         }
@@ -2307,10 +2307,10 @@
 
         .bi-tracking-order-empty {
             padding: 12px;
-            border: 1px dashed var(--highveld-border, #d8e1ee);
+            border: 1px dashed var(--highveld-border, var(--border));
             border-radius: 10px;
-            background: #f8fafc;
-            color: var(--highveld-muted, #64748b);
+            background: var(--surface-alt);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 11px;
             font-weight: 750;
             text-align: center;
@@ -2460,7 +2460,7 @@
             width: 100%;
             min-width: 0;
             padding: 18px;
-            background: #f8fafc;
+            background: var(--surface-alt);
             box-sizing: border-box;
         }
 
@@ -2481,8 +2481,8 @@
             width: min(380px, 92vw);
             height: 100vh;
             min-height: 100vh;
-            background: #ffffff;
-            border-left: 1px solid #e5e7eb;
+            background: var(--surface-lowest);
+            border-left: 1px solid var(--border);
             box-shadow: -18px 0 45px rgba(15, 23, 42, 0.22);
             transform: translateX(105%);
             transition: transform 0.25s ease;
@@ -2497,7 +2497,7 @@
         .admin-main .bi-config-filter-sidebar .filter-panel {
             min-height: 100%;
             padding: 18px;
-            background: #ffffff;
+            background: var(--surface-lowest);
             box-sizing: border-box;
         }
 
@@ -2532,12 +2532,12 @@
             gap: 12px;
             padding-bottom: 14px;
             margin-bottom: 14px;
-            border-bottom: 1px solid #e5e7eb;
+            border-bottom: 1px solid var(--border);
         }
 
         .admin-main .filter-panel-header h3 {
             margin: 0;
-            color: #4f2365;
+            color: var(--jbs-purple);
             font-size: 18px;
             font-weight: 900;
             text-transform: uppercase;
@@ -2548,14 +2548,14 @@
             height: 36px;
             border: 0;
             border-radius: 9px;
-            background: #fff4e8;
-            color: #f5820b;
+            background: var(--warning-fill);
+            color: var(--primary);
             cursor: pointer;
         }
 
         .admin-main .filter-close-btn:hover {
-            background: #4f2365;
-            color: #ffffff;
+            background: var(--jbs-purple);
+            color: var(--on-jbs-purple);
         }
 
         .admin-main .filter-fields {
@@ -2569,7 +2569,7 @@
         }
 
         .admin-main .filter-group label {
-            color: #1f2937;
+            color: var(--text);
             font-size: 12px;
             font-weight: 800;
         }
@@ -2579,17 +2579,17 @@
             width: 100%;
             min-height: 40px;
             padding: 8px 10px;
-            border: 1px solid #d1d5db;
+            border: 1px solid var(--border);
             border-radius: 8px;
-            background: #ffffff;
-            color: #111827;
+            background: var(--surface-lowest);
+            color: var(--text);
             box-sizing: border-box;
             outline: none;
         }
 
         .admin-main .filter-group input:focus,
         .admin-main .filter-group select:focus {
-            border-color: #f5820b;
+            border-color: var(--jbs-orange);
             box-shadow: 0 0 0 3px rgba(245, 130, 11, 0.14);
         }
 
@@ -2608,22 +2608,22 @@
             padding: 0 13px;
             border: 0;
             border-radius: 7px;
-            color: #ffffff;
+            color: var(--on-fill);
             font-size: 12px;
             font-weight: 800;
             cursor: pointer;
         }
 
         .admin-main .filter-apply-btn {
-            background: #f5820b;
+            background: var(--jbs-orange);
         }
 
         .admin-main .filter-reset-btn {
-            background: #6b7280;
+            background: var(--info);
         }
 
         .admin-main .filter-btn:hover {
-            background: #4f2365;
+            background: var(--jbs-purple);
         }
 
         /* =========================================================
@@ -2654,12 +2654,12 @@
         }
 
         .admin-main .breadcrumb a {
-            color: #f5820b;
+            color: var(--primary);
             text-decoration: none;
         }
 
         .admin-main .breadcrumb .current {
-            color: #64748b;
+            color: var(--text-muted);
         }
 
         .admin-main .toolbar-refresh-btn {
@@ -2669,10 +2669,10 @@
             gap: 7px;
             min-height: 36px;
             padding: 0 12px;
-            border: 1px solid #f5820b;
+            border: 1px solid var(--jbs-orange);
             border-radius: 7px;
-            background: #f5820b;
-            color: #ffffff;
+            background: var(--jbs-orange);
+            color: var(--on-fill);
             text-decoration: none;
             font-size: 11px;
             font-weight: 850;
@@ -2682,9 +2682,9 @@
         }
 
         .admin-main .toolbar-refresh-btn:hover {
-            border-color: #4f2365;
-            background: #4f2365;
-            color: #ffffff;
+            border-color: var(--jbs-purple);
+            background: var(--jbs-purple);
+            color: var(--on-jbs-purple);
             text-decoration: none;
         }
 
@@ -2721,12 +2721,12 @@
        * BI branding colours.
        * These match the orange sidebar and purple active navigation.
        */
-            --bi-brand-orange: #f5820b;
-            --bi-brand-orange-dark: #d96d00;
-            --bi-brand-orange-soft: #fff4e8;
-            --bi-brand-purple: #4f2365;
-            --bi-brand-purple-dark: #3c174f;
-            --bi-brand-white: #ffffff;
+            --bi-brand-orange: var(--jbs-orange);
+            --bi-brand-orange-dark: var(--primary);
+            --bi-brand-orange-soft: var(--warning-fill);
+            --bi-brand-purple: var(--jbs-purple);
+            --bi-brand-purple-dark: var(--on-jbs-purple-fill);
+            --bi-brand-white: var(--surface-lowest);
         }
 
         .folder-grid {
@@ -2739,7 +2739,7 @@
         .folder-card {
             text-align: center;
             padding: 2rem;
-            background-color: #f7f7f7;
+            background-color: var(--surface-lowest);
             border-radius: 10px;
             box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
             cursor: pointer;
@@ -2748,23 +2748,23 @@
 
         .folder-card:hover {
             transform: scale(1.05);
-            background-color: #e9f3ff;
+            background-color: var(--info-fill);
         }
 
         .folder-icon {
             font-size: 3rem;
-            color: #4F2365;
+            color: var(--jbs-purple);
         }
 
         .folder-label {
             margin-top: 0.5rem;
             font-weight: bold;
-            color: #022169;
+            color: var(--jbs-navy);
         }
 
         .navbar {
-            background: #022169;
-            color: white;
+            background: var(--jbs-navy);
+            color: var(--on-jbs-navy);
             padding: 1rem 2rem;
         }
 
@@ -2775,14 +2775,14 @@
         .footer {
             text-align: center;
             padding: 1rem;
-            background: #939598;
-            color: white;
+            background: var(--jbs-grey);
+            color: var(--on-jbs-grey);
             margin-top: 2rem;
         }
 
         .btn {
-            background-color: #022169;
-            color: white;
+            background-color: var(--jbs-navy);
+            color: var(--on-jbs-navy);
             border: none;
             padding: 0.5rem 1rem;
             border-radius: 5px;
@@ -2792,16 +2792,16 @@
         }
 
         .btn:hover {
-            background-color: #4F2365;
-            color: white;
+            background-color: var(--jbs-purple);
+            color: var(--on-jbs-purple);
         }
 
         .btn-success {
-            background-color: #28a745;
+            background-color: var(--success);
         }
 
         .btn-success:hover {
-            background-color: #218838;
+            background-color: var(--success);
         }
 
         .year-section {
@@ -2810,7 +2810,7 @@
 
         .month-header {
             font-weight: bold;
-            color: #022169;
+            color: var(--jbs-navy);
             margin-top: 1rem;
         }
 
@@ -2823,7 +2823,7 @@
             display: none;
             text-align: center;
             font-weight: bold;
-            color: #cc0000;
+            color: var(--danger);
             margin-top: 2rem;
         }
 
@@ -2849,8 +2849,8 @@
     ========================================================= */
 
         .bi-filter-card {
-            background: #ffffff;
-            border: 1px solid #dcdcdc;
+            background: var(--surface-lowest);
+            border: 1px solid var(--border);
             border-top: 3px solid var(--bi-brand-orange);
             border-radius: 7px;
             padding: 16px;
@@ -2859,7 +2859,7 @@
 
         .bi-filter-card-title {
             margin: 0 0 14px;
-            color: #1d2f3d;
+            color: var(--info);
             font-size: 16px;
             font-weight: 700;
             text-transform: uppercase;
@@ -2880,7 +2880,7 @@
         .bi-filter-label {
             display: block;
             margin-bottom: 6px;
-            color: #333333;
+            color: var(--text);
             font-size: 12px;
             font-weight: 700;
         }
@@ -2888,11 +2888,11 @@
         .bi-filter-control {
             width: 100%;
             min-height: 38px;
-            border: 1px solid #cfd4da;
+            border: 1px solid var(--border);
             border-radius: 5px;
             padding: 8px 10px;
-            background: #ffffff;
-            color: #333333;
+            background: var(--surface-lowest);
+            color: var(--text);
             font-size: 13px;
             outline: none;
             transition:
@@ -2932,7 +2932,7 @@
             position: absolute;
             top: 50%;
             right: 11px;
-            color: #777777;
+            color: var(--text-muted);
             font-size: 11px;
             pointer-events: none;
             transform: translateY(-50%);
@@ -2954,7 +2954,7 @@
             border-radius: 4px;
             padding: 8px 14px;
             background: var(--bi-brand-orange);
-            color: var(--bi-brand-white);
+            color: var(--bi-brand-var(--on-fill));
             font-size: 12px;
             font-weight: 700;
             text-decoration: none;
@@ -2970,26 +2970,26 @@
         .bi-filter-button:hover {
             border-color: var(--bi-brand-purple);
             background: var(--bi-brand-purple);
-            color: var(--bi-brand-white);
+            color: var(--bi-brand-var(--on-fill));
             box-shadow: 0 3px 8px rgba(79, 35, 101, 0.22);
             transform: translateY(-1px);
         }
 
         .bi-filter-button:focus {
-            color: var(--bi-brand-white);
+            color: var(--bi-brand-var(--on-fill));
             outline: none;
             box-shadow: 0 0 0 3px rgba(245, 130, 11, 0.24);
         }
 
         .bi-filter-button.bi-reset-button {
-            border-color: #777777;
-            background: #777777;
+            border-color: var(--border-strong);
+            background: var(--jbs-grey);
         }
 
         .bi-filter-button.bi-reset-button:hover {
             border-color: var(--bi-brand-purple);
             background: var(--bi-brand-purple);
-            color: var(--bi-brand-white);
+            color: var(--bi-brand-var(--on-fill));
         }
 
         /* =========================================================
@@ -2997,8 +2997,8 @@
     ========================================================= */
 
         .bi-table-card {
-            background: #ffffff;
-            border: 1px solid #dcdcdc;
+            background: var(--surface-lowest);
+            border: 1px solid var(--border);
             border-radius: 7px;
             overflow: hidden;
         }
@@ -3009,13 +3009,13 @@
             align-items: center;
             gap: 12px;
             padding: 14px;
-            border-bottom: 1px solid #dcdcdc;
-            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface-lowest);
         }
 
         .bi-table-heading h3 {
             margin: 0;
-            color: #1d2f3d;
+            color: var(--info);
             font-size: 17px;
             font-weight: 700;
             text-transform: uppercase;
@@ -3041,14 +3041,14 @@
             width: 100%;
             margin: 0;
             border-collapse: collapse;
-            background: #ffffff;
+            background: var(--surface-lowest);
         }
 
         .configured-bi-table thead th {
             padding: 12px 10px;
-            background: #eeeeee;
-            border-bottom: 1px solid #d2d2d2;
-            color: #3a3029;
+            background: var(--surface-tint);
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
             font-size: 12px;
             font-weight: 700;
             text-align: left;
@@ -3059,8 +3059,8 @@
 
         .configured-bi-table tbody td {
             padding: 14px 10px;
-            border-bottom: 1px solid #e1e1e1;
-            color: #333333;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
             font-size: 12px;
             vertical-align: middle;
         }
@@ -3072,7 +3072,7 @@
         }
 
         .configured-bi-table tbody tr:hover {
-            background: #fffaf4;
+            background: var(--surface-lowest);
             box-shadow: inset 4px 0 0 var(--bi-brand-orange);
         }
 
@@ -3113,7 +3113,7 @@
             border-radius: 4px;
             padding: 7px 10px;
             background: var(--bi-brand-orange);
-            color: var(--bi-brand-white);
+            color: var(--bi-brand-var(--on-fill));
             text-decoration: none;
             font-size: 10px;
             font-weight: 700;
@@ -3130,13 +3130,13 @@
         .bi-action-button:hover {
             border-color: var(--bi-brand-purple);
             background: var(--bi-brand-purple);
-            color: var(--bi-brand-white);
+            color: var(--bi-brand-var(--on-fill));
             box-shadow: 0 3px 8px rgba(79, 35, 101, 0.22);
             transform: translateY(-1px);
         }
 
         .bi-action-button:focus {
-            color: var(--bi-brand-white);
+            color: var(--bi-brand-var(--on-fill));
             outline: none;
             box-shadow: 0 0 0 3px rgba(245, 130, 11, 0.24);
         }
@@ -3181,21 +3181,21 @@
         }
 
         .bi-status-not-configured {
-            background: #fff1e5;
-            color: #c13f00;
+            background: var(--surface-alt);
+            color: var(--danger);
         }
 
         .bi-status-inactive {
-            background: #fdecec;
-            color: #a61b1b;
+            background: var(--surface-alt);
+            color: var(--danger);
         }
 
         .bi-status-inactive .bi-status-dot {
-            background: #b42318;
+            background: var(--danger);
         }
 
         .bi-status-draft {
-            background: #f3eaf7;
+            background: var(--surface-alt);
             color: var(--bi-brand-purple);
         }
 
@@ -3206,7 +3206,7 @@
         .bi-empty-results {
             padding: 35px !important;
             text-align: center;
-            color: #777777 !important;
+            color: var(--text-muted) !important;
             font-weight: 700;
         }
 
@@ -3220,12 +3220,12 @@
             align-items: center;
             gap: 15px;
             padding: 12px 10px;
-            background: #f4f4f4;
-            border-top: 1px solid #d7d7d7;
+            background: var(--surface-alt);
+            border-top: 1px solid var(--border);
         }
 
         .bi-record-summary {
-            color: #3b3b3b;
+            color: var(--text);
             font-size: 12px;
             font-weight: 700;
         }
@@ -3243,11 +3243,11 @@
             min-height: 32px;
             align-items: center;
             justify-content: center;
-            border: 1px solid #cfd4da;
+            border: 1px solid var(--border);
             border-radius: 5px;
             padding: 6px 12px;
-            background: #ffffff;
-            color: #333333;
+            background: var(--surface-lowest);
+            color: var(--text);
             text-decoration: none;
             font-size: 11px;
             font-weight: 700;
@@ -3267,18 +3267,18 @@
         .bi-page-button.active {
             border-color: var(--bi-brand-orange);
             background: var(--bi-brand-orange);
-            color: var(--bi-brand-white);
+            color: var(--bi-brand-var(--on-fill));
         }
 
         .bi-page-button.active:hover {
             border-color: var(--bi-brand-purple);
             background: var(--bi-brand-purple);
-            color: var(--bi-brand-white);
+            color: var(--bi-brand-var(--on-fill));
         }
 
         .bi-page-button.disabled {
-            background: #eeeeee;
-            color: #999999;
+            background: var(--surface-tint);
+            color: var(--text-muted);
             pointer-events: none;
         }
 
@@ -3288,7 +3288,7 @@
             align-items: center;
             justify-content: center;
             padding: 6px 5px;
-            color: #555555;
+            color: var(--text);
             font-size: 12px;
             font-weight: 700;
         }
@@ -3378,14 +3378,14 @@
             gap: 10px;
 
             padding: 12px;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 12px;
-            background: #f8fafc;
+            background: var(--surface-alt);
             box-sizing: border-box;
 
             scrollbar-width: thin;
             scrollbar-color:
-                var(--highveld-brand-light-blue, #f6a23f) #e2e8f0;
+                var(--highveld-brand-light-blue, var(--jbs-orange)) var(--border);
         }
 
         .bi-column-grid::-webkit-scrollbar {
@@ -3393,17 +3393,17 @@
         }
 
         .bi-column-grid::-webkit-scrollbar-track {
-            background: #e2e8f0;
+            background: var(--surface-tint);
             border-radius: 999px;
         }
 
         .bi-column-grid::-webkit-scrollbar-thumb {
-            background: var(--highveld-brand-light-blue, #f6a23f);
+            background: var(--highveld-brand-light-blue, var(--jbs-orange));
             border-radius: 999px;
         }
 
         .bi-column-grid::-webkit-scrollbar-thumb:hover {
-            background: var(--highveld-brand-blue, #f5820b);
+            background: var(--highveld-brand-blue, var(--jbs-orange));
         }
 
         /* Both class names are supported by the existing template. */
@@ -3420,10 +3420,10 @@
             column-gap: 10px;
 
             padding: 11px 12px;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 10px;
-            background: #ffffff;
-            color: var(--highveld-text, #0f172a);
+            background: var(--surface-lowest);
+            color: var(--highveld-text, var(--text));
 
             font-size: 12px;
             font-weight: 850;
@@ -3442,16 +3442,16 @@
 
         .bi-check-card:hover,
         .bi-column-check:hover {
-            border-color: var(--highveld-brand-light-blue, #f6a23f);
-            background: #ffffff;
+            border-color: var(--highveld-brand-light-blue, var(--jbs-orange));
+            background: var(--surface-lowest);
             box-shadow: 0 5px 14px rgba(15, 23, 42, 0.08);
             transform: translateY(-1px);
         }
 
         .bi-check-card:has(input[type="checkbox"]:checked),
         .bi-column-check:has(input[type="checkbox"]:checked) {
-            border-color: var(--highveld-brand-blue, #f5820b);
-            background: var(--highveld-brand-sky, #fff4e8);
+            border-color: var(--highveld-brand-blue, var(--jbs-orange));
+            background: var(--highveld-brand-sky, var(--warning-fill));
             box-shadow:
                 0 0 0 2px rgba(245, 130, 11, 0.12),
                 0 5px 14px rgba(15, 23, 42, 0.07);
@@ -3469,9 +3469,9 @@
             margin: 1px 0 0;
             padding: 0;
 
-            border: 1.5px solid #94a3b8;
+            border: 1.5px solid var(--border-strong);
             border-radius: 4px;
-            background: #ffffff;
+            background: var(--surface-lowest);
 
             display: grid;
             place-content: center;
@@ -3491,8 +3491,8 @@
             content: "";
             width: 9px;
             height: 5px;
-            border-left: 2px solid #ffffff;
-            border-bottom: 2px solid #ffffff;
+            border-left: 2px solid var(--on-fill);
+            border-bottom: 2px solid var(--on-fill);
             transform: rotate(-45deg) scale(0);
             transform-origin: center;
             transition: transform 0.12s ease;
@@ -3500,8 +3500,8 @@
 
         .bi-check-card input[type="checkbox"]:checked,
         .bi-column-check input[type="checkbox"]:checked {
-            border-color: var(--highveld-brand-blue, #f5820b);
-            background: var(--highveld-brand-blue, #f5820b);
+            border-color: var(--highveld-brand-blue, var(--jbs-orange));
+            background: var(--highveld-brand-blue, var(--jbs-orange));
         }
 
         .bi-check-card input[type="checkbox"]:checked::before,
@@ -3521,7 +3521,7 @@
             width: 100%;
             min-width: 0;
 
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 12px;
             font-weight: 900;
             line-height: 1.3;
@@ -3537,7 +3537,7 @@
             width: 100%;
             margin-top: 5px;
 
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 10px;
             font-weight: 750;
             line-height: 1.3;
@@ -3548,12 +3548,12 @@
 
         .bi-check-card:has(input[type="checkbox"]:checked)>span,
         .bi-column-check:has(input[type="checkbox"]:checked)>span {
-            color: var(--highveld-brand-navy, #4f2365);
+            color: var(--highveld-brand-navy, var(--jbs-purple));
         }
 
         .bi-check-card:has(input[type="checkbox"]:checked) small,
         .bi-column-check:has(input[type="checkbox"]:checked) small {
-            color: var(--highveld-brand-blue, #f5820b);
+            color: var(--highveld-brand-blue, var(--primary));
         }
 
         /* Prevent suggestion cards from squeezing the column selector. */
@@ -3633,9 +3633,9 @@
             overflow-y: auto;
             overflow-x: hidden;
 
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 12px;
-            background: #f8fafc;
+            background: var(--surface-alt);
 
             box-sizing: border-box;
         }
@@ -3661,11 +3661,11 @@
             margin: 0;
             padding: 12px 13px;
 
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 11px;
 
-            background: #ffffff;
-            color: var(--highveld-text, #0f172a);
+            background: var(--surface-lowest);
+            color: var(--highveld-text, var(--text));
 
             font-size: 12px;
             font-weight: 850;
@@ -3685,8 +3685,8 @@
 
         .bi-check-card:hover,
         .bi-column-check:hover {
-            border-color: var(--highveld-brand-light-blue, #f6a23f);
-            background: #fffdf9;
+            border-color: var(--highveld-brand-light-blue, var(--jbs-orange));
+            background: var(--surface-lowest);
 
             box-shadow:
                 0 6px 16px rgba(15, 23, 42, 0.09);
@@ -3696,8 +3696,8 @@
 
         .bi-check-card:has(input[type="checkbox"]:checked),
         .bi-column-check:has(input[type="checkbox"]:checked) {
-            border-color: var(--highveld-brand-blue, #f5820b);
-            background: var(--highveld-brand-sky, #fff4e8);
+            border-color: var(--highveld-brand-blue, var(--jbs-orange));
+            background: var(--highveld-brand-sky, var(--warning-fill));
 
             box-shadow:
                 0 0 0 2px rgba(245, 130, 11, 0.13),
@@ -3720,10 +3720,10 @@
             margin: 1px 0 0;
             padding: 0;
 
-            border: 2px solid #94a3b8;
+            border: 2px solid var(--border-strong);
             border-radius: 6px;
 
-            background: #ffffff;
+            background: var(--surface-lowest);
 
             display: grid;
             place-content: center;
@@ -3747,8 +3747,8 @@
             width: 10px;
             height: 6px;
 
-            border-left: 2px solid #ffffff;
-            border-bottom: 2px solid #ffffff;
+            border-left: 2px solid var(--on-fill);
+            border-bottom: 2px solid var(--on-fill);
 
             transform: translateY(-1px) rotate(-45deg) scale(0);
             transform-origin: center;
@@ -3758,13 +3758,13 @@
 
         .bi-check-card input[type="checkbox"]:hover,
         .bi-column-check input[type="checkbox"]:hover {
-            border-color: var(--highveld-brand-blue, #f5820b);
+            border-color: var(--highveld-brand-blue, var(--jbs-orange));
         }
 
         .bi-check-card input[type="checkbox"]:checked,
         .bi-column-check input[type="checkbox"]:checked {
-            border-color: var(--highveld-brand-blue, #f5820b);
-            background: var(--highveld-brand-blue, #f5820b);
+            border-color: var(--highveld-brand-blue, var(--jbs-orange));
+            background: var(--highveld-brand-blue, var(--jbs-orange));
 
             box-shadow:
                 0 0 0 3px rgba(245, 130, 11, 0.15);
@@ -3796,7 +3796,7 @@
             width: 100%;
             min-width: 0;
 
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
 
             font-size: 12px;
             font-weight: 900;
@@ -3813,7 +3813,7 @@
             width: 100%;
             margin-top: 5px;
 
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
 
             font-size: 10px;
             font-weight: 750;
@@ -3825,12 +3825,12 @@
 
         .bi-check-card:has(input[type="checkbox"]:checked)>span,
         .bi-column-check:has(input[type="checkbox"]:checked)>span {
-            color: var(--highveld-brand-navy, #4f2365);
+            color: var(--highveld-brand-navy, var(--jbs-purple));
         }
 
         .bi-check-card:has(input[type="checkbox"]:checked) small,
         .bi-column-check:has(input[type="checkbox"]:checked) small {
-            color: var(--highveld-brand-blue, #f5820b);
+            color: var(--highveld-brand-blue, var(--primary));
         }
 
         /*
@@ -3915,10 +3915,10 @@
         .bi-safe-column-picker-input {
             width: 100%;
             min-height: 42px;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 11px;
-            background: #ffffff;
-            color: var(--highveld-text, #0f172a);
+            background: var(--surface-lowest);
+            color: var(--highveld-text, var(--text));
             padding: 0 42px 0 38px;
             font-size: 12px;
             font-weight: 800;
@@ -3941,7 +3941,7 @@
             border: 0;
             border-radius: 8px;
             background: transparent;
-            color: #94a3b8;
+            color: var(--text-muted);
             cursor: pointer;
             display: inline-flex;
             align-items: center;
@@ -3956,10 +3956,10 @@
         .bi-safe-column-picker-status {
             min-width: 155px;
             min-height: 42px;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 11px;
-            background: #f8fafc;
-            color: var(--highveld-muted, #64748b);
+            background: var(--surface-alt);
+            color: var(--highveld-muted, var(--text-muted));
             padding: 0 12px;
             display: inline-flex;
             align-items: center;
@@ -3970,13 +3970,13 @@
         }
 
         .bi-safe-column-picker-status.success {
-            color: #15803d;
+            color: var(--success);
             background: rgba(34, 197, 94, 0.08);
             border-color: rgba(34, 197, 94, 0.35);
         }
 
         .bi-safe-column-picker-status.error {
-            color: #b91c1c;
+            color: var(--danger);
             background: rgba(239, 68, 68, 0.08);
             border-color: rgba(239, 68, 68, 0.35);
         }
@@ -4006,14 +4006,14 @@
             background: linear-gradient(135deg,
                     var(--highveld-brand-blue),
                     var(--highveld-brand-light-blue));
-            color: #ffffff;
+            color: var(--on-fill);
             box-shadow: 0 8px 18px rgba(245, 130, 11, 0.20);
         }
 
         #cancelConfigureSimulationPanel {
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            color: #475569;
+            border: 1px solid var(--border);
+            background: var(--surface-lowest);
+            color: var(--text-muted);
             box-shadow: 0 5px 12px rgba(15, 23, 42, 0.08);
         }
 
@@ -4022,7 +4022,7 @@
             background: linear-gradient(135deg,
                     var(--highveld-brand-navy),
                     var(--highveld-brand-dark));
-            color: #ffffff;
+            color: var(--on-fill);
             box-shadow: 0 8px 18px rgba(79, 35, 101, 0.22);
         }
 
@@ -4063,9 +4063,9 @@
             display: none;
             max-height: 260px;
             overflow-y: auto;
-            border: 1px solid var(--highveld-border, #d8e1ee);
+            border: 1px solid var(--highveld-border, var(--border));
             border-radius: 11px;
-            background: #ffffff;
+            background: var(--surface-lowest);
             box-shadow: 0 16px 34px rgba(15, 23, 42, 0.18);
             padding: 6px;
         }
@@ -4078,7 +4078,7 @@
             width: 100%;
             border: 0;
             border-radius: 8px;
-            background: #ffffff;
+            background: var(--surface-lowest);
             padding: 9px 10px;
             display: flex;
             align-items: center;
@@ -4099,7 +4099,7 @@
 
         .bi-safe-column-result-label {
             display: block;
-            color: var(--highveld-text, #0f172a);
+            color: var(--highveld-text, var(--text));
             font-size: 12px;
             font-weight: 900;
             white-space: nowrap;
@@ -4110,7 +4110,7 @@
         .bi-safe-column-result-key {
             display: block;
             margin-top: 2px;
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 10px;
             font-weight: 750;
             white-space: nowrap;
@@ -4126,7 +4126,7 @@
 
         .bi-safe-column-no-results {
             padding: 12px;
-            color: var(--highveld-muted, #64748b);
+            color: var(--highveld-muted, var(--text-muted));
             font-size: 11px;
             font-weight: 800;
             text-align: center;
@@ -4155,9 +4155,9 @@
         .bi-tracking-line-chart-card {
             margin: 14px;
             padding: 14px;
-            border: 1px solid #d8e1ee;
+            border: 1px solid var(--border);
             border-radius: 14px;
-            background: #fff
+            background: var(--surface-lowest)
         }
 
         .bi-tracking-line-chart-head strong {
@@ -4170,7 +4170,7 @@
         .bi-tracking-line-chart-head span {
             display: block;
             margin-top: 4px;
-            color: #64748b;
+            color: var(--text-muted);
             font-size: 11px;
             font-weight: 750
         }
@@ -4185,9 +4185,9 @@
             min-width: 860px;
             height: 410px;
             display: block;
-            border: 1px solid #d8e1ee;
+            border: 1px solid var(--border);
             border-radius: 12px;
-            background: #fff
+            background: var(--surface-lowest)
         }
 
         .bi-tracking-line-legend {
@@ -4201,7 +4201,7 @@
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            color: #475569;
+            color: var(--text-muted);
             font-size: 10px;
             font-weight: 850
         }

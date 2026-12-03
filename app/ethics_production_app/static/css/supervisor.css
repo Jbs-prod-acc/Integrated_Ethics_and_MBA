@@ -1,16 +1,6 @@
 @import url("/static/css/ui-polish.css?v=2");
 /* Supervisor Dashboard Styles */
 
-:root {
-  --jbs-orange: #ef820d;
-  --jbs-teal: #022169;
-  --jbs-purple: #4F2365;
-  --jbs-yellow: #FFCB05;
-  --jbs-grey: #939598;
-  --white: #ffffff;
-  --black: #000000;
-  --accent: #F26522;
-}
 
 
 /* Reset */
@@ -22,8 +12,8 @@
 }
 
 body {
-  background-color: #ffffff;
-  color: #000000;
+  background-color: var(--surface-lowest);
+  color: var(--text);
 }
 
 h2, label, input, select, textarea {
@@ -40,7 +30,7 @@ h2, label, input, select, textarea {
 .sidebar {
   width: 250px;
   background-color: var(--jbs-orange);
-  color: white;
+  color: var(--on-jbs-orange);
   padding: 2rem 1rem;
   box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
   font-family: 'Arial', sans-serif;
@@ -50,14 +40,14 @@ h2, label, input, select, textarea {
 /* Header Section */
 .sidebar-link.active,
 .sidebar-nav a.active {
-  background-color: #4F2365;
+  background-color: var(--jbs-purple);
   border: 1px solid rgba(255, 255, 255, 0.6);
-  color: white;
+  color: var(--on-jbs-purple);
 }
 
 .sidebar-link.active:hover,
 .sidebar-nav a.active:hover {
-  background-color: #4F2365;
+  background-color: var(--jbs-purple);
 }
 .sidebar-header {
   text-align: center;
@@ -80,7 +70,7 @@ h2, label, input, select, textarea {
 /* Navigation Links */
 .sidebar-nav a {
   display: block;
-  color: white;
+  color: var(--on-jbs-orange);
   text-decoration: none;
   margin: 1rem 0;
   padding: 0.7rem 1rem;
@@ -91,15 +81,15 @@ h2, label, input, select, textarea {
 
 /* Hover Effect */
 .sidebar-nav a:hover {
-  background-color: #022169;
-  border: 1px solid #ffffff30;
+  background-color: var(--jbs-navy);
+  border: 1px solid color-mix(in srgb, var(--on-jbs-navy) 19%, transparent);
   text-decoration: none;
 }
 
 /* Sidebar Dropdown Styling */
 .sidebar .dropdown-toggle {
   display: block;
-  color: white;
+  color: var(--on-jbs-orange);
   text-decoration: none;
   margin: 1rem 0;
   padding: 0.7rem 1rem;
@@ -110,11 +100,11 @@ h2, label, input, select, textarea {
 }
 
 .sidebar .dropdown-toggle:hover {
-  background-color: #022169;
+  background-color: var(--jbs-navy);
 }
 
 .sidebar .dropdown-item {
-  color: white;
+  color: var(--on-jbs-orange);
   padding: 0.5rem 2.5rem;
   display: block;
   text-decoration: none;
@@ -123,7 +113,7 @@ h2, label, input, select, textarea {
 }
 
 .sidebar .dropdown-item:hover {
-  background-color: #022169;
+  background-color: var(--jbs-navy);
   border-radius: 4px;
 }
 
@@ -138,7 +128,7 @@ h2, label, input, select, textarea {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  color: white;
+  color: var(--on-jbs-orange);
   text-decoration: none;
   padding: 0.7rem 1rem;
   border-radius: 6px;
@@ -147,7 +137,7 @@ h2, label, input, select, textarea {
 }
 
 .sidebar-link i {
-  color: white; /* makes icon white */
+  color: var(--on-jbs-orange); /* makes icon white */
   font-size: 1.1rem;
 }
 
@@ -159,8 +149,8 @@ h2, label, input, select, textarea {
 }
 
 .topbar {
-  background-color: #f1f4f9;
-  border-left: 4px solid #ef820d;
+  background-color: var(--surface-alt);
+  border-left: 4px solid var(--jbs-orange);
   border-radius: 8px;
   padding: 1.5rem;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
@@ -169,12 +159,12 @@ h2, label, input, select, textarea {
 .topbar h2 {
   font-size: 1.6rem;
   margin-bottom: 0.5rem;
-  color: #000000;
+  color: var(--text);
 }
 
 .topbar p {
   font-size: 0.95rem;
-  color: #444;
+  color: var(--text);
   line-height: 1.5;
   margin-bottom: 0;
 }
@@ -184,7 +174,7 @@ h2, label, input, select, textarea {
 
   /* Admin Content Container */
   .admin-content {
-    background-color: #ffffff;
+    background-color: var(--surface-lowest);
     border-radius: 12px;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
     overflow-x: auto;
@@ -195,7 +185,7 @@ h2, label, input, select, textarea {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    background-color: #f9fafb;
+    background-color: var(--surface-alt);
     border-radius: 10px;
     overflow: hidden;
     font-size: 0.95rem;
@@ -203,8 +193,8 @@ h2, label, input, select, textarea {
 
   /* Table Head */
   .status-table thead th {
-    background-color: #a09e9e;
-    color: #ffffff;
+    background-color: var(--jbs-grey);
+    color: var(--on-fill);
     padding: 1rem;
     text-align: left;
     font-weight: 600;
@@ -216,13 +206,13 @@ h2, label, input, select, textarea {
   /* Table Cells */
   .status-table td {
     padding: 1rem;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid var(--border);
     vertical-align: top;
   }
 
   /* Table Row Hover */
   .status-table tbody tr:hover {
-    background-color: #f1f5ff;
+    background-color: var(--info-fill);
   }
 
 
@@ -236,25 +226,25 @@ h2, label, input, select, textarea {
     white-space: nowrap;
   }
 
-  .status-pending {
-    background-color: #fff3cd;
-    color: #856404;
+  .badge.status-pending, .status-pending {
+    background-color: var(--warning-fill);
+    color: var(--on-warning-fill);
   }
 
-  .status-approved {
-    background-color: #d4edda;
-    color: #155724;
+  .badge.status-approved, .status-approved {
+    background-color: var(--success-fill);
+    color: var(--on-success-fill);
   }
 
-  .status-rejected {
-    background-color: #f8d7da;
-    color: #721c24;
+  .badge.status-rejected, .status-rejected {
+    background-color: var(--danger-fill);
+    color: var(--on-danger-fill);
   }
 
   /* Buttons */
   .view-btn {
-    background-color: #ef820d;
-    color: white;
+    background-color: var(--jbs-orange);
+    color: var(--on-jbs-orange);
     padding: 0.4rem 0.9rem;
     text-decoration: none;
     border-radius: 6px;
@@ -263,7 +253,7 @@ h2, label, input, select, textarea {
   }
 
   .view-btn:hover {
-    background-color: #ef820d;
+    background-color: var(--jbs-orange);
   }
 
   /* Document Links */
@@ -278,7 +268,7 @@ h2, label, input, select, textarea {
   }
 
   .doc-link a {
-    color: #022169;
+    color: var(--jbs-navy);
     font-weight: 500;
     text-decoration: none;
   }
@@ -286,7 +276,7 @@ h2, label, input, select, textarea {
   /* Heading */
   .admin-content h3 {
     font-size: 1.4rem;
-    color: #022169;
+    color: var(--jbs-navy);
   }
 
   /* Footer */
@@ -302,69 +292,69 @@ h2, label, input, select, textarea {
   .student-table {
     width: 100%;
     border-collapse: collapse;
-    background-color: #fff;
+    background-color: var(--surface-lowest);
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
   }
 
   .student-table th,
   .student-table td {
     padding: 0.75rem 1rem;
-    border: 1px solid #ddd;
+    border: 1px solid var(--border);
     text-align: left;
   }
 
   .student-table th {
-    background-color: #f9fafb;
+    background-color: var(--surface-alt);
     font-weight: bold;
   }
 
 .student-table tr:nth-child(even) {
-  background-color: #f3eded; /* light grey */
+  background-color: var(--surface-tint); /* light grey */
 }
 
 .student-table tr:nth-child(odd) {
-  background-color: #ffffff; /* white */
+  background-color: var(--surface-lowest); /* white */
 }
 
 .status-table tr:nth-child(even) {
-  background-color: #f3eded; /* light grey */
+  background-color: var(--surface-tint); /* light grey */
 }
 
 .status-table tr:nth-child(odd) {
-  background-color: #ffffff; /* white */
+  background-color: var(--surface-lowest); /* white */
 }
 
   .badge {
     padding: 0.3rem 0.6rem;
     border-radius: 12px;
     font-size: 0.85rem;
-    color: #fff;
+    color: var(--on-fill);
     display: inline-block;
   }
 
   .status-complete {
-    background-color: #27ae60;
+    background-color: var(--success);
   }
 
-  .status-pending {
-    background-color: #F26522;
+  .badge.status-pending, .status-pending {
+    background-color: var(--jbs-orange);
   }
 
   .view-btn,
   .disabled-btn {
     padding: 0.4rem 0.8rem;
     text-decoration: none;
-    color: #fff;
+    color: var(--on-fill);
     border-radius: 4px;
     font-size: 0.9rem;
   }
 
   .view-btn {
-    background-color: #022169;
+    background-color: var(--jbs-navy);
   }
 
   .disabled-btn {
-    background-color: #aaa;
+    background-color: var(--jbs-grey);
     cursor: not-allowed;
     pointer-events: none;
   }
@@ -388,7 +378,7 @@ h2, label, input, select, textarea {
 
   /* Modal Content Styling */
   .modal-content {
-    background-color: #fff;
+    background-color: var(--surface-lowest);
     border-radius: 8px;
     padding: 2rem;
     width: 400px;
@@ -400,7 +390,7 @@ h2, label, input, select, textarea {
   .modal-content h3 {
     margin-top: 0;
     font-size: 1.25rem;
-    color: #022169;
+    color: var(--jbs-navy);
     margin-bottom: 1rem;
   }
 
@@ -416,7 +406,7 @@ h2, label, input, select, textarea {
     width: 100%;
     padding: 0.5rem;
     margin-bottom: 1rem;
-    border: 1px solid #ccc;
+    border: 1px solid var(--border);
     border-radius: 5px;
     font-size: 0.95rem;
   }
@@ -437,13 +427,13 @@ h2, label, input, select, textarea {
   }
 
   .modal-buttons .cancel-btn {
-    background-color: #ccc;
-    color: #333;
+    background-color: var(--border);
+    color: var(--text);
   }
 
   .modal-buttons .approve-btn {
-    background-color: #022169;
-    color: #fff;
+    background-color: var(--jbs-navy);
+    color: var(--on-fill);
   }
 
   /* Show modal */
@@ -452,8 +442,8 @@ h2, label, input, select, textarea {
   }
 
   .btn-search {
-    background-color: #ef820d;
-    color: white;
+    background-color: var(--jbs-orange);
+    color: var(--on-jbs-orange);
     padding: 0.6rem 1rem;
     border: none;
     border-radius: 5px;
@@ -463,8 +453,8 @@ h2, label, input, select, textarea {
 
   /* Optional utility class for button look consistency */
   .view-btn {
-    background-color: #F26522;
-    color: white;
+    background-color: var(--jbs-orange);
+    color: var(--on-jbs-orange);
     padding: 0.4rem 0.8rem;
     border-radius: 5px;
     text-decoration: none;
@@ -474,12 +464,12 @@ h2, label, input, select, textarea {
   }
 
   .view-btn:hover {
-    background-color: #d45018;
+    background-color: var(--jbs-orange);
   }
 
   .delete-btn {
-    background-color: #e74c3c;
-    color: white;
+    background-color: var(--danger);
+    color: var(--on-fill);
     border: none;
     padding: 0.4rem 0.75rem;
     border-radius: 4px;
@@ -488,7 +478,7 @@ h2, label, input, select, textarea {
   }
 
   .delete-btn:hover {
-    background-color: #c0392b;
+    background-color: var(--danger);
   }
 
     /* Table Styling for comments */
@@ -496,7 +486,7 @@ h2, label, input, select, textarea {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    background-color: #f9fafb;
+    background-color: var(--surface-alt);
     border-radius: 10px;
     overflow: hidden;
     font-size: 0.95rem;
@@ -504,8 +494,8 @@ h2, label, input, select, textarea {
 
   /* Table Head */
   .table thead th {
-    background-color: #a09e9e;
-    color: #ffffff;
+    background-color: var(--jbs-grey);
+    color: var(--on-fill);
     padding: 1rem;
     text-align: left;
     font-weight: 600;
@@ -517,22 +507,22 @@ h2, label, input, select, textarea {
   /* Table Cells */
   .table td {
     padding: 1rem;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid var(--border);
     vertical-align: top;
   }
 
   /* Table Row Hover */
   .table tbody tr:hover {
-    background-color: #f1f5ff;
+    background-color: var(--info-fill);
   }
 
 
 .table tr:nth-child(even) {
-  background-color: #f3eded; /* light grey */
+  background-color: var(--surface-tint); /* light grey */
 }
 
 .table tr:nth-child(odd) {
-  background-color: #ffffff; /* white */
+  background-color: var(--surface-lowest); /* white */
 }
 
 body::before {
@@ -541,11 +531,23 @@ body::before {
   top: 0; left: 0;
   width: 100%;
   height: 100%;
-  background-image: radial-gradient(circle at 20% 25%, #fbe4ca 0, transparent 55%), linear-gradient(135deg, #fff8f0, #f3eff8);
+  background-image: radial-gradient(circle at 20% 25%, var(--warning-fill) 0, transparent 55%), linear-gradient(135deg, var(--warning-fill), var(--jbs-purple-fill));
   background-size: cover;
   background-repeat: no-repeat;
   background-position: center;
   background-attachment: fixed;
   opacity: 10%;
   z-index: -1;
+}
+
+/* A link inside a status badge sits on the badge's fill, so it has to take
+   the badge's ink -- the default link colour measured 2.42:1 on the orange
+   pending badge. Underlined so it still reads as a link without relying on
+   colour to say so. */
+.badge a,
+.status-pending a,
+.status-approved a,
+.status-declined a {
+  color: inherit;
+  text-decoration: underline;
 }

@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/review.css') }}">
   <style>
     .reassign-card {
-      background: #fff;
+      background: var(--surface-lowest);
       border-radius: 18px;
       box-shadow: 0 16px 40px rgba(24, 39, 75, 0.08);
       border: 1px solid rgba(15, 23, 42, 0.06);
@@ -22,8 +22,8 @@
     }
     .reassign-card-header {
       padding: 1.5rem;
-      border-bottom: 1px solid #eef2f7;
-      background: linear-gradient(135deg, #f8fbff 0%, #eef5ff 100%);
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, var(--surface-lowest) 0%, var(--surface-alt) 100%);
     }
     .reassign-card-body {
       padding: 1.5rem;
@@ -35,8 +35,8 @@
       margin-bottom: 1.5rem;
     }
     .summary-panel {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 1rem;
     }
@@ -44,11 +44,11 @@
       font-size: 0.82rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: #64748b;
+      color: var(--text-muted);
       margin-bottom: 0.35rem;
     }
     .summary-value {
-      color: #0f172a;
+      color: var(--text);
       font-weight: 600;
     }
     .reviewer-list {
@@ -57,28 +57,28 @@
     }
     .reviewer-item {
       display: block;
-      border: 1px solid #dbe4ee;
+      border: 1px solid var(--info-fill);
       border-radius: 14px;
       padding: 1rem 1.1rem;
-      background: #fff;
+      background: var(--surface-lowest);
       transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
       cursor: pointer;
     }
     .reviewer-item:hover {
-      border-color: #8ab4f8;
+      border-color: var(--info-fill);
       box-shadow: 0 8px 24px rgba(37, 99, 235, 0.08);
     }
     .reviewer-item.selected {
-      border-color: #0d6efd;
-      background: #eef5ff;
+      border-color: var(--info);
+      background: var(--surface-alt);
       box-shadow: 0 10px 24px rgba(13, 110, 253, 0.12);
     }
     .reviewer-name {
       font-weight: 600;
-      color: #0f172a;
+      color: var(--text);
     }
     .helper-text {
-      color: #64748b;
+      color: var(--text-muted);
       margin-bottom: 0;
     }
     .selection-badge {

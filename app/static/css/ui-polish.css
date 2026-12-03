@@ -1,3 +1,4 @@
+@import url("/static/css/m3-semantic.css");
 /* Decorative layers only: opaque content, unchanged layout and controls. */
 :root {
   --jbs-canvas:
@@ -5,9 +6,9 @@
     radial-gradient(circle at 7% 76%, transparent 0 178px, rgba(100, 116, 139, .035) 179px 181px, transparent 182px),
     radial-gradient(ellipse at 100% 0%, rgba(251, 191, 36, .12), transparent 46%),
     radial-gradient(ellipse at 0% 88%, rgba(125, 159, 197, .07), transparent 42%),
-    linear-gradient(145deg, #fffaf4 0%, #f6f7fb 54%, #fff7ed 100%);
+    linear-gradient(145deg, var(--surface) 0%, var(--surface-alt) 54%, var(--surface) 100%);
   --jbs-panel-shadow: 0 8px 24px -14px rgba(45, 40, 34, .20), 0 2px 6px rgba(45, 40, 34, .035);
-  --jbs-panel-fill: linear-gradient(145deg, #fff 35%, #fffcf7 100%);
+  --jbs-panel-fill: linear-gradient(145deg, var(--surface-lowest) 35%, var(--surface) 100%);
 }
 
 body.ethics-app-shell,
@@ -44,7 +45,7 @@ body .quick-action-card {
   background-image:
     radial-gradient(circle at calc(100% + 10px) -12px, transparent 0 66px, rgba(239, 130, 13, .045) 67px 69px, transparent 70px),
     radial-gradient(ellipse at 100% 0%, rgba(255, 202, 127, .12), transparent 70%),
-    linear-gradient(145deg, #fff 30%, #fffaf3 100%);
+    linear-gradient(145deg, var(--surface-lowest) 30%, var(--surface) 100%);
   box-shadow: var(--jbs-panel-shadow);
   border-color: rgba(156, 137, 113, .18);
 }
@@ -53,7 +54,7 @@ body .ethics-topbar {
   background-image:
     radial-gradient(circle at 86% -85px, transparent 0 142px, rgba(255, 255, 255, .08) 143px 145px, transparent 146px),
     radial-gradient(ellipse at 5% 0%, rgba(255, 225, 165, .18), transparent 58%),
-    linear-gradient(115deg, #f28a14, #e87506 58%, #da6905);
+    linear-gradient(0deg, var(--jbs-orange) 0 100%);
   box-shadow: 0 10px 28px -10px rgba(206, 100, 12, .32), inset 0 1px rgba(255, 255, 255, .16);
 }
 

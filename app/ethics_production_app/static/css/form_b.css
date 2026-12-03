@@ -8,8 +8,8 @@
   
   body {
     font-family: 'Segoe UI', sans-serif;
-    background-color: #f9f9f9;
-    color: #022169;
+    background-color: var(--surface-alt);
+    color: var(--jbs-navy);
     /* JBS Navy */
     line-height: 1.6;
     min-height: 100vh;
@@ -17,10 +17,10 @@
   
   /* === NAVBAR === */
   .navbar {
-    background-color: #939598;
+    background-color: var(--jbs-grey);
     /* JBS Navy */
     padding: 1rem;
-    color: white;
+    color: var(--on-jbs-grey);
   }
   
   .nav-content {
@@ -40,7 +40,7 @@
   .nav-title {
     font-size: 1.2rem;
     font-weight: 600;
-    color: white;
+    color: var(--on-jbs-orange);
   }
   
   /* === MAIN CONTAINER === */
@@ -58,7 +58,7 @@
   /* === HEADINGS === */
   h2,
   h4 {
-    color: #022169;
+    color: var(--jbs-navy);
     /* JBS Navy */
     margin-bottom: 1rem;
   }
@@ -79,17 +79,17 @@
     width: 100%;
     padding: 12px;
     margin-bottom: 1rem;
-    border: 1px solid #DCDDDE;
+    border: 1px solid var(--border);
     /* Light Grey */
     border-radius: 8px;
-    background-color: #fdfdfd;
+    background-color: var(--surface-lowest);
     transition: border 0.3s ease;
   }
   
   form input:focus,
   form select:focus,
   form textarea:focus {
-    border-color: #00B6B5;
+    border-color: var(--jbs-teal);
     /* Teal */
     outline: none;
   }
@@ -98,9 +98,9 @@
   button {
     width: 100%;
     padding: 12px;
-    background-color: #F26522;
+    background-color: var(--jbs-orange);
     /* JBS Orange */
-    color: white;
+    color: var(--on-jbs-orange);
     font-weight: bold;
     border: none;
     border-radius: 8px;
@@ -110,12 +110,12 @@
   }
   
   button:hover {
-    background-color: #d9541e;
+    background-color: var(--jbs-orange);
     /* Slightly darker orange */
   }
   
   button:disabled {
-    background-color: #939598;
+    background-color: var(--jbs-grey);
     /* Grey */
     cursor: not-allowed;
   }
@@ -141,7 +141,7 @@
   }
   
   .switch-link a {
-    color: #4F2365;
+    color: var(--jbs-purple);
     /* JBS Purple */
     text-decoration: none;
   }
@@ -152,8 +152,8 @@
   
   /* === FOOTER === */
   .footer {
-    background-color: #939598;
-    color: white;
+    background-color: var(--jbs-grey);
+    color: var(--on-jbs-grey);
     text-align: center;
     padding: 1rem;
     font-size: 0.85rem;
@@ -188,8 +188,8 @@
   
   .form-card {
     flex: 1 1 30%;
-    background: #fdfdfd;
-    border: 2px solid #DCDDDE;
+    background: var(--surface-lowest);
+    border: 2px solid var(--border);
     padding: 1rem;
     border-radius: 8px;
     cursor: pointer;
@@ -198,13 +198,13 @@
   }
   
   .form-card:hover {
-    border-color: #F26522;
-    background-color: #fff7f2;
+    border-color: var(--jbs-orange);
+    background-color: var(--warning-fill);
   }
   
   .form-card h5 {
     margin-bottom: 0.5rem;
-    color: #022169;
+    color: var(--jbs-navy);
   }
   
   /* === TABLE === */
@@ -217,21 +217,21 @@
   .status-table th,
   .status-table td {
     padding: 12px;
-    border: 1px solid #DCDDDE;
+    border: 1px solid var(--border);
     text-align: left;
   }
   
   .status-table th {
-    background-color: #f2f2f2;
-    color: #022169;
+    background-color: var(--surface-tint);
+    color: var(--jbs-navy);
   }
   
   /* === NOTIFICATIONS === */
   .notification-box {
     margin-top: 2rem;
     padding: 1rem;
-    background: #f5f9ff;
-    border-left: 5px solid #00B6B5;
+    background: var(--info-fill);
+    border-left: 5px solid var(--jbs-teal);
     border-radius: 8px;
   }
   
@@ -241,22 +241,22 @@
   
   .notification-box li {
     margin-bottom: 0.5rem;
-    color: #333;
+    color: var(--text);
   }
   
   /* === LOGOUT BUTTON === */
   .btn-logout {
     display: inline-block;
     padding: 12px 24px;
-    background-color: #e85f1b;
-    color: white;
+    background-color: var(--jbs-orange);
+    color: var(--on-jbs-orange);
     text-decoration: none;
     font-weight: bold;
     border-radius: 8px;
   }
   
   .btn-logout:hover {
-    background-color: #a50c38;
+    background-color: var(--jbs-crimson);
   }
   
   @media (max-width: 768px) {
@@ -300,23 +300,23 @@
   }
   
   .modal-content h3 {
-    color: #022169;
+    color: var(--jbs-navy);
     margin-bottom: 1rem;
   }
   
   .modal-content button {
     margin-top: 1.5rem;
     padding: 10px 20px;
-    background-color: #F26522;
+    background-color: var(--jbs-orange);
     /* JBS Orange */
-    color: white;
+    color: var(--on-jbs-orange);
     border: none;
     border-radius: 8px;
     cursor: pointer;
   }
   
   .modal-content button:hover {
-    background-color: #d9541e;
+    background-color: var(--jbs-orange);
   }
   
   .modal-overlay {
@@ -348,16 +348,16 @@
     width: 100%;
     padding: 12px;
     margin-bottom: 1rem;
-    border: 1px solid #DCDDDE;
+    border: 1px solid var(--border);
     /* JBS Light Grey */
     border-radius: 8px;
-    background-color: #ffffff;
+    background-color: var(--surface-lowest);
     font-size: 1rem;
   }
   
   .main-content label {
     font-weight: 600;
-    color: #022169;
+    color: var(--jbs-navy);
     /* JBS Navy */
     margin-top: 1rem;
     display: block;
@@ -380,21 +380,21 @@
   }
   
   .approve-btn {
-    background-color: #27ae60;
-    color: white;
+    background-color: var(--success);
+    color: var(--on-fill);
   }
   
   .approve-btn:hover {
-    background-color: #1e874b;
+    background-color: var(--success);
   }
   
   .revise-btn {
-    background-color: #1911ff;
-    color: #ffffff;
+    background-color: var(--jbs-navy);
+    color: var(--on-fill);
   }
   
   .revise-btn:hover {
-    background-color: #a5adec;
+    background-color: var(--jbs-navy-fill);
   }
 
   
@@ -423,20 +423,20 @@
   .status-table th,
   .status-table td {
     padding: 12px;
-    border: 1px solid #DCDDDE;
+    border: 1px solid var(--border);
     text-align: left;
   }
   
   .status-table th {
-    background-color: #F2F2F2;
-    color: #022169;
+    background-color: var(--surface-tint);
+    color: var(--jbs-navy);
     font-weight: bold;
   }
   
   /* Buttons */
   .view-btn {
-    background-color: #00B6B5;
-    color: white;
+    background-color: var(--jbs-teal);
+    color: var(--on-jbs-teal);
     padding: 8px 16px;
     border-radius: 6px;
     font-weight: 600;
@@ -445,13 +445,13 @@
   }
   
   .view-btn:hover {
-    background-color: #029c9c;
+    background-color: var(--jbs-teal);
   }
   
   
   /* Document link */
   .doc-link {
-    color: #4F2365;
+    color: var(--jbs-purple);
     text-decoration: underline;
     font-weight: 500;
   }
@@ -463,19 +463,20 @@
     border-radius: 12px;
     font-size: 0.85rem;
     font-weight: 600;
-    color: white;
   }
   
-  .status-pending {
-    background-color: #F26522;
+  .badge.status-pending, .status-pending {
+    background-color: var(--jbs-orange);
+  color: var(--on-jbs-orange);
   }
   
-  .status-approved {
-    background-color: #27ae60;
+  .badge.status-approved, .status-approved {
+    background-color: var(--success);
+  color: var(--on-fill);
   }
   
   .status-returned {
-    background-color: #CE0F46;
+    background-color: var(--jbs-crimson);
   }
   
   .download-list {
@@ -491,35 +492,36 @@
   
   .download-list a {
     text-decoration: underline;
-    color: #022169;
+    color: var(--jbs-navy);
     font-weight: 500;
   }
   
   .download-list a:hover {
-    color: #00B6B5;
+    color: var(--jbs-teal);
   }
   
   .status-high {
-    background-color: #CE0F46;
+    background-color: var(--jbs-crimson);
     /* Deep pink/red */
   }
   
   .status-medium {
-    background-color: #FFCB05;
+    background-color: var(--jbs-yellow);
     /* JBS Yellow */
-    color: #022169;
+    color: var(--jbs-navy);
   }
   
   .status-low {
-    background-color: #00B6B5;
+    background-color: var(--jbs-teal);
   }
   
   .status-reviewed {
-    background-color: #27ae60;
+    background-color: var(--success);
   }
   
-  .status-pending {
-    background-color: #F26522;
+  .badge.status-pending, .status-pending {
+    background-color: var(--jbs-orange);
+  color: var(--on-jbs-orange);
   }
   
   .badge {
@@ -528,12 +530,11 @@
     border-radius: 12px;
     font-size: 0.85rem;
     font-weight: 600;
-    color: white;
   }
   
   .review-field {
-    background: #f9f9f9;
-    border: 1px solid #DCDDDE;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
     padding: 12px;
     border-radius: 6px;
     margin-bottom: 1rem;
@@ -544,7 +545,7 @@
     font-weight: 600;
     margin-top: 1rem;
     display: block;
-    color: #022169;
+    color: var(--jbs-navy);
   }
   
   .form-wrapper {
@@ -555,7 +556,7 @@
   
   .main-content form {
     padding: 2rem;
-    background: #ffffff;
+    background: var(--surface-lowest);
     max-width: 800px;
     margin: 2rem auto;
     border-radius: 10px;
@@ -566,7 +567,7 @@
     display: block;
     margin-top: 1.2rem;
     font-weight: bold;
-    color: #022169;
+    color: var(--jbs-navy);
   }
   
   .main-content form input, 
@@ -576,12 +577,12 @@
     padding: 10px;
     margin-top: 0.5rem;
     border-radius: 6px;
-    border: 1px solid #ccc;
+    border: 1px solid var(--border);
   }
   
   .form-note {
     margin-top: 1.5rem;
-    background: #f2f2f2;
+    background: var(--surface-tint);
     padding: 1rem;
     border-radius: 8px;
   }
@@ -592,18 +593,18 @@
   }
   
   .progress-bar {
-    background: #e0e0e0;
+    background: var(--border);
     border-radius: 8px;
     height: 20px;
     margin: 0;
   }
   
   .progress {
-    background-color: #00B6B5;
+    background-color: var(--jbs-teal);
     height: 100%;
     border-radius: 8px;
     text-align: center;
-    color: white;
+    color: var(--on-jbs-teal);
     font-weight: bold;
     line-height: 20px;
   }

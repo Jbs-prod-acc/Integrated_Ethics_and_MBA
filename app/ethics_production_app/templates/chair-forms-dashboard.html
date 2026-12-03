@@ -18,35 +18,35 @@
       padding: 5px 10px;
       border-radius: 20px;
       font-size: 0.85rem;
-      color: #fff;
+      color: var(--on-fill);
       text-align: center;
       display: inline-block;
     }
 
     .approved {
-      background-color: #198754;
-      color: white;
+      background-color: var(--success);
+      color: var(--on-fill);
       padding: 0.5rem 0.5rem;
       border-radius: 5px;
     }
 
     .minor-changes {
-      background-color: #f1c40f;
+      background-color: var(--jbs-yellow-fill);
       color: black;
       padding: 0.5rem 0.5rem;
       border-radius: 5px;
     }
 
     .resubmission {
-      background-color: #e67e22;
-      color: white;
+      background-color: var(--jbs-orange);
+      color: var(--on-jbs-orange);
       padding: 0.5rem 0.5rem;
       border-radius: 5px;
     }
 
     .rejected {
-      background-color: #e74c3c;
-      color: white;
+      background-color: var(--danger);
+      color: var(--on-fill);
       padding: 0.5rem 0.5rem;
       border-radius: 5px;
     }
@@ -204,15 +204,15 @@
                 {% endif %}
                 {# 🖨️ Display the result if it was matched #}
                 {% if review_comment %}
-                <p class="btn btn-secondary text-white">Review Status: {{ review_comment }}</p>
+                <p class="btn btn-secondary">Review Status: {{ review_comment }}</p>
                 {% endif %}
                 {% if review_comment1 %}
-                <p class="btn btn-secondary text-white">Review Status: {{ review_comment1 }}</p>
+                <p class="btn btn-secondary">Review Status: {{ review_comment1 }}</p>
 
                 {% endif %}
                 <span class="status-pill approved m-2">
                   <a href="{{url_for('ethics_view_feedback',id=form.form_id)}}"
-                    class="btn btn-sm btn-success text-white mt-2">View Feedback</a>
+                    class="btn btn-sm btn-success mt-2">View Feedback</a>
                 </span>
                 <br>
                 {% set risk_level = (form.risk_level or form.risk_rating or '')|lower %}
@@ -260,7 +260,7 @@
                   <br>
                   {% elif form.review_status and form.review_status1 and form.rejected_or_accepted and
                   form.recommendation=='Ready for submission' and form.supervisor_date and 'low' in risk_level %}
-                  <button type="button" class="btn btn-sm btn-success text-white open-certificate-status-modal" data-bs-toggle="modal" data-bs-target="#certificateStatusModal" data-action="{{ url_for('update_certificate_status', id=form.form_id) }}" data-form-label="{{ form_name }} for {{ form.full_name or form.applicant_name }}">
+                  <button type="button" class="btn btn-sm btn-success open-certificate-status-modal" data-bs-toggle="modal" data-bs-target="#certificateStatusModal" data-action="{{ url_for('update_certificate_status', id=form.form_id) }}" data-form-label="{{ form_name }} for {{ form.full_name or form.applicant_name }}">
                     Update Certificate Status
                   </button>
                   {% set review_comment = '' %}
@@ -308,12 +308,12 @@
               <td>
                 {% if not is_current_row %}
                 <a href="{{url_for('ethics_form_pdf',form_id=form.form_id,form_type=form_name)}}"
-                  class="btn btn-sm btn-success text-white">View Form</a>
+                  class="btn btn-sm btn-success">View Form</a>
                 {% elif has_reviewer_approval(form) and not form.certificate_issued %}
                 <a href="{{url_for('ethics_form_pdf',form_id=form.form_id,form_type=form_name)}}"
-                  class="btn btn-sm btn-success text-white">View Form</a>
+                  class="btn btn-sm btn-success">View Form</a>
                 <br>
-                <button type="button" class="btn btn-sm btn-success text-white open-certificate-status-modal mt-4" data-bs-toggle="modal" data-bs-target="#certificateStatusModal" data-action="{{ url_for('update_certificate_status', id=form.form_id) }}" data-form-label="{{ form_name }} for {{ form.full_name or form.applicant_name }}">
+                <button type="button" class="btn btn-sm btn-success open-certificate-status-modal mt-4" data-bs-toggle="modal" data-bs-target="#certificateStatusModal" data-action="{{ url_for('update_certificate_status', id=form.form_id) }}" data-form-label="{{ form_name }} for {{ form.full_name or form.applicant_name }}">
                     Update Certificate Status
                 </button>
 
@@ -321,11 +321,11 @@
                 🎓 Certificate was issued
                 <br>
                 <a href="{{url_for('ethics_form_pdf',form_id=form.form_id,form_type=form_name)}}"
-                  class="btn btn-sm btn-success text-white">View Form</a>
+                  class="btn btn-sm btn-success">View Form</a>
 
                 {% else %}
                 <a href="{{url_for('chair_form_view',id=form.form_id,form_name=form_name)}}"
-                  class="btn btn-sm btn-success text-white">Review</a>
+                  class="btn btn-sm btn-success">Review</a>
                 {% if is_current_row and not has_all_required_reviews(form) %}
                 <br>
                 <a href="{% if form_name == 'FORM A' %}{{ url_for('chair_forma_reassign_reviewers', form_id=form.form_id) }}{% elif form_name == 'FORM B' %}{{ url_for('chair_formb_reassign_reviewers', form_id=form.form_id) }}{% elif form_name == 'FORM C' %}{{ url_for('chair_formc_reassign_reviewers', form_id=form.form_id) }}{% endif %}"

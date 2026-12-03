@@ -6,8 +6,8 @@ html, body {
 
 body {
   font-family: 'Arial', sans-serif;
-  background-color: #ffffff;
-  color: #474b56;
+  background-color: var(--surface-lowest);
+  color: var(--text-muted);
   min-height: 100vh;
   margin: 0;
   padding: 0;
@@ -22,8 +22,8 @@ p {
 
 /* === NAVBAR === */
 .navbar {
-  background-color: #ef820d;
-  color: white;
+  background-color: var(--jbs-orange);
+  color: var(--on-jbs-orange);
   padding: 1rem;
 }
 
@@ -45,7 +45,7 @@ p {
 .nav-title {
   font-size: 1.25rem;
   font-weight: 600;
-  color: white;
+  color: var(--on-jbs-orange);
   align-items: center;
 }
 
@@ -67,7 +67,7 @@ p {
 /* === HEADINGS === */
 h2,
 h4 {
-  color: #000000;
+  color: var(--text);
   margin-bottom: 1rem;
 }
 
@@ -87,9 +87,9 @@ form textarea {
   width: 100%;
   padding: 12px;
   margin-bottom: 1rem;
-  border: 1px solid #DCDDDE;
+  border: 1px solid var(--border);
   border-radius: 8px;
-  background-color: #fdfdfd;
+  background-color: var(--surface-lowest);
   transition: border 0.3s ease;
 }
 
@@ -97,8 +97,8 @@ form textarea {
 button {
   width: 25%;
   padding: 12px;
-  background-color: #ef820d;
-  color: white;
+  background-color: var(--jbs-orange);
+  color: var(--on-jbs-orange);
   font-weight: bold;
   border: none;
   border-radius: 8px;
@@ -108,12 +108,12 @@ button {
 }
 
 button:hover {
-  background-color: #d9541e;
+  background-color: var(--jbs-orange);
   /* Slightly darker orange */
 }
 
 button:disabled {
-  background-color: #939598;
+  background-color: var(--jbs-grey);
   cursor: not-allowed;
 }
 
@@ -140,7 +140,7 @@ button:disabled {
 }
 
 .switch-link a {
-  color: #4F2365;
+  color: var(--jbs-purple);
   text-decoration: none;
 }
 
@@ -150,8 +150,8 @@ button:disabled {
 
 /* === FOOTER === */
 /* .footer {
-  background-color: #ef820d;
-  color: white;
+  background-color: var(--jbs-orange);
+  color: var(--on-jbs-orange);
   text-align: center;
   padding: 1rem;
   font-size: 0.85rem;
@@ -163,8 +163,8 @@ button:disabled {
 
 .footer {
   margin-top: auto;
-  background-color: #ef820d;
-  color: white;
+  background-color: var(--jbs-orange);
+  color: var(--on-jbs-orange);
   text-align: center;
   padding: 1rem;
   font-size: 0.85rem;
@@ -196,8 +196,8 @@ button:disabled {
 
 .form-card {
   flex: 1 1 30%;
-  background: #fdfdfd;
-  border: 2px solid #DCDDDE;
+  background: var(--surface-lowest);
+  border: 2px solid var(--border);
   padding: 1rem;
   border-radius: 8px;
   cursor: pointer;
@@ -206,13 +206,13 @@ button:disabled {
 }
 
 .form-card:hover {
-  border-color: #F26522;
-  background-color: #fff7f2;
+  border-color: var(--jbs-orange);
+  background-color: var(--warning-fill);
 }
 
 .form-card h5 {
   margin-bottom: 0.5rem;
-  color: #022169;
+  color: var(--jbs-navy);
 }
 
 /* === TABLE === */
@@ -225,21 +225,21 @@ button:disabled {
 .status-table th,
 .status-table td {
   padding: 12px;
-  border: 1px solid #DCDDDE;
+  border: 1px solid var(--border);
   text-align: left;
 }
 
 .status-table th {
-  background-color: #f2f2f2;
-  color: #022169;
+  background-color: var(--surface-tint);
+  color: var(--jbs-navy);
 }
 
 .status-table tr:nth-child(even) {
-  background-color: #f3eded; /* light grey */
+  background-color: var(--surface-tint); /* light grey */
 }
 
 .status-table tr:nth-child(odd) {
-  background-color: #ffffff; /* white */
+  background-color: var(--surface-lowest); /* white */
 }
 
 
@@ -247,8 +247,8 @@ button:disabled {
 .notification-box {
   margin-top: 2rem;
   padding: 1rem;
-  background: #f5f9ff;
-  border-left: 5px solid #00B6B5;
+  background: var(--info-fill);
+  border-left: 5px solid var(--jbs-teal);
   border-radius: 8px;
 }
 
@@ -258,15 +258,15 @@ button:disabled {
 
 .notification-box li {
   margin-bottom: 0.5rem;
-  color: #333;
+  color: var(--text);
 }
 
 /* === LOGOUT BUTTON === */
 .btn-logout {
   display: inline-block;
   padding: 12px 24px;
-  background-color: #000000;
-  color: white;
+  background-color: var(--scrim);
+  color: var(--on-fill);
   text-decoration: none;
   font-weight: bold;
   border-radius: 8px;
@@ -314,22 +314,22 @@ button:disabled {
 }
 
 .modal-content h3 {
-  color: #022169;
+  color: var(--jbs-navy);
   margin-bottom: 1rem;
 }
 
 .modal-content button {
   margin-top: 1.5rem;
   padding: 10px 20px;
-  background-color: #F26522;
-  color: white;
+  background-color: var(--jbs-orange);
+  color: var(--on-jbs-orange);
   border: none;
   border-radius: 8px;
   cursor: pointer;
 }
 
 .modal-content button:hover {
-  background-color: #d9541e;
+  background-color: var(--jbs-orange);
 }
 
 
@@ -344,7 +344,7 @@ button:disabled {
 
 .main-content label {
   font-weight: 700;
-  color: #000000;
+  color: var(--text);
   /* margin-top: 1rem; */
   display: block;
 }
@@ -366,13 +366,13 @@ button:disabled {
 }
 
 .approve-btn {
-  background-color: #ef820d;
-  color: white;
+  background-color: var(--jbs-orange);
+  color: var(--on-jbs-orange);
 }
 
 .revise-btn {
-  background-color: #ef820d;
-  color: #ef820d;
+  background-color: var(--jbs-orange);
+  color: var(--primary);
 }
 
 /* Responsive Adjustments */
@@ -394,8 +394,8 @@ button:disabled {
 
 /* Buttons */
 .view-btn {
-  background-color: #00B6B5;
-  color: white;
+  background-color: var(--jbs-teal);
+  color: var(--on-jbs-teal);
   padding: 8px 16px;
   border-radius: 6px;
   font-weight: 600;
@@ -406,7 +406,7 @@ button:disabled {
 
 /* Document link */
 .doc-link {
-  color: #4F2365;
+  color: var(--jbs-purple);
   text-decoration: underline;
   font-weight: 500;
 }
@@ -418,19 +418,20 @@ button:disabled {
   border-radius: 12px;
   font-size: 0.85rem;
   font-weight: 600;
-  color: white;
 }
 
-.status-pending {
-  background-color: #F26522;
+.badge.status-pending, .status-pending {
+  background-color: var(--jbs-orange);
+  color: var(--on-jbs-orange);
 }
 
-.status-approved {
-  background-color: #27ae60;
+.badge.status-approved, .status-approved {
+  background-color: var(--success);
+  color: var(--on-fill);
 }
 
 .status-returned {
-  background-color: #CE0F46;
+  background-color: var(--jbs-crimson);
 }
 
 .download-list {
@@ -446,37 +447,37 @@ button:disabled {
 
 .download-list a {
   text-decoration: underline;
-  color: #022169;
+  color: var(--jbs-navy);
   font-weight: 500;
 }
 
 .download-list a:hover {
-  color: #00B6B5;
+  color: var(--jbs-teal);
 }
 
 .status-high {
-  background-color: #CE0F46;
+  background-color: var(--jbs-crimson);
   /* Deep pink/red */
 }
 
 .status-medium {
-  background-color: #FFCB05;
+  background-color: var(--jbs-yellow);
   /* JBS Yellow */
-  color: #022169;
+  color: var(--jbs-navy);
 }
 
 .status-low {
-  background-color: #00B6B5;
+  background-color: var(--jbs-teal);
 }
 
 .status-reviewed {
-  background-color: #27ae60;
+  background-color: var(--success);
 }
 
 
 .review-field {
-  background: #f9f9f9;
-  border: 1px solid #DCDDDE;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
   padding: 12px;
   border-radius: 6px;
   margin-bottom: 1rem;
@@ -491,7 +492,7 @@ button:disabled {
 
 .main-content form {
   padding: 2rem;
-  background: #ffffff;
+  background: var(--surface-lowest);
   max-width: 800px;
   margin: 2rem auto;
 }
@@ -500,7 +501,7 @@ button:disabled {
   display: block;
   /* margin-top: 1.2rem; */
   font-weight: bold;
-  color: #000000;
+  color: var(--text);
 }
 
 
@@ -510,12 +511,12 @@ button:disabled {
   padding: 10px;
   margin-top: 0.5rem;
   border-radius: 6px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--border);
 }
 
 .form-note {
   margin-top: 1.5rem;
-  background: #f2f2f2;
+  background: var(--surface-tint);
   padding: 1rem;
   border-radius: 8px;
 }
@@ -526,18 +527,18 @@ button:disabled {
 }
 
 .progress-bar {
-  background: #e0e0e0;
+  background: var(--border);
   border-radius: 8px;
   height: 20px;
   margin: 0;
 }
 
 .progress {
-  background-color: #00B6B5;
+  background-color: var(--jbs-teal);
   height: 100%;
   border-radius: 8px;
   text-align: center;
-  color: white;
+  color: var(--on-jbs-teal);
   font-weight: bold;
   line-height: 20px;
 }
@@ -570,11 +571,23 @@ body::before {
   top: 0; left: 0;
   width: 100%;
   height: 100%;
-  background-image: radial-gradient(circle at 20% 25%, #fbe4ca 0, transparent 55%), linear-gradient(135deg, #fff8f0, #f3eff8);
+  background-image: radial-gradient(circle at 20% 25%, var(--warning-fill) 0, transparent 55%), linear-gradient(135deg, var(--warning-fill), var(--jbs-purple-fill));
   background-size: cover;
   background-repeat: no-repeat;
   background-position: center;
   background-attachment: fixed;
   opacity: 10%;
   z-index: -1;
+}
+
+/* A link inside a status badge sits on the badge's fill, so it has to take
+   the badge's ink -- the default link colour measured 2.42:1 on the orange
+   pending badge. Underlined so it still reads as a link without relying on
+   colour to say so. */
+.badge a,
+.status-pending a,
+.status-approved a,
+.status-declined a {
+  color: inherit;
+  text-decoration: underline;
 }

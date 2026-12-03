@@ -13,11 +13,11 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/form_a.css') }}">
     <style>
       .date-warning {
-        border: 2px solid #d9534f !important;
-        background: #fff7f7;
+        border: 2px solid var(--danger) !important;
+        background: var(--surface-lowest);
       }
       .date-format-hint {
-        color: #d9534f;
+        color: var(--danger);
         font-size: 0.9em;
         margin-top: 2px;
       }
@@ -35,7 +35,7 @@
     }
 
     .modal-content {
-      background: white;
+      background: var(--surface-lowest);
       padding: 2rem;
       border-radius: 10px;
       text-align: center;
@@ -45,8 +45,8 @@
     .modal-content button {
       margin-top: 1rem;
       padding: 0.75rem 1.5rem;
-      background-color: var(--accent, #F26522);
-      color: white;
+      background-color: var(--accent, var(--jbs-orange));
+      color: var(--on-jbs-orange);
       border: none;
       border-radius: 6px;
       cursor: pointer;
@@ -61,7 +61,7 @@
 
     .progress-bar {
       height: 10px;
-      background-color: #ddd;
+      background-color: var(--surface-tint);
       border-radius: 5px;
       overflow: hidden;
       margin-bottom: 2rem;
@@ -69,7 +69,7 @@
 
     .progress-fill {
       height: 100%;
-      background-color: #022169;
+      background-color: var(--jbs-navy);
       width: 98%;
     }
   </style>

@@ -1,14 +1,4 @@
 @import url("/static/css/ui-polish.css?v=2");
-:root {
-    --jbs-orange: #ef820d;
-    --jbs-teal: #022169;
-    --jbs-purple: #4F2365;
-    --jbs-yellow: #FFCB05;
-    --jbs-grey: #7e8085;
-    --white: #ffffff;
-    --black: #000000;
-    --accent: #F26522;
-  }
   
   /* Reset and base */
   * {
@@ -32,7 +22,7 @@
   /* Navbar */
   .navbar {
     background-color: var(--jbs-orange);
-    color: var(--white);
+    color: var(--var(--on-jbs-orange));
     padding: 1rem;
   }
 
@@ -83,7 +73,7 @@
 
   .progress-bar {
     width: 100%;
-    background-color: #ddd;
+    background-color: var(--border);
     border-radius: 20px;
     overflow: hidden;
     margin: 1rem 0;
@@ -91,9 +81,9 @@
 
   .progress-fill {
     height: 20px;
-    background-color: var(--jbs-teal);
+    background-color: var(--jbs-navy);
     width: 14.28%; /* 1 out of 7 steps */
-    color: white;
+    color: var(--on-jbs-navy);
     text-align: center;
     font-size: 0.85rem;
     line-height: 20px;
@@ -171,17 +161,17 @@
   }
 
   .table-style th {
-    background-color: var(--jbs-teal);
-    color: var(--white);
+    background-color: var(--jbs-navy);
+    color: var(--var(--on-jbs-navy));
     text-align: left;
   }
 
 .table tr:nth-child(even) {
-    background-color: #f8f9fa; /* light grey */
+    background-color: var(--surface-alt); /* light grey */
 }
 
 .table tr:nth-child(odd) {
-  background-color: #ffffff; /* white */
+  background-color: var(--surface-lowest); /* white */
 }
   
   /* Buttons */
@@ -199,7 +189,7 @@
   font-weight: 600;
   border: none;
   border-radius: 6px;
-  color: #fff;
+  color: var(--on-fill);
   cursor: pointer;
   transition: background-color 0.3s ease;
 }
@@ -211,19 +201,19 @@
 
 /* Approve */
 .approve-btn {
-  background-color: #d95900; 
+  background-color: var(--jbs-orange); 
   border-color: none;
   padding: 12px 24px;
-  color: white;
+  color: var(--on-jbs-orange);
   text-decoration: none;
   font-weight: bold;
   border-radius: 8px;
 }
 
 .revise-btn {
-  background-color: #040404;
+  background-color: var(--scrim);
   padding: 12px 24px;
-  color: white;
+  color: var(--on-fill);
   text-decoration: none;
   font-weight: bold;
   border-radius: 8px;
@@ -231,26 +221,26 @@
 
 /* Approve Button */
 .btn-approve {
-  background-color: #218f4f; 
-  color: white;
+  background-color: var(--success); 
+  color: var(--on-fill);
 }
 
 /* Minor Changes */
 .btn-minor {
-  background-color: #7D7008;
-  color: #212529;
+  background-color: var(--jbs-yellow);
+  color: var(--text);
 }
 
 
 /* Resubmission */
 .btn-resubmit {
-  background-color: #173d75; 
+  background-color: var(--jbs-navy); 
 }
 
 
 /* Reject */
 .btn-reject {
-  background-color: #c90808;
+  background-color: var(--danger);
 }
   
   /* Footer */
@@ -258,7 +248,7 @@
     text-align: center;
     margin-top: 3rem;
     background-color: var(--jbs-orange);
-    color: var(--white);
+    color: var(--var(--on-jbs-orange));
     padding: 0.5rem;
   }
   
@@ -276,8 +266,8 @@
     .btn-logout {
       display: inline-block;
       padding: 12px 24px;
-      background-color: #000000;
-      color: white;
+      background-color: var(--scrim);
+      color: var(--on-fill);
       text-decoration: none;
       font-weight: bold;
       border-radius: 8px;
@@ -297,34 +287,34 @@
 
     th,
     td {
-      border: 1px solid #ccc;
+      border: 1px solid var(--border);
       padding: 10px;
       text-align: left;
     }
 
     th {
-      background: #f0f0f0;
+      background: var(--surface-tint);
     }
   
     tr:nth-child(even) {
-    background-color: #f8f9fa; /* light grey */
+    background-color: var(--surface-alt); /* light grey */
     }
 
     tr:nth-child(odd) {
-      background-color: #ffffff; /* white */
+      background-color: var(--surface-lowest); /* white */
     }
 
 .form-answer {
   display: inline-block;
   font-size: 20px;
-  background-color: #f8f9fa; /* light grey background */
+  background-color: var(--surface-alt); /* light grey background */
   padding: 8px 12px;
   border-radius: 6px;
   margin-top: 4px;
   font-weight: 600;
-  color: #333;
+  color: var(--text);
   width: 100%;
-  border: #939598 1px solid;
+  border: var(--border-strong) 1px solid;
 }
 
 
