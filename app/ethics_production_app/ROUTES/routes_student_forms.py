@@ -1082,21 +1082,21 @@ def form_b_sec3():
             return redirect(url_for('student_dashboard'))
 
         # GET request
-        return render_template('form_b_section3.html', messages=[], show_modal=False)
+        return render_template('form-b-section3.html', messages=[], show_modal=False)
 
     except SQLAlchemyError as e:
         db_session.rollback()
         app.logger.error(f"Database error in form_b_sec3: {e}")
         traceback.print_exc()
         flash("❌ Database error occurred. Please try again.", "danger")
-        return render_template('form_b_section3.html', messages=[], show_modal=False), 500
+        return render_template('form-b-section3.html', messages=[], show_modal=False), 500
 
     except Exception as e:
         db_session.rollback()
         app.logger.error(f"Unexpected error in form_b_sec3: {e}")
         traceback.print_exc()
         flash("⚠️ An unexpected error occurred. Please try again.", "danger")
-        return render_template('form_b_section3.html', messages=[], show_modal=False), 500
+        return render_template('form-b-section3.html', messages=[], show_modal=False), 500
 
 
 

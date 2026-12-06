@@ -77,6 +77,15 @@ class EthicsRouteSmokeTests(unittest.TestCase):
                 if '/power/bi/' in path:
                     self.assertIn(b'workflow.supervisor@demo.test', response.data)
 
+    def test_rec_form_b_month_filter_is_sqlite_compatible(self):
+        response = self.client_for('workflow.hdc@demo.test').get(
+            '/ethics_reviewer_committee_form_b'
+            '?year=2026&month=2026-11&filter_applied=false'
+        )
+
+        self.assertEqual(200, response.status_code)
+        self.assertIn(b'Form B', response.data)
+
     def test_excel_exports_are_valid_workbooks(self):
         from openpyxl import load_workbook
 

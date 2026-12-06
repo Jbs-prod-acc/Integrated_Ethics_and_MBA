@@ -3006,7 +3006,7 @@ def _apply_forma_autosave_payload(form, form_payload, section='all', include_dec
             if section == 'all' and paradigm_field not in data:
                 setattr(form, paradigm_field, False)
 
-        for key in ['paradigm_explanation', 'design', 'participants_description', 'duration_timing', 'contact_details_method', 'conflict_explanation', 'questionnaire_type', 'permission_obtained', 'open_source', 'instrument_attachment_reason', 'interview_type', 'interview_recording', 'focus_recording', 'observation_details', 'documents_details', 'other_details', 'data_collection_procedure', 'data_collectors', 'intervention_details', 'sensitive_data', 'translator_procedure', 'data_nature', 'data_origin', 'access_conditions', 'personal_info', 'personal_info_comment', 'data_anonymized', 'anonymization_comment', 'shortcomings_reported', 'limitations_reporting', 'methodology_alignment', 'data_acknowledgment', 'secondary_data_type']:
+        for key in ['paradigm_explanation', 'design', 'participants_description', 'duration_timing', 'contact_details_method', 'conflict_explanation', 'questionnaire_type', 'permission_obtained', 'open_source', 'instrument_attachment_reason', 'interview_type', 'interview_recording', 'focus_recording', 'observation_details', 'documents_details', 'other_details', 'data_collection_procedure', 'data_collectors', 'intervention_details', 'sensitive_data', 'translator_procedure', 'data_nature', 'data_origin', 'access_conditions', 'personal_info', 'personal_info_comment', 'data_anonymized', 'anonymization_comment', 'public_data_description', 'shortcomings_reported', 'limitations_reporting', 'methodology_alignment', 'data_acknowledgment', 'secondary_data_type']:
             if key in data and hasattr(form, key):
                 setattr(form, key, data.get(key, ''))
 
@@ -3895,18 +3895,28 @@ def register():
                 # Hash the password before storing (replace with proper hash function)
                 # Example: password = generate_password_hash(password)
 
-                # Create new user
-                new_user = User(
+                # Insert through the shared table so required integrated defaults
+                # are populated without enrolling the applicant in MBA.
+                from app.models import MbaUser
+                user_id = str(uuid.uuid4())
+                name_parts = full_name.split(maxsplit=1)
+                db_session.execute(MbaUser.__table__.insert().values(
+                    user_id=user_id,
                     full_name=full_name,
+                    first_name=name_parts[0] if name_parts else '',
+                    last_name=name_parts[1] if len(name_parts) > 1 else '',
                     student_number=student_number,
                     email=email,
-                    password=password,  # ⚠️ Replace with hashed version
-                    role=UserRole.STUDENT
-                )
-
-                db_session.add(new_user)
+                    password=User.hash_password(password),
+                    role='STUDENT',
+                    mba_role=None,
+                    mba_access=False,
+                    ethics_access=True,
+                    ethics_role='student',
+                    authenticate_student='false',
+                    authenticated_student=False,
+                ))
                 db_session.commit()
-
                 stored_user = db_session.query(User).filter_by(email=email).first()
                 session['pending_registration_declaration_user_id'] = stored_user.user_id
                 return redirect(url_for('applicant_registration_declaration'))
@@ -8170,21 +8180,21 @@ def form_b_sec3():
             return redirect(url_for('student_dashboard'))
 
         # GET request
-        return render_template('form_b_section3.html', messages=[], show_modal=False)
+        return render_template('form-b-section3.html', messages=[], show_modal=False)
 
     except SQLAlchemyError as e:
         db_session.rollback()
         app.logger.error(f"Database error in form_b_sec3: {e}")
         traceback.print_exc()
         flash("❌ Database error occurred. Please try again.", "danger")
-        return render_template('form_b_section3.html', messages=[], show_modal=False), 500
+        return render_template('form-b-section3.html', messages=[], show_modal=False), 500
 
     except Exception as e:
         db_session.rollback()
         app.logger.error(f"Unexpected error in form_b_sec3: {e}")
         traceback.print_exc()
         flash("⚠️ An unexpected error occurred. Please try again.", "danger")
-        return render_template('form_b_section3.html', messages=[], show_modal=False), 500
+        return render_template('form-b-section3.html', messages=[], show_modal=False), 500
 
 
 
@@ -11050,7 +11060,8 @@ def form_d_answers():
     if not user_id:
         return jsonify({'error': 'Unauthorized'}), 401
     form = db_session.query(FormD).filter_by(user_id=user_id).first()
-    return render_template("form_d_answers.html",form=form)
+    flash("Form D answers are not available. Please contact an Ethics administrator for assistance.", "warning")
+    return redirect(url_for("student_dashboard"))
 
 
 

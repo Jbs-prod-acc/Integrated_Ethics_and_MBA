@@ -361,7 +361,7 @@
               <!-- 5.5.8 -->
               <label>5.5.8 What type of public data will be used?</label>
               <textarea name="public_data_description" rows="3" class="form-control"
-                placeholder="e.g., Stats SA, open government data, research archives">{% if formA.public_data_description and formA.public_data_description|string|lower != 'none' %}{{ formA.public_data_description }}{% endif %}</textarea>
+                placeholder="e.g., Stats SA, open government data, research archives">{% if form_data and form_data.public_data_description and form_data.public_data_description|string|lower != 'none' %}{{ form_data.public_data_description }}{% endif %}</textarea>
             </div>
 
   <label>5.5.9 Will data shortcomings/incompleteness be reported?</label>

@@ -29,6 +29,11 @@ body {
   background-attachment: fixed;
 }
 
+body { height: auto; overflow-y: auto; }
+.auth-wrapper { min-height: auto; padding: 2rem 0; }
+.auth-form { max-height: 80vh; overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 767px) { .auth-form { max-height: none; } }
+
 /* @media (min-width: 992px) {
   body { background-position: center -250px; }  
 } */
@@ -75,7 +80,8 @@ body {
 
       <!-- RIGHT: register form -->
       <section class="auth-form">
-        <h2 class="centered-text mb-3">Register</h2>
+        <h2 class="centered-text mb-3">Register Ethics applicant</h2>
+        <p>No MBA enrolment is required. Administrator activation is required before sign-in.</p>
         <p id="message" style="color: rgb(161,146,146);"></p>
 
         {% if messages %}
@@ -112,79 +118,6 @@ body {
 
   <script>
 
-    window.addEventListener('DOMContentLoaded', async function () {
-      const response = await fetch("{{ url_for('get_supervisors') }}");
-      const supervisors = await response.json();
-
-      const select = document.getElementById('supervisors');
-      select.length = 1; // keep placeholder
-      supervisors.forEach(sup => {
-        const option = document.createElement('option');
-        option.value = sup.user_id;
-        option.textContent = sup.full_name;
-        option.setAttribute('data-email', sup.email);
-        select.appendChild(option);
-      });
-
-    window.addEventListener('DOMContentLoaded', async function () {
-      const response = await fetch("{{ url_for('get_supervisors') }}");
-      const supervisors = await response.json();
-
-      const select = document.getElementById('supervisors');
-      select.length = 1; // keep placeholder
-      supervisors.forEach(sup => {
-        const option = document.createElement('option');
-        option.value = sup.user_id;
-        option.textContent = sup.full_name;
-        option.setAttribute('data-email', sup.email);
-        select.appendChild(option);
-      });
-
-      document.getElementById('supervisors').addEventListener('change', function () {
-        const selected = this.options[this.selectedIndex];
-        const email = selected.getAttribute('data-email') || '';
-        document.getElementById('sup-email').value = email;
-      });
-    });
-
-    const input = document.getElementById('password');
-    const tooltip = document.getElementById('passHint');
-    if (input && tooltip) {
-      input.addEventListener('focus', () => tooltip.classList.add('visible'));
-      input.addEventListener('blur', () => tooltip.classList.remove('visible'));
-    }
-      document.getElementById('supervisors').addEventListener('change', function () {
-        const selected = this.options[this.selectedIndex];
-        const email = selected.getAttribute('data-email') || '';
-        document.getElementById('sup-email').value = email;
-      });
-    });
-
-    const registerForm = document.getElementById('registerForm');
-    const passwordInput = document.getElementById('password');
-    const confirmPasswordInput = document.getElementById('confirm-password');
-    const messageEl = document.getElementById('message');
-
-    if (registerForm && passwordInput && confirmPasswordInput) {
-      registerForm.addEventListener('submit', function (event) {
-        if (passwordInput.value !== confirmPasswordInput.value) {
-          event.preventDefault();
-          messageEl.textContent = 'Passwords do not match.';
-          confirmPasswordInput.focus();
-          return;
-        }
-        messageEl.textContent = '';
-      });
-    }
-// Hide alert after 3 seconds
-    setTimeout(function() {
-      const alert = document.getElementById('alertMessage');
-      if (alert) {
-        alert.classList.remove('show'); // Bootstrap fade out
-        alert.classList.add('fade'); // add fade class
-        alert.style.display = 'none'; // or use .remove() if you prefer
-      }
-    }, 3000); // 3000ms = 3 seconds
   </script>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

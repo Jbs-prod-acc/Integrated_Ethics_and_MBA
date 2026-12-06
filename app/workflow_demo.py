@@ -53,6 +53,7 @@ STUDENT_STAGE_ACCOUNTS = tuple(
 )
 
 WORKFLOW_ACCOUNTS = (
+    {"email": "ethics.standalone@demo.test", "name": "Standalone Ethics Applicant", "ethics_role": "STUDENT"},
     {"email": "workflow.student@demo.test", "name": "Thandi Workflow", "mba_role": "student", "ethics_role": "STUDENT"},
     {"email": "workflow.supervisor@demo.test", "name": "Prof Sam Supervisor", "mba_role": "scholar", "scholar_role": "supervisor", "ethics_role": "SUPERVISOR"},
     {"email": "workflow.examiner1@demo.test", "name": "Dr Eva Examiner", "mba_role": "examiner"},
