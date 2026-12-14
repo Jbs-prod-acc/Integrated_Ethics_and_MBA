@@ -325,7 +325,7 @@
   <label>5.5.5 What are the access conditions?</label>
   <textarea name="access_conditions" class="form-control" rows="3" placeholder="Access terms, licenses, restrictions, etc."></textarea>
 
-  <label>5.5.6 Does the database contain personal information/identifiers?</label>
+  <label>5.5.6 Does the data contain personal information/identifiers?</label>
   <div class="d-flex gap-4">
     <label class="form-check-label">
       <input type="radio" name="personal_info" value="Yes" onchange="togglePersonalInfo()"> Yes
@@ -361,10 +361,10 @@
               <!-- 5.5.8 -->
               <label>5.5.8 What type of public data will be used?</label>
               <textarea name="public_data_description" rows="3" class="form-control"
-                placeholder="e.g., Stats SA, open government data, research archives">{% if form_data and form_data.public_data_description and form_data.public_data_description|string|lower != 'none' %}{{ form_data.public_data_description }}{% endif %}</textarea>
+                placeholder="e.g., Stats SA, open government data, research archives">{% if form_data and form_data.public_data_description and form_data.public_data_description|string|trim|lower not in ['none', 'null'] %}{{ form_data.public_data_description }}{% endif %}</textarea>
             </div>
 
-  <label>5.5.9 Will data shortcomings/incompleteness be reported?</label>
+  <label>5.5.9 Are there any known or anticipated shortcomings, gaps, missing values, inconsistencies, or other incompleteness in the secondary data?</label>
   <div class="d-flex gap-4">
     <label class="form-check-label">
       <input type="radio" name="shortcomings_reported" value="Yes"> Yes
@@ -374,8 +374,8 @@
     </label>
   </div>
 
-  <label>5.5.10 How will data limitations be reported?</label>
-  <textarea name="limitations_reporting" class="form-control" rows="3" placeholder="Explain methods to manage missing or incomplete data."></textarea>
+  <label>5.5.10 Explain your Yes/No answer. If Yes, describe the shortcomings and how they will be reported or managed. If No, explain how data completeness was assessed.</label>
+  <textarea name="limitations_reporting" class="form-control" rows="3" placeholder="Explain your answer and how data completeness, gaps, or limitations will be assessed, reported, and managed."></textarea>
 
   <label>5.5.11 Is the research methodology and design aligned with secondary data use?</label>
   <div class="d-flex gap-4">

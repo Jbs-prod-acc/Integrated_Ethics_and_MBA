@@ -1026,7 +1026,7 @@
 
 
         {% if formA.personal_info is not none and formA.personal_info|string|trim %}
-        <label>5.5.6 Does the database contain personal information/identifiers?</label><br>
+        <label>5.5.6 Does the data contain personal information/identifiers?</label><br>
         <span class="form-answer">{{ formA.personal_info|yes_no }}</span>
         {% endif %}
 
@@ -1049,12 +1049,12 @@
 
 
         {% if formA.shortcomings_reported %}
-        <label>5.5.9 Will data shortcomings/incompleteness be reported?</label><br>
+        <label>5.5.9 Are there any known or anticipated shortcomings, gaps, missing values, inconsistencies, or other incompleteness in the secondary data?</label><br>
         <span class="form-answer">Yes</span>
         {% endif %}
 
         {% if formA.limitations_reporting %}
-        <label>5.5.10 How will data limitations be reported?</label><br>
+        <label>5.5.10 Explanation of the Yes/No answer, including how data completeness, gaps, or limitations will be assessed, reported, and managed:</label><br>
         <span class="form-answer">{{ formA.limitations_reporting }}</span>
         {% endif %}
 

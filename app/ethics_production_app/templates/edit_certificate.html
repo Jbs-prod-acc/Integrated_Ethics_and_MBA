@@ -62,6 +62,31 @@
         <div class="col-md-6"><label class="form-label fw-semibold" for="email">Contact email</label><input id="email" class="form-control" type="email" name="email" value="{{ certificate_details.certificate_email or 'jbssubmissions@uj.ac.za' }}" required></div>
       </div>
 
+      <div class="border rounded p-3 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+          <div>
+            <h3 class="h5 mb-0">Optional content before the standard conditions</h3>
+            <div class="field-help">Add ordered sections and indented subsections below the certificate table. Leave this empty to omit the block entirely.</div>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="button" id="add-intro-section" class="btn btn-sm btn-outline-primary">Add section</button>
+            <button type="button" id="add-intro-subsection" class="btn btn-sm btn-outline-secondary">Add subsection</button>
+          </div>
+        </div>
+        <div id="intro-sections-list" class="vstack gap-2">
+          {% for section in certificate_intro_sections %}
+          <div class="intro-section-row input-group">
+            <select name="intro_levels[]" class="form-select flex-grow-0" style="max-width:145px" aria-label="Content level">
+              <option value="section" {% if section.level == 'section' %}selected{% endif %}>Section</option>
+              <option value="subsection" {% if section.level == 'subsection' %}selected{% endif %}>Subsection</option>
+            </select>
+            <textarea name="intro_texts[]" class="form-control" rows="2" placeholder="Enter optional certificate content">{{ section.text }}</textarea>
+            <button type="button" class="btn btn-outline-danger remove-intro-section">Remove</button>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
       <div class="d-flex justify-content-between align-items-center mb-2"><div><h3 class="h5 mb-0">Certificate conditions</h3><div class="field-help">Edit, remove, or add conditions before issuing.</div></div><button type="button" id="add-condition" class="btn btn-sm btn-outline-primary">Add condition</button></div>
       <ol id="conditions-list" class="ps-4">
         {% for condition in certificate_conditions %}
@@ -74,6 +99,7 @@
       <button type="submit" class="btn btn-primary">Save {{ 'changes' if certificate_details.certificate_code else 'draft' }}</button>
       {% if certificate_details.certificate_code %}<a class="btn btn-outline-primary" href="{{ url_for('edited_certificate', id=certificate_details.form_id) }}" target="_blank">Preview certificate</a>{% endif %}
       {% if certificate_details.certificate_code and certificate_is_draft %}
+        <button type="submit" class="btn btn-outline-danger" form="delete-certificate-draft-form" onclick="return confirm('Delete this certificate draft? The student ethics application will remain, but all saved certificate details and its clearance code will be removed.')">Delete draft</button>
         <button type="submit" class="btn btn-success ms-md-auto" form="issue-certificate-form" onclick="return confirm('Issue this certificate now? You should preview and check it first.')">Issue certificate</button>
       {% elif certificate_details.certificate_issued and not certificate_details.certificate_received %}
         <button type="submit" class="btn btn-success ms-md-auto" form="send-certificate-form" onclick="return confirm('Send this issued certificate to the student now?')">Send to student</button>
@@ -82,11 +108,26 @@
   </form>
 
   {% if certificate_details.certificate_code and certificate_is_draft %}<form id="issue-certificate-form" method="post" action="{{ url_for('issue_certificate', id=certificate_details.form_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"></form>{% endif %}
+  {% if certificate_details.certificate_code and certificate_is_draft %}<form id="delete-certificate-draft-form" method="post" action="{{ url_for('delete_certificate_draft', id=certificate_details.form_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"></form>{% endif %}
   {% if certificate_details.certificate_issued and not certificate_details.certificate_received %}<form id="send-certificate-form" method="post" action="{{ url_for('send_certificate', id=certificate_details.form_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"></form>{% endif %}
 </main>
 
 <script>
   const list = document.getElementById('conditions-list');
+  const introList = document.getElementById('intro-sections-list');
+  const addIntroRow = (level) => {
+    const row = document.createElement('div');
+    row.className = 'intro-section-row input-group';
+    row.innerHTML = `<select name="intro_levels[]" class="form-select flex-grow-0" style="max-width:145px" aria-label="Content level"><option value="section">Section</option><option value="subsection">Subsection</option></select><textarea name="intro_texts[]" class="form-control" rows="2" placeholder="Enter optional certificate content"></textarea><button type="button" class="btn btn-outline-danger remove-intro-section">Remove</button>`;
+    row.querySelector('select').value = level;
+    introList.appendChild(row);
+    row.querySelector('textarea').focus();
+  };
+  document.getElementById('add-intro-section').addEventListener('click', () => addIntroRow('section'));
+  document.getElementById('add-intro-subsection').addEventListener('click', () => addIntroRow('subsection'));
+  introList.addEventListener('click', (event) => {
+    if (event.target.classList.contains('remove-intro-section')) event.target.closest('.intro-section-row').remove();
+  });
   document.getElementById('calculate-end-date').addEventListener('click', () => {
     const years = Number(document.getElementById('valid_years').value || 1);
     const endDate = new Date();

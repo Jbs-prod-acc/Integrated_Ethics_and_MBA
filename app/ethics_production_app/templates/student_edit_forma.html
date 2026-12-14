@@ -1218,7 +1218,7 @@
               placeholder="Access terms, licenses, restrictions, etc.">{% if formA.access_conditions and formA.access_conditions|string|lower != 'none' %}{{ formA.access_conditions }}{% endif %}</textarea>
 
             <!-- 5.5.6 -->
-            <label>5.5.6 Does the database contain personal information/identifiers?</label><br>
+            <label>5.5.6 Does the data contain personal information/identifiers?</label><br>
             <div class="d-flex gap-4 toggle-checkbox-group" data-group-name="personal_info">
               <input type="hidden" name="personal_info"
                 value="{{ formA.personal_info|yes_no if formA.personal_info is not none else '' }}">
@@ -1260,7 +1260,7 @@
               <textarea name="public_data_description" rows="3" class="form-control"
                 placeholder="e.g., Stats SA, open government data, research archives">{% if formA.public_data_description and formA.public_data_description|string|lower != 'none' %}{{ formA.public_data_description }}{% endif %}</textarea>
             </div>
-            <label>5.5.9 Will data shortcomings/incompleteness be reported?</label><br>
+            <label>5.5.9 Are there any known or anticipated shortcomings, gaps, missing values, inconsistencies, or other incompleteness in the secondary data?</label><br>
             <div class="d-flex gap-4 toggle-checkbox-group" data-group-name="shortcomings_reported">
               <input type="hidden" name="shortcomings_reported"
                 value="{{ formA.shortcomings_reported if formA.shortcomings_reported is not none else '' }}">
@@ -1270,9 +1270,9 @@
                 %}checked{% endif %}> No</label>
             </div>
 
-            <label>5.5.10 How will data limitations be reported?</label>
+            <label>5.5.10 Explain your Yes/No answer. If Yes, describe the shortcomings and how they will be reported or managed. If No, explain how data completeness was assessed.</label>
             <textarea name="limitations_reporting" rows="3" class="form-control"
-              placeholder="Explain methods to manage missing or incomplete data.">{% if formA.limitations_reporting and formA.limitations_reporting|string|lower != 'none' %}{{ formA.limitations_reporting }}{% endif %}</textarea>
+              placeholder="Explain your answer and how data completeness, gaps, or limitations will be assessed, reported, and managed.">{% if formA.limitations_reporting and formA.limitations_reporting|string|lower != 'none' %}{{ formA.limitations_reporting }}{% endif %}</textarea>
 
             <label>5.5.11 Is the research methodology and design aligned with secondary data use?</label><br>
             <div class="d-flex gap-4 toggle-checkbox-group" data-group-name="methodology_alignment">

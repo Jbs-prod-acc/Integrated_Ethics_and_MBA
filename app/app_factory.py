@@ -307,6 +307,7 @@ def _ensure_ethics_postgres_columns(app):
                 ("student_feedback_submitted_at", "TIMESTAMP WITH TIME ZONE"),
                 ("student_feedback_source_form_id", "VARCHAR(255)"),
                 ("ethics_decision", "VARCHAR(80)"),
+                ("certificate_intro_sections", "TEXT"),
             ):
                 db.session.execute(
                     text(

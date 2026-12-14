@@ -137,6 +137,17 @@
         <small>CODE 01 - Approved CODE 02 - Approved with suggestions without re-submission 
             CODE 03 - Referred back CODE 04 - Disapproved, cannot re-submit </small>
         <br>
+        {% if certificate_intro_sections %}
+        <div class="certificate-intro-sections mt-4">
+            {% for section in certificate_intro_sections %}
+                {% if section.level == 'subsection' %}
+                <div style="margin: 0 0 10px 30px;">&bull;&nbsp; {{ section.text }}</div>
+                {% else %}
+                <p style="margin: 14px 0 8px 0;">{{ section.text }}</p>
+                {% endif %}
+            {% endfor %}
+        </div>
+        {% endif %}
         <div class="conditions mt-5">
             <p>The researcher may now commence with the study provided that:</p>
             {% if certificate_details.certificate_condition_1%}

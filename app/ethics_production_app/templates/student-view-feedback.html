@@ -276,7 +276,7 @@
                   <td><span id="org_permission_status">{{view_form.review_org_permission_status}}</span></td>
                   <td><span id="org_permission_comments">{{view_form.review_org_permission_comments}}</span></td>
                   <td>
-                    {% if view_form.review_org_permission_status|lower == 'no' and student_feedback_ready %}
+                    {% if (view_form.review_org_permission_status|trim|lower in ['yes', 'no', 'none', 'null', ''] or view_form.review_org_permission_comments) and student_feedback_ready %}
                     <textarea class="form-control" name="student_org_permission_comment" form="studentFeedbackForm" rows="3" required placeholder="Explain how you addressed this item.">{{student_response_form.student_org_permission_comment or ''}}</textarea>
                     {% else %}<span class="text-muted">Not required</span>{% endif %}
                   </td>
@@ -289,7 +289,7 @@
                   <td><span id="waiver_status">{{view_form.review_waiver_status}}</span></td>
                   <td><span id="waiver_comments">{{view_form.review_waiver_comments}}</span></td>
                   <td>
-                    {% if view_form.review_waiver_status|lower == 'no' and student_feedback_ready %}
+                    {% if (view_form.review_waiver_status|trim|lower in ['yes', 'no', 'none', 'null', ''] or view_form.review_waiver_comments) and student_feedback_ready %}
                     <textarea class="form-control" name="student_waiver_comment" form="studentFeedbackForm" rows="3" required placeholder="Explain how you addressed this item.">{{student_response_form.student_waiver_comment or ''}}</textarea>
                     {% else %}<span class="text-muted">Not required</span>{% endif %}
                   </td>
@@ -303,7 +303,7 @@
                   <td><span id="form_status">{{view_form.form_status}}</span></td>
                   <td><span id="form_comments">{{view_form.review_form_comments}}</span></td>
                   <td>
-                    {% if (view_form.form_status|lower == 'no' or view_form.review_form_status|lower == 'no') and student_feedback_ready %}
+                    {% if (view_form.form_status|trim|lower in ['yes', 'no', 'none', 'null', ''] or view_form.review_form_status|trim|lower in ['yes', 'no', 'none', 'null', ''] or view_form.review_form_comments) and student_feedback_ready %}
                     <textarea class="form-control" name="student_form_comment" form="studentFeedbackForm" rows="3" required placeholder="Explain how you addressed this item.">{{student_response_form.student_form_comment or ''}}</textarea>
                     {% else %}<span class="text-muted">Not required</span>{% endif %}
                   </td>
@@ -318,7 +318,7 @@
                   <td><span id="questions_status">{{view_form.review_questions_status}}</span></td>
                   <td><span id="questions_comments">{{view_form.review_questions_comments}}</span></td>
                   <td>
-                    {% if view_form.review_questions_status|lower == 'no' and student_feedback_ready %}
+                    {% if (view_form.review_questions_status|trim|lower in ['yes', 'no', 'none', 'null', ''] or view_form.review_questions_comments) and student_feedback_ready %}
                     <textarea class="form-control" name="student_questions_comment" form="studentFeedbackForm" rows="3" required placeholder="Explain how you addressed this item.">{{student_response_form.student_questions_comment or ''}}</textarea>
                     {% else %}<span class="text-muted">Not required</span>{% endif %}
                   </td>
@@ -331,7 +331,7 @@
                   <td><span id="consent_status">{{view_form.review_consent_status}}</td>
                   <td><span id="consent_comments">{{view_form.review_consent_comments}}</span></td>
                   <td>
-                    {% if view_form.review_consent_status|lower == 'no' and student_feedback_ready %}
+                    {% if (view_form.review_consent_status|trim|lower in ['yes', 'no', 'none', 'null', ''] or view_form.review_consent_comments) and student_feedback_ready %}
                     <textarea class="form-control" name="student_consent_comment" form="studentFeedbackForm" rows="3" required placeholder="Explain how you addressed this item.">{{student_response_form.student_consent_comment or ''}}</textarea>
                     {% else %}<span class="text-muted">Not required</span>{% endif %}
                   </td>
@@ -344,7 +344,7 @@
                   <td><span id="proposal_status">{{view_form.review_proposal_status}}</td>
                   <td><span id="proposal_comments">{{view_form.review_proposal_comments}}</span></td>
                   <td>
-                    {% if view_form.review_proposal_status|lower == 'no' and student_feedback_ready %}
+                    {% if (view_form.review_proposal_status|trim|lower in ['yes', 'no', 'none', 'null', ''] or view_form.review_proposal_comments) and student_feedback_ready %}
                     <textarea class="form-control" name="student_proposal_comment" form="studentFeedbackForm" rows="3" required placeholder="Explain how you addressed this item.">{{student_response_form.student_proposal_comment or ''}}</textarea>
                     {% else %}<span class="text-muted">Not required</span>{% endif %}
                   </td>
@@ -390,7 +390,7 @@
                 <td><span id="org_permission_status">{{view_form.review_org_permission_status1}}</span></td>
                 <td><span id="org_permission_comments">{{view_form.review_org_permission_comments1}}</span></td>
                 <td>
-                  {% if view_form.review_org_permission_status1|lower == 'no' and student_feedback_ready %}
+                  {% if (view_form.review_org_permission_status1|trim|lower in ['yes', 'no', 'none', 'null', ''] or view_form.review_org_permission_comments1) and student_feedback_ready %}
                   <textarea class="form-control" name="student_org_permission_comment" form="studentFeedbackForm" rows="3" required placeholder="Explain how you addressed this item.">{{student_response_form.student_org_permission_comment or ''}}</textarea>
                   {% else %}<span class="text-muted">Not required</span>{% endif %}
                 </td>
@@ -403,7 +403,7 @@
                 <td><span id="waiver_status">{{view_form.review_waiver_status1}}</span></td>
                 <td><span id="waiver_comments">{{view_form.review_waiver_comments1}}</span></td>
                 <td>
-                  {% if view_form.review_waiver_status1|lower == 'no' and student_feedback_ready %}
+                  {% if (view_form.review_waiver_status1|trim|lower in ['yes', 'no', 'none', 'null', ''] or view_form.review_waiver_comments1) and student_feedback_ready %}
                   <textarea class="form-control" name="student_waiver_comment" form="studentFeedbackForm" rows="3" required placeholder="Explain how you addressed this item.">{{student_response_form.student_waiver_comment or ''}}</textarea>
                   {% else %}<span class="text-muted">Not required</span>{% endif %}
                 </td>
@@ -417,7 +417,7 @@
                 <td><span id="form_status">{{view_form.form_status1}}</span></td>
                 <td><span id="form_comments">{{view_form.review_form_comments1}}</span></td>
                 <td>
-                  {% if (view_form.form_status1|lower == 'no' or view_form.review_form_status1|lower == 'no') and student_feedback_ready %}
+                  {% if (view_form.form_status1|trim|lower in ['yes', 'no', 'none', 'null', ''] or view_form.review_form_status1|trim|lower in ['yes', 'no', 'none', 'null', ''] or view_form.review_form_comments1) and student_feedback_ready %}
                   <textarea class="form-control" name="student_form_comment" form="studentFeedbackForm" rows="3" required placeholder="Explain how you addressed this item.">{{student_response_form.student_form_comment or ''}}</textarea>
                   {% else %}<span class="text-muted">Not required</span>{% endif %}
                 </td>
@@ -432,7 +432,7 @@
                 <td><span id="questions_status">{{view_form.review_questions_status1}}</span></td>
                 <td><span id="questions_comments">{{view_form.review_questions_comments1}}</span></td>
                 <td>
-                  {% if view_form.review_questions_status1|lower == 'no' and student_feedback_ready %}
+                  {% if (view_form.review_questions_status1|trim|lower in ['yes', 'no', 'none', 'null', ''] or view_form.review_questions_comments1) and student_feedback_ready %}
                   <textarea class="form-control" name="student_questions_comment" form="studentFeedbackForm" rows="3" required placeholder="Explain how you addressed this item.">{{student_response_form.student_questions_comment or ''}}</textarea>
                   {% else %}<span class="text-muted">Not required</span>{% endif %}
                 </td>
@@ -445,7 +445,7 @@
                 <td><span id="consent_status">{{view_form.review_consent_status1}}</td>
                 <td><span id="consent_comments">{{view_form.review_consent_comments1}}</span></td>
                 <td>
-                  {% if view_form.review_consent_status1|lower == 'no' and student_feedback_ready %}
+                  {% if (view_form.review_consent_status1|trim|lower in ['yes', 'no', 'none', 'null', ''] or view_form.review_consent_comments1) and student_feedback_ready %}
                   <textarea class="form-control" name="student_consent_comment" form="studentFeedbackForm" rows="3" required placeholder="Explain how you addressed this item.">{{student_response_form.student_consent_comment or ''}}</textarea>
                   {% else %}<span class="text-muted">Not required</span>{% endif %}
                 </td>
@@ -458,7 +458,7 @@
                 <td><span id="proposal_status">{{view_form.review_proposal_status1}}</td>
                 <td><span id="proposal_comments">{{view_form.review_proposal_comments1}}</span></td>
                 <td>
-                  {% if view_form.review_proposal_status1|lower == 'no' and student_feedback_ready %}
+                  {% if (view_form.review_proposal_status1|trim|lower in ['yes', 'no', 'none', 'null', ''] or view_form.review_proposal_comments1) and student_feedback_ready %}
                   <textarea class="form-control" name="student_proposal_comment" form="studentFeedbackForm" rows="3" required placeholder="Explain how you addressed this item.">{{student_response_form.student_proposal_comment or ''}}</textarea>
                   {% else %}<span class="text-muted">Not required</span>{% endif %}
                 </td>

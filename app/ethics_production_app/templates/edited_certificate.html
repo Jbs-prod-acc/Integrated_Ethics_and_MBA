@@ -139,6 +139,18 @@
             </td></tr>
         </table>
 
+        {% if certificate_intro_sections %}
+        <div class="certificate-intro-sections">
+            {% for section in certificate_intro_sections %}
+                {% if section.level == 'subsection' %}
+                <div style="margin: 0 0 10px 30px;">&bull;&nbsp; {{ section.text }}</div>
+                {% else %}
+                <p style="margin: 14px 0 8px 0;">{{ section.text }}</p>
+                {% endif %}
+            {% endfor %}
+        </div>
+        {% endif %}
+
         <div class="conditions">
             <p>The researcher may now commence with the study provided that:</p>
             <ol>

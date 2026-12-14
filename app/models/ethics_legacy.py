@@ -765,6 +765,7 @@ class FormA(Base):
     certificate_email=Column(String(255),nullable=True)
     certificate_received=Column(Boolean,default=False)
     certificate_heading=Column(Text,nullable=True)
+    certificate_intro_sections=Column(Text,nullable=True)
     certificate_modified=Column(Boolean,default=False)
     certificate_condition_1=Column(String(255),nullable=True)
     
@@ -972,6 +973,7 @@ class FormB(Base):
     certificate_email=Column(String(255),nullable=True)
     certificate_received=Column(Boolean,default=False)
     certificate_heading=Column(Text,nullable=True)
+    certificate_intro_sections=Column(Text,nullable=True)
     certificate_modified=Column(Boolean,default=False)
     certificate_condition_1=Column(String(255),nullable=True)
     
@@ -1180,6 +1182,7 @@ class FormC(Base):
     certificate_email=Column(String(255),nullable=True)
     certificate_received=Column(Boolean,default=False)
     certificate_heading=Column(Text,nullable=True)
+    certificate_intro_sections=Column(Text,nullable=True)
     certificate_modified=Column(Boolean,default=False)
     certificate_condition_1=Column(String(255),nullable=True)
     

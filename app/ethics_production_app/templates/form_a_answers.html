@@ -670,7 +670,7 @@
 
 <br><br>
 
-<label>5.5.3.4 Does the database contain personal information/identifiers?</label><br>
+<label>5.5.3.4 Does the data contain personal information/identifiers?</label><br>
 <span class="form-answer">{{ formA.personal_info|yes_no }}</span>
 
 {% if formA.personal_info|yes_no == 'Yes' %}
@@ -690,22 +690,22 @@
 
 <br><br>
 
-<label>5.5.3.11 Will data shortcomings/incompleteness be reported?</label><br>
+<label>5.5.9 Are there any known or anticipated shortcomings, gaps, missing values, inconsistencies, or other incompleteness in the secondary data?</label><br>
 <span class="form-answer">{{ formA.shortcomings_reported or 'Not specified' }}</span>
 
 <br><br>
 
-<label>5.5.3.12 How will data limitations be reported?</label><br>
+<label>5.5.10 Explanation of the Yes/No answer, including how data completeness, gaps, or limitations will be assessed, reported, and managed:</label><br>
 <span class="form-answer">{{ formA.limitations_reporting or 'Not provided' }}</span>
 
 <br><br>
 
-<label>5.5.3.13 Is the research methodology and design aligned with secondary data use?</label><br>
+<label>5.5.11 Is the research methodology and design aligned with secondary data use?</label><br>
 <span class="form-answer">{{ formA.methodology_alignment or 'Not specified' }}</span>
 
 <br><br>
 
-<label>5.5.3.14 How will the original owners of the data be acknowledged?</label><br>
+<label>5.5.12 How will the original owners of the data be acknowledged?</label><br>
 <span class="form-answer">{{ formA.data_acknowledgment or 'Not provided' }}</span>
 
 </section>

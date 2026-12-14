@@ -858,10 +858,27 @@ def student_feedback_row_is_required(form, row_key):
         'consent': ('review_consent_status', 'review_consent_status1'),
         'proposal': ('review_proposal_status', 'review_proposal_status1'),
     }
-    return any(
-        str(getattr(form, field_name, '') or '').strip().lower() == 'no'
+    comment_fields = {
+        'org_permission': ('review_org_permission_comments', 'review_org_permission_comments1'),
+        'waiver': ('review_waiver_comments', 'review_waiver_comments1'),
+        'form': ('review_form_comments', 'review_form_comments1'),
+        'questions': ('review_questions_comments', 'review_questions_comments1'),
+        'consent': ('review_consent_comments', 'review_consent_comments1'),
+        'proposal': ('review_proposal_comments', 'review_proposal_comments1'),
+    }
+    has_eligible_status = any(
+        (
+            'none'
+            if getattr(form, field_name, None) is None
+            else str(getattr(form, field_name)).strip().lower()
+        ) in {'yes', 'no', 'none', 'null', ''}
         for field_name in status_fields[row_key]
     )
+    has_reviewer_comment = any(
+        str(getattr(form, field_name, '') or '').strip()
+        for field_name in comment_fields[row_key]
+    )
+    return has_eligible_status or has_reviewer_comment
 
 
 def get_student_feedback_source_form(user_id, model=FormA, exclude_form_id=None):
@@ -1486,10 +1503,61 @@ def has_all_required_reviews(form):
     return completed_reviewer_count(form) >= assigned_count
 
 
+def get_previous_correction_version(form):
+    """Return the reviewed version that caused this corrected submission."""
+    if not isinstance(form, (FormA, FormB, FormC)):
+        return None
+
+    model = type(form)
+    source_form_id = getattr(form, 'student_feedback_source_form_id', None)
+    if source_form_id and source_form_id != form.form_id:
+        source_form = db_session.query(model).filter_by(
+            form_id=source_form_id,
+            user_id=form.user_id,
+        ).first()
+        if source_form:
+            return source_form
+
+    # Older correction records may predate the explicit source link. Resolve
+    # the immediately preceding submission and accept it only when either the
+    # current record is still marked as resubmitted or that previous version
+    # contains an outcome that required a corrected submission. Supervisor
+    # processing can replace the current "Resubmitted" status, so checking the
+    # previous outcome is required for legacy correction chains.
+    status_values = {
+        str(getattr(form, field_name, '') or '').strip().lower()
+        for field_name in ('status', 'form_supervisor_status')
+    }
+
+    query = db_session.query(model).filter(
+        model.user_id == form.user_id,
+        model.form_id != form.form_id,
+        model.submitted_at.isnot(None),
+    )
+    submitted_at = getattr(form, 'submitted_at', None)
+    if submitted_at is not None:
+        query = query.filter(model.submitted_at < submitted_at)
+    previous_form = query.order_by(
+        model.submitted_at.desc().nullslast(),
+        model.created_at.desc().nullslast(),
+    ).first()
+    if not previous_form:
+        return None
+    if 'resubmitted' in status_values or requires_student_feedback_after_resubmission(previous_form):
+        return previous_form
+    return None
+
+
 def get_admin_reviewer_outcome(form):
     """Return the completed reviewer outcome that requires an admin decision."""
     if not form:
         return ''
+
+    previous_version = get_previous_correction_version(form)
+    if previous_version:
+        previous_outcome = get_admin_reviewer_outcome(previous_version)
+        if previous_outcome == 'approved_with_minor_changes':
+            return previous_outcome
 
     # Older applications can retain a stale second reviewer assignment even
     # after the workflow stored its final reviewer decision. Honour the final
@@ -2607,9 +2675,11 @@ def _create_forma_resubmission_draft(source_form):
     draft.certificate_email = None
     draft.certificate_received = False
     draft.certificate_heading = None
+    draft.certificate_intro_sections = None
     draft.certificate_modified = False
     draft.certificate_condition_1 = None
     draft.visible_to_student = True
+    draft.student_feedback_source_form_id = source_form.form_id
     preserve_single_reviewer_assignment(draft, source_form)
 
     db_session.add(draft)
@@ -2667,6 +2737,8 @@ def _create_resubmission_draft(source_form, model, submission_field_name, declar
     draft.submitted_to_reviewers = False
     draft.submitted_to_rec = False
     draft.visible_to_student = True
+    if hasattr(draft, 'student_feedback_source_form_id'):
+        draft.student_feedback_source_form_id = source_form.form_id
     preserve_single_reviewer_assignment(draft, source_form)
 
     for field_name, empty_value in {
@@ -2680,6 +2752,7 @@ def _create_resubmission_draft(source_form, model, submission_field_name, declar
         'certificate_email': None,
         'certificate_received': False,
         'certificate_heading': None,
+        'certificate_intro_sections': None,
         'certificate_modified': False,
         'certificate_condition_1': None,
     }.items():
@@ -8928,7 +9001,13 @@ def student_edit_forma():
         form, error_response = _get_or_create_forma_resubmission_draft(user_id, form)
         if error_response:
             return error_response
-    elif form is None or (getattr(form, 'submitted_at', None) is not None and not is_student_correction_state(form)):
+    elif form is not None and getattr(form, 'submitted_at', None) is not None:
+        flash(
+            "Your Form A has already been submitted and cannot be edited unless it is returned for corrections.",
+            "warning",
+        )
+        return redirect(url_for('student_dashboard'))
+    elif form is None:
         form, error_response = _get_or_create_forma_draft(user_id, {})
         if error_response:
             return error_response
@@ -9220,12 +9299,16 @@ def student_edit_forma():
                 "form_id": autosave_form.form_id
             })
 
-        feedback_source = get_pending_student_feedback_source(source_form)
+        feedback_source = (
+            get_previous_correction_version(source_form)
+            or get_pending_student_feedback_source(source_form)
+        )
         was_in_corrections = bool(feedback_source) or is_student_correction_state(source_form)
 
-        form = FormA(user_id=user_id)
-        inherit_previous_reviewers(form, FormA, user_id, FormA.submitted_at)
-        db_session.add(form)
+        # The edit route already supplies a persisted draft (and correction
+        # drafts are copies of the reviewed version). Submit that same record
+        # instead of inserting a second Form A and leaving an empty draft behind.
+        form = source_form
 
         populate_form_from_request(form)
 
@@ -9251,11 +9334,14 @@ def student_edit_forma():
             form.ethics_status = None
             form.form_supervisor_status = 'Resubmitted' if was_in_corrections else 'Submitted'
             reset_form_review_feedback(form)
+            if was_in_corrections and feedback_source:
+                form.student_feedback_source_form_id = feedback_source.form_id
         else:
             flash('Declaration section must be completed to submit the form', 'warning')
             return redirect(url_for('student_edit_forma'))
 
         db_session.commit()
+        session['active_forma_id'] = form.form_id
 
         try:
             message = (
@@ -11654,7 +11740,13 @@ def student_view_feedback(id):
     form = get_latest_related_admin_feedback_form(form)
     form = merge_reviewer_feedback_from_related_draft(form)
     response_form = form
-    feedback_required = requires_student_feedback_after_resubmission(form)
+    # Checklist/reviewer feedback must always be respondable, even when the
+    # overall recommendation is blank or uses a value outside the known
+    # resubmission outcomes.
+    feedback_required = (
+        requires_student_feedback_after_resubmission(form)
+        or has_reviewer_feedback(form)
+    )
     feedback_ready = False
 
     if isinstance(form, (FormA, FormB, FormC)) and feedback_required:
@@ -11667,22 +11759,21 @@ def student_view_feedback(id):
             response_form = db_session.query(response_model).filter_by(
                 form_id=response_form_id,
                 user_id=user_id,
-            ).first()
+            ).first() or form
         else:
             response_form = db_session.query(response_model).filter_by(
                 student_feedback_source_form_id=form.form_id,
                 user_id=user_id,
-            ).order_by(response_model.student_feedback_submitted_at.desc().nullslast()).first()
+            ).order_by(
+                response_model.student_feedback_submitted_at.desc().nullslast(),
+                response_model.submitted_at.desc().nullslast(),
+                response_model.created_at.desc().nullslast(),
+            ).first() or form
 
-        feedback_ready = bool(
-            response_form
-            and response_form.form_id != form.form_id
-            and response_form.submitted_at is not None
-            and str(response_form.status or '').strip().lower() == 'resubmitted'
-        )
-        if request.method == 'POST' and not feedback_ready:
-            flash('Submit your corrected form before submitting feedback comments.', 'warning')
-            return redirect(url_for('student_dashboard'))
+        # Students must be able to respond as soon as feedback is released.  If a
+        # corrected/resubmitted form already exists, keep the response on that
+        # form; otherwise store it on the reviewed form itself.
+        feedback_ready = response_form is not None
 
         if request.method == 'POST':
             missing_fields = []
@@ -11721,7 +11812,8 @@ def student_view_feedback(id):
             else:
                 response_form.student_general_comment = general_comment
                 response_form.student_feedback_submitted_at = get_local_time()
-            response_form.student_feedback_source_form_id = form.form_id
+            if response_form.form_id != form.form_id:
+                response_form.student_feedback_source_form_id = form.form_id
             db_session.commit()
             flash('Your feedback comments were submitted to Ethics Admin.', 'success')
             return redirect(url_for('student_dashboard'))
@@ -14422,6 +14514,33 @@ def get_certificate_conditions(record):
     return values or list(DEFAULT_CERTIFICATE_CONDITIONS)
 
 
+def get_certificate_intro_sections(record):
+    """Return the optional ordered pre-condition certificate content."""
+    raw = getattr(record, 'certificate_intro_sections', None)
+    if not raw:
+        return []
+    try:
+        values = json.loads(raw)
+    except (TypeError, ValueError):
+        return []
+    if not isinstance(values, list):
+        return []
+
+    sections = []
+    for value in values:
+        if not isinstance(value, dict):
+            continue
+        text_value = str(value.get('text') or '').strip()
+        if not text_value:
+            continue
+        level = str(value.get('level') or 'section').strip().lower()
+        sections.append({
+            'level': 'subsection' if level == 'subsection' else 'section',
+            'text': text_value,
+        })
+    return sections
+
+
 def save_certificate_draft(record):
     try:
         valid_years = int(request.form.get('valid_years', ''))
@@ -14442,6 +14561,19 @@ def save_certificate_draft(record):
     if not conditions:
         raise ValueError('Add at least one certificate condition.')
 
+    intro_levels = request.form.getlist('intro_levels[]')
+    intro_texts = request.form.getlist('intro_texts[]')
+    intro_sections = []
+    for index, raw_text in enumerate(intro_texts):
+        text_value = str(raw_text or '').strip()
+        if not text_value:
+            continue
+        level = intro_levels[index] if index < len(intro_levels) else 'section'
+        intro_sections.append({
+            'level': 'subsection' if str(level).strip().lower() == 'subsection' else 'section',
+            'text': text_value,
+        })
+
     if not getattr(record, 'certificate_code', None):
         record.certificate_code = generate_clearance_code('JBSREC')
     record.certificate_valid_years = valid_years
@@ -14449,6 +14581,7 @@ def save_certificate_draft(record):
     record.certificate_issuer = (request.form.get('certificate_issuer') or '').strip() or 'JBS Research Ethics Committee'
     record.certificate_email = (request.form.get('email') or '').strip() or 'jbssubmissions@uj.ac.za'
     record.certificate_heading = json.dumps(conditions)
+    record.certificate_intro_sections = json.dumps(intro_sections) if intro_sections else None
     record.certificate_modified = True
     record.certificate_received = False
 
@@ -14474,6 +14607,7 @@ def certificate(id):
         'edit_certificate.html',
         certificate_details=certificate_details,
         certificate_conditions=get_certificate_conditions(certificate_details),
+        certificate_intro_sections=get_certificate_intro_sections(certificate_details),
         certificate_is_draft=not bool(certificate_details.certificate_issued),
     )
 
@@ -14500,8 +14634,49 @@ def modify_certificate(id):
         'edit_certificate.html',
         certificate_details=certificate_details,
         certificate_conditions=get_certificate_conditions(certificate_details),
+        certificate_intro_sections=get_certificate_intro_sections(certificate_details),
         certificate_is_draft=not bool(certificate_details.certificate_issued),
     )
+
+
+@app.route('/delete_certificate_draft/<string:id>', methods=['POST'])
+@role_required('ADMIN', 'SUPER_ADMIN', 'REC')
+def delete_certificate_draft(id):
+    certificate_details = get_certificate_form(id)
+    if not certificate_details:
+        flash('Certificate record not found.', 'danger')
+        return redirect(url_for('chair_landing'))
+
+    if certificate_details.certificate_issued or certificate_details.certificate_received:
+        flash('An issued or sent certificate cannot be deleted.', 'danger')
+        return redirect(url_for('modify_certificate', id=id))
+
+    draft_fields = (
+        'certificate_code',
+        'certificate_valid_years',
+        'certificate_end_date',
+        'certificate_issuer',
+        'certificate_email',
+        'certificate_heading',
+        'certificate_intro_sections',
+        'certificate_condition_1',
+    )
+    for field_name in draft_fields:
+        if hasattr(certificate_details, field_name):
+            setattr(certificate_details, field_name, None)
+    certificate_details.certificate_modified = False
+    certificate_details.certificate_received = False
+
+    try:
+        db_session.commit()
+    except Exception as error:
+        db_session.rollback()
+        app.logger.exception('Unable to delete certificate draft for form %s: %s', id, error)
+        flash('The certificate draft could not be deleted. Please try again.', 'danger')
+        return redirect(url_for('modify_certificate', id=id))
+
+    flash('Certificate draft deleted. The ethics application was not deleted.', 'success')
+    return redirect(url_for('chair_landing'))
 
 
 @app.route('/issue_certificate/<string:id>', methods=['POST'])
@@ -14548,7 +14723,8 @@ def view_certificate(id):
         abort(403)
     return render_template(
         'view_certificate.html',
-        certificate_details=certificate_details
+        certificate_details=certificate_details,
+        certificate_intro_sections=get_certificate_intro_sections(certificate_details),
     )
 
 @app.route('/update_certificate_status/<string:id>', methods=['POST'])
@@ -14596,7 +14772,11 @@ def edited_certificate(id):
         return "No certificate data found.", 404
     if not can_access_form(get_current_user(), certificate_details):
         abort(403)
-    return render_template('edited_certificate.html', certificate_details=certificate_details)
+    return render_template(
+        'edited_certificate.html',
+        certificate_details=certificate_details,
+        certificate_intro_sections=get_certificate_intro_sections(certificate_details),
+    )
 
 
 
