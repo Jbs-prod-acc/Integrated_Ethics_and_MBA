@@ -57,7 +57,6 @@ from collections import defaultdict
 from mailtrap import configure_mail, send_email, mail
 from flask_mail import Mail, Message
 from flask import current_app
-from sqlalchemy import create_engine
 import time
 from functools import wraps
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
@@ -114,17 +113,6 @@ def invalid_upload(error):
     category = 'admin-danger' if request.path.startswith('/admin/upload_student_docs') else 'danger'
     flash(str(error), category)
     return redirect(request.referrer or url_for('student_dashboard'))
-
-# --- Robust SQLAlchemy DB engine with pool_pre_ping ---
-if hasattr(sqlalchemy, 'create_engine'):
-    # If you use a custom engine, set pool_pre_ping=True
-    import os
-    db_url = os.getenv('DATABASE_URL') or app.config.get('SQLALCHEMY_DATABASE_URI')
-    if db_url:
-        try:
-            engine = create_engine(db_url, pool_pre_ping=True)
-        except Exception:
-            pass
 
 # Expose a `csrf_token()` helper to Jinja templates.
 # If `flask_wtf` is installed we use `generate_csrf()` to produce a token,
@@ -470,7 +458,7 @@ def _find_latest_form_for_user(model, user_id):
     return query.first()
 
 
-def _find_all_forms_for_user(model, user_id, *, options=None):
+def _find_all_forms_for_user(model, user_id, *, options=None, limit=None):
     query = db_session.query(model)
     if options:
         query = query.options(*options)
@@ -483,6 +471,8 @@ def _find_all_forms_for_user(model, user_id, *, options=None):
         )
     else:
         query = query.order_by(model.created_at.desc().nullslast())
+    if limit is not None:
+        query = query.limit(limit)
     return query.all()
 
 
@@ -3664,7 +3654,14 @@ def student_dashboard():
 
         user = db_session.query(User).filter_by(user_id=user_id).first()
 
-        formA = _find_all_forms_for_user(FormA, user_id)
+        # Bound dashboard history so navigation time and rendered HTML do not
+        # grow without limit after years of corrections/resubmissions.
+        try:
+            dashboard_history_limit = int(os.getenv('ETHICS_DASHBOARD_HISTORY_LIMIT', '25'))
+        except (TypeError, ValueError):
+            dashboard_history_limit = 25
+        dashboard_history_limit = max(1, min(dashboard_history_limit, 100))
+        formA = _find_all_forms_for_user(FormA, user_id, limit=dashboard_history_limit)
         formB = _find_all_forms_for_user(
             FormB,
             user_id,
@@ -3676,8 +3673,9 @@ def student_dashboard():
                 defer(FormB.pending_note),
                 defer(FormB.private_permission_file),
             ],
+            limit=dashboard_history_limit,
         )
-        formC = _find_all_forms_for_user(FormC, user_id)
+        formC = _find_all_forms_for_user(FormC, user_id, limit=dashboard_history_limit)
         formD = db_session.query(FormD).filter_by(user_id=user_id).first()
 
         full_name = user.full_name if user else "Unknown User"
@@ -3760,6 +3758,16 @@ def start_request_activity_timer():
 @app.after_request
 def capture_logged_in_user_activity(response):
     if request.endpoint == 'static' or not session.get('id'):
+        return response
+
+    # A synchronous INSERT+COMMIT on every successful page view made every
+    # navigation wait for an additional database round trip and generated more
+    # than 200k low-value rows. Keep error auditing on by default, while making
+    # high-volume page-view tracking an explicit operational opt-in.
+    log_page_visits = os.getenv('LOG_ETHICS_PAGE_VISITS', '').strip().lower() in {
+        '1', 'true', 'yes', 'on'
+    }
+    if response.status_code < 400 and not log_page_visits:
         return response
 
     if getattr(g, 'activity_already_logged', False):

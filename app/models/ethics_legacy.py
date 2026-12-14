@@ -1,6 +1,6 @@
 # Model for login logs
 from sqlalchemy import create_engine, Column, Integer, BigInteger, String, ForeignKey, Boolean, Enum, DateTime, LargeBinary, func, Text
-from sqlalchemy.orm import sessionmaker, relationship, declarative_base, scoped_session
+from sqlalchemy.orm import deferred, sessionmaker, relationship, declarative_base, scoped_session
 from sqlalchemy.dialects.postgresql import JSON, ARRAY
 from sqlalchemy.types import PickleType, TypeDecorator
 from alembic import op
@@ -119,12 +119,20 @@ if not connection_string:
 connection_string = normalize_database_url(connection_string)
 
 
+def _positive_env_int(name, default):
+    try:
+        return max(1, int(os.getenv(name, str(default))))
+    except (TypeError, ValueError):
+        return default
+
+
 engine = create_engine(
     connection_string,
     echo=os.getenv("SQLALCHEMY_ECHO", "False").lower() == "true",
     pool_pre_ping=True,
-    pool_size=20,
-    max_overflow=40
+    pool_size=_positive_env_int("DB_POOL_SIZE", 5),
+    max_overflow=_positive_env_int("DB_MAX_OVERFLOW", 10),
+    pool_recycle=_positive_env_int("DB_POOL_RECYCLE_SECONDS", 300),
 )
 Session = sessionmaker(bind=engine)
 db_session = scoped_session(Session)
@@ -363,7 +371,7 @@ class FormARequirements(Base):
     __tablename__ = "form_a_requirements"
     
     id = Column(String(150), primary_key=True, default=generate_uuid)
-    user_id = Column(String(255),ForeignKey("users.user_id"), nullable=True)  # Link to user who submitted
+    user_id = Column(String(255),ForeignKey("users.user_id"), nullable=True, index=True)  # Link to user who submitted
     form_a = relationship(
         "FormA",
         primaryjoin="FormA.user_id == foreign(FormARequirements.user_id)",
@@ -384,37 +392,41 @@ class FormARequirements(Base):
     )
     form_type = Column(String, nullable=False)
     needs_permission = Column(Boolean,default=False, nullable=True)
-    needs_permission_pending = Column(FlexibleBinary, nullable=True)
+    # Documents are intentionally deferred. Dashboard/list pages only need the
+    # filename metadata and must not pull megabytes of BYTEA data from Postgres.
+    # Accessing a specific attribute from a download endpoint transparently
+    # loads only that document column.
+    needs_permission_pending = deferred(Column(FlexibleBinary, nullable=True))
     needs_permission_pending_filename = Column(Text, nullable=True)
-    pending_note = Column(FlexibleBinary, nullable=True)
+    pending_note = deferred(Column(FlexibleBinary, nullable=True))
     pending_note_filename = Column(Text, nullable=True)
-    permission_letter = Column(FlexibleBinary, nullable=True)
+    permission_letter = deferred(Column(FlexibleBinary, nullable=True))
     permission_letter_filename = Column(Text, nullable=True)
     has_clearance = Column(Boolean,default=False, nullable=True)
-    prior_clearance_path = Column(FlexibleBinary, nullable=True)
+    prior_clearance_path = deferred(Column(FlexibleBinary, nullable=True))
     prior_clearance_path_filename = Column(Text, nullable=True)
     company_requires_jbs = Column(Boolean,default=False, nullable=True)
-    prior_clearance = Column(FlexibleBinary, nullable=True)
+    prior_clearance = deferred(Column(FlexibleBinary, nullable=True))
     prior_clearance_filename = Column(Text, nullable=True)
-    need_jbs_clearance1 = Column(FlexibleBinary, nullable=True)
+    need_jbs_clearance1 = deferred(Column(FlexibleBinary, nullable=True))
     need_jbs_clearance1_filename = Column(Text, nullable=True)
-    need_jbs_clearance=Column(FlexibleBinary,nullable=True)
+    need_jbs_clearance=deferred(Column(FlexibleBinary,nullable=True))
     need_jbs_clearance_filename=Column(Text,nullable=True)
-    prior_clearance1=Column(FlexibleBinary,nullable=True)
+    prior_clearance1=deferred(Column(FlexibleBinary,nullable=True))
     prior_clearance1_filename=Column(Text,nullable=True)
-    research_tools_path = Column(FlexibleBinary, nullable=True)
+    research_tools_path = deferred(Column(FlexibleBinary, nullable=True))
     research_tools_filename = Column(Text, nullable=True)
-    proposal_path = Column(FlexibleBinary, nullable=True)
+    proposal_path = deferred(Column(FlexibleBinary, nullable=True))
     proposal_filename = Column(Text, nullable=True)
-    impact_assessment_path = Column(FlexibleBinary, nullable=True)
+    impact_assessment_path = deferred(Column(FlexibleBinary, nullable=True))
     impact_assessment_filename = Column(Text, nullable=True)
     has_ethics_evidence=Column(Boolean,default=False,nullable=True)
-    participation_info_sheet=Column(FlexibleBinary,nullable=True)
+    participation_info_sheet=deferred(Column(FlexibleBinary,nullable=True))
     participation_info_filename=Column(Text,nullable=True)
     ethics_evidence = Column(Boolean, default=False, nullable=True)
-    ethics_evidence_path = Column(FlexibleBinary, nullable=True)
+    ethics_evidence_path = deferred(Column(FlexibleBinary, nullable=True))
     ethics_evidence_path_filename = Column(Text, nullable=True)
-    files = Column(FlexibleBinary, nullable=True)
+    files = deferred(Column(FlexibleBinary, nullable=True))
     files_filename = Column(Text, nullable=True)
     submitted_at = Column(DateTime(timezone=True),default=datetime.utcnow, nullable=True)
     updated_at = Column(DateTime(timezone=True),default=datetime.utcnow, nullable=True)
@@ -577,7 +589,7 @@ class FormA(Base):
     secondary_data_type = Column(String(10))  # public/private
     private_permission = Column(String(10))   # yes/no
     public_data_description = Column(Text)
-    private_permission_file = Column(FlexibleBinary)  # Handles both string and binary data
+    private_permission_file = deferred(Column(FlexibleBinary))  # Loaded only by document endpoints
     private_permission_filename = Column(String(255))
     
     data_nature=Column(Text)
@@ -792,24 +804,24 @@ class FormB(Base):
         overlaps="form_a,form_a_requirements,form_c,user"
     )
     need_permission = Column(Boolean, nullable=True)  # "Yes" or "No"
-    permission_letter = Column(FlexibleBinary, nullable=True)  # Handles both string and binary data
+    permission_letter = deferred(Column(FlexibleBinary, nullable=True))  # Loaded only by document endpoints
     permission_letter_filename = Column(String(255), nullable=True)
 
     has_clearance = Column(Boolean, nullable=True)  # "Yes" or "No"
-    prior_clearance = Column(FlexibleBinary, nullable=True)  # Handles both string and binary data
+    prior_clearance = deferred(Column(FlexibleBinary, nullable=True))  # Loaded only by document endpoints
     prior_clearance_filename = Column(String(255), nullable=True)
 
     has_ethics_evidence = Column(Boolean, nullable=True)  # "Yes" or "No"
-    ethics_evidence = Column(FlexibleBinary, nullable=True)  # Handles both string and binary data
+    ethics_evidence = deferred(Column(FlexibleBinary, nullable=True))  # Loaded only by document endpoints
     ethics_evidence_filename = Column(String(255), nullable=True)
 
-    proposal_path = Column(FlexibleBinary, nullable=True)  # Handles both string and binary data
+    proposal_path = deferred(Column(FlexibleBinary, nullable=True))  # Loaded only by document endpoints
     proposal_filename = Column(String(255), nullable=True)
 
-    pending_note = Column(FlexibleBinary, nullable=True)  # Handles both string and binary data
+    pending_note = deferred(Column(FlexibleBinary, nullable=True))  # Loaded only by document endpoints
     pending_note_filename = Column(String(255), nullable=True)
 
-    private_permission_file = Column(FlexibleBinary)  # Handles both string and binary data
+    private_permission_file = deferred(Column(FlexibleBinary))  # Loaded only by document endpoints
     private_permission_filename = Column(String(255))
     
     # section 1

@@ -1,5 +1,3 @@
-import threading
-
 from flask import Flask, abort, redirect, request, url_for
 from flask_login import current_user
 from sqlalchemy import create_engine, inspect, text
@@ -32,31 +30,18 @@ def _bootstrap_sqlite_dev_database(app):
         app.logger.info("Initialized local SQLite database schema automatically.")
 
 
-class _LazyEthicsApplication:
-    """Load the legacy ethics application only when it is first requested."""
-
-    def __init__(self, app):
-        self._parent_app = app
-        self._application = None
-        self._lock = threading.Lock()
-
-    def __call__(self, environ, start_response):
-        if self._application is None:
-            with self._lock:
-                if self._application is None:
-                    from .ethics_production_app import get_mounted_app
-
-                    self._application = get_mounted_app()
-                    self._parent_app.logger.info("Loaded production ethics app")
-        return self._application(environ, start_response)
-
-
 def _mount_production_ethics_app(app):
+    # Load the ethics application while the worker is starting. Previously the
+    # first real /ethics request paid the full import/initialization cost even
+    # though the lightweight health endpoint had already reported readiness.
+    from .ethics_production_app import get_mounted_app
+
+    ethics_app = get_mounted_app()
     app.wsgi_app = DispatcherMiddleware(
         app.wsgi_app,
-        {"/ethics": _LazyEthicsApplication(app)},
+        {"/ethics": ethics_app},
     )
-    app.logger.info("Configured production ethics app at /ethics")
+    app.logger.info("Loaded and configured production ethics app at /ethics")
 
 
 def _ensure_postgres_support_tables(app):
@@ -293,6 +278,14 @@ def _ensure_ethics_postgres_columns(app):
                         f'ADD COLUMN IF NOT EXISTS "{column_name}" {column_type}'
                     )
                 )
+        # Requirements are looked up by student on nearly every workflow
+        # dashboard. The existing database only indexed the unrelated row id.
+        db.session.execute(
+            text(
+                "CREATE INDEX IF NOT EXISTS ix_form_a_requirements_user_id "
+                "ON form_a_requirements (user_id)"
+            )
+        )
         for table_name in ("form_a", "form_b", "form_c"):
             for column_name, column_type in (
                 ("student_org_permission_comment", "TEXT"),
